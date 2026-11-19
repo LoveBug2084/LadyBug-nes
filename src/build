@@ -1,0 +1,68 @@
+#!/bin/bash
+
+echo
+
+#------------------------------------------------
+# create build number from current date and time
+#------------------------------------------------
+
+echo
+echo "$(date +%y.%j.%H%M)">output/projectBuild
+
+
+
+#-----------------------------------------------
+# setup pre-build stuff required by the project
+#-----------------------------------------------
+
+if ! ./buildPre; then exit 1; fi
+
+
+
+#---------------
+# build project
+#---------------
+
+echo "Building project"
+echo
+if ! beebasm -title "$(<projectName)" -v -i asm/build.asm -do "$(<projectName).ssd" -opt 3 -dd -labels output/projectLabels>output/projectListing; then exit 1; fi
+
+
+
+#------------------------------------------------
+# setup post-build stuff required by the project
+#------------------------------------------------
+
+if ! ./buildPost; then exit 1; fi
+
+
+
+#--------------------------------------------------
+# update README.md with new build number
+# --------------------------------------------------
+
+echo "Updating README.md"
+echo "**Build $(<output/projectBuild)**">../README.md.build
+tail -n +2 ../README.md>>../README.md.build
+rm ../README.md
+mv ../README.md.build ../README.md
+echo
+
+
+
+#---------------------------------------
+# display project name and build number
+#---------------------------------------
+
+echo "$(<projectName)" - Build "$(<output/projectBuild)"
+
+
+
+#------------------
+# run the project
+#------------------
+
+./run
+
+
+
