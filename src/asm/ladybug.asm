@@ -1,3 +1,6 @@
+
+
+
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; ladybug main program
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -9,14 +12,10 @@
 
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; high score table
+; high score table and user adjustable game settings in ram
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-	org &200
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; game high score table and config
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
+	org &300
 
 .configData
 	skip 0					; show this address in listing
@@ -93,6 +92,74 @@
 	org prgRom
 
 .romStart
+
+
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; default highscore table and settings
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+.defaultConfigData
+	skip 0					; show this address in listing
+
+
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; default high score table
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+	equb &00,&45,&00			; 45000
+	equs "UNIVERSAL",chrHeart,&FF
+
+	equb &00,&40,&00			; 40000
+	equs "ASTEROIDS ",&FF
+
+	equb &00,&35,&00			; 35000
+	equs "CENTIPEDE ",&FF
+
+	equb &00,&30,&00			; 30000
+	equs "GALAXIAN  ",&FF
+
+	equb &00,&25,&00			; 25000
+	equs "DEFENDER  ",&FF
+
+	equb &00,&20,&00			; 20000
+	equs "ROBOTRON  ",&FF
+
+	equb &00,&15,&00			; 15000
+	equs "SCRAMBLE  ",&FF
+
+	equb &00,&10,&00			; 10000
+	equs "GAUNTLET  ",&FF
+
+
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; default settings
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+defaultLives		= 3			; these values are also used for a demo game instead of the player configured values
+defaultDifficulty	= 1
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+	equb defaultLives			; lady bug lives	1-9
+	equb defaultDifficulty			; enemy speed		0-3 (0=easy, 1=normal, 2=hard, 3=max)
+	equb defaultDifficulty			; enemy skill		0-3 (0=easy, 1=normal, 2=hard, 3=max)
+	equb 1					; timer volume		0-3 (0=off, 1=low, 2=medium, 3=high)
+	equb 1					; sound enable		0-2 (0=off, 1=game sound on, 2=game and demo sound on)
+
+	equb keyX				; right 'X'
+	equb keyZ				; left 'Z'
+	equb keySlash				; down '/'
+	equb keyColon				; up ':'
+
+	equs "XZ/:"				; ascii text for keys
+
+	equb &00				; validation code, no need to calculate it here
+						; it is calculated in game and by menu.bas, reset.bas
+.defaultConfigDataEnd
+	skip 0					; show this address in listing
 
 
 
@@ -203,101 +270,53 @@
 
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; initScreen					fill screen ram with zero
-;						setup color palette
-;						put ula into 16 color 2MHz mode
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-;						note this function is only run during first run
-;						so the self modifying address doesn't need to be reset
+; initialize					setup zero page
+;						initialize nes hardware
+;						full screen clear
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-.initScreen
+.initialize
 
-	ldx #lo(screenAddr)			; start x at low 8 bits of screen start address
+; setup zero page variables and table to be written
 
-	lda #pixelsBlack			; fill screen with black
+.initialize1
+	lda ppuStatus				; wait 1st ppu vblank
+	bpl initialize1
 
-.initScreenClear
+.initialize2
+	lda ppuStatus				; wait 2nd ppu vblank
+	bpl initialize2
 
-	sta hi(screenAddr) * 256, x		; fill page with data
-	inx
-	bne initScreenClear
-	
-	inc initScreenClear + 2			; next page
-	bpl initScreenClear			; repeat until end of screen ram
+	lda #$20				; set pattern table address $2000
+	sta ppuAddr
+	lda #$00
+	sta ppuAddr
 
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-	; setup default palette colors
-	;---------------------------------------------------------------------------------------------------------------------------------------------
+	lda #$3f				; set PPU address to $3F00 (palette)
+	sta ppuAddr
+	lda #$00
+	sta ppuAddr
 
-	ldx #15					; setup the 16 palette colors
-
-.initScreenPalette
-
-	lda paletteData, x			; copy colors to ula
-	sta ulaPalette
-
-	dex					; until done
-	bpl initScreenPalette
-	
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-	; put ula into 16 color 2MHz mode
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-
-	lda #%11110100				; put ula into 16 color 2MHz mode
-	sta ulaMode
-
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-	; wait 0.5 seconds for monitor to resync
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-
-	lda #pause * 0.5			; set pause time to 0.5 seconds
-	sta pauseCounter
-	
-.initScreenWait					; repeat
-
-	lda pauseCounter			; until pause time has expired
-	bne initScreenWait
-
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-	; enable the display
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-
-	lda #1					; enable display
-	sta crtcAddr
-	lda #screenWidth
-	sta crtcData
-
-	rts					; return
+.initializePalette
+	lda #$3f				; manually set the first and second color palettes
+	sta ppuData
+	lda #$06
+	sta ppuData
+	lda #$1a
+	sta ppuData
+	lda #$28
+	sta ppuData
 
 
 
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-	; initial palette colors
-	;---------------------------------------------------------------------------------------------------------------------------------------------
+	rts
 
-.paletteData
 
-	equb pal0 + palBlack			; colors 0-7 are regular beeb colors
-	equb pal1 + palRed
-	equb pal2 + palGreen
-	equb pal3 + palYellow
-	equb pal4 + palBlue
-	equb pal5 + palMagenta
-	equb pal6 + palCyan
-	equb pal7 + palWhite
 
-	equb palMultiplier0 + palCyan		; color 8 multiplier (flashing cyan / blue)
-	equb palMultiplier1 + palBlue		; color 9 multiplier (flashing blue / cyan)
 
-	equb palSpecial0 + palRed		; color 10 special (flashing red / magenta)
-	equb palSpecial1 + palMagenta		; color 11 special (flashing magenta / red)
 
-	equb palExtra0 + palYellow		; color 12 extra (flashing yellow / green)
-	equb palExtra1 + palGreen		; color 13 extra (flashing green / yellow)
 
-	equb palSkull + palWhite		; color 14 skull (flashing effect or solid red when shield is active)
-	equb palObject + palCyan		; color 15 object (cyan / red / yellow)
+
 
 
 
@@ -2314,19 +2333,32 @@ drawChrAddr = drawChrWriteScreen + 1		; screen address to write chr
 
 
 ;*****************************************************************************************************************************************************
+;*****************************************************************************************************************************************************
 ;
 ; main						main entry point to program
 ;
 ;*****************************************************************************************************************************************************
+;*****************************************************************************************************************************************************
 
+	_ppuCtrl = %00001000			; (7)disable nmi, (6)slave mode, (5)8x8 sprite mode, (4)background pattern table 0
+						; (3)sprite pattern table 1, (2)vram address mode (+1), (10)base nametable ($2000)
+
+	_ppuMask = %00011110			; (7)no blue emphasis, (6)no green empasis, (5)no red emphasis
+						; (4)enable spites, (3)enable background, (2)show sprites in leftmost 8 pixels of screen
+						; (1)show background in leftmost 8 pixels of screen, (0)disable grayscale
 .main
 
-	cli					; enable interrupts
+	sei					; disable irq interrupts
+
+	lda #_ppuCtrl				; setup ppu ctrl (see constants above)
+	sta ppuCtrl
+
+	cld					; disable bcd mode (not used on real nes hardware, might be needed in an emulator ?)
 
 	ldx #&ff				; setup stack
 	txs
 
-	jsr initScreen				; full screen erase, setup palette colors
+	jsr initialize				; setup zero page, ppu, colors, full screen erase
 
 	jsr drawPlayfieldUpper			; display the upper playfield bonus letters and multipliers
 
@@ -11051,9 +11083,9 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 
 .mapData					; 21 rows of 11 bytes (left half of maze map only, right half generated by mirror flip)
 
-.map1	skip 21*11
-.map2	skip 21*11
-.map3	skip 21*11
+.map1	incbin "maps/map1.bin"
+.map2	incbin "maps/map2.bin"
+.map3	incbin "maps/map3.bin"
 
 
 

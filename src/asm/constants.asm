@@ -625,44 +625,11 @@ oswrch			= &ffee			; os function
 ; define important program areas
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-pageZero		= &0000			; all variables here
-page0100		= &0100			; page 1 functions and stack
-page0130		= &0130			; clean reset code
-page0200		= &0200			; os vector redirect and misc functions
-pagefx200		= fx200			; os fx 200
-pageBreak		= breakVector		; os break key intercept
-pageNmi			= &0d00			; os nmi
-pageCls			= &2b00			; clear screen function for editor.bas
-pageConfig		= &7b80			; config / high score table load address
-pageHigh		= &8000			; high ram / sideways ram
+pageZero		= &0000			; variables
+spriteTable		= &0200			; ram copy of sprite data (transferred to ppu via nmi interrupt)
 prgRom			= &8000			; nes program rom 8000-ffff
+inesHeader		= prgRom - 16		; ines header for emulators
 vectors			= &fffa			; 6502 vectors
-
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-
-progReloc		= &0000			; relocation address of program
-progLoad		= &1900			; load address of program
-progOffset		= progLoad - progReloc	; relocation offset
-
-swramStart		= pageHigh		; high/sideways ram start address
-swramEnd		= pageHigh + &3000	; high/sideways ram end address (12K only for compatibility with B+ 64K model)
-
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-
-map1Load		= &7800			; map addresses used by menu.bas to load the 3 maps before running lady bug
-map2Load		= &7900
-map3Load		= &7a00
-
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-
-canvasBoot		= &f000			; temporary canvas address for !Boot file generation
-canvasMapNames		= &f100			; temporary canvas address for _Maps file generation
-canvasBonusSettings	= &f200			; temporary canvas address for _Bonus file generation
-canvasEditor		= &f300			; temporary canvas address for tile drawing code used in editor.bas
-pageEditor		= &2b00			; editor code runs at this address
-						; offset from canvas to real editor code address
-pageEditorOffset	= canvasEditor - pageEditor
-canvasCls		= &f400			; temporary canvas address for cls code used in editor.bas
 
 
 

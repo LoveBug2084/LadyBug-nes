@@ -1,2 +1,2 @@
 #!/bin/bash
-geany 'output/projectListing' 'asm/ladybug.asm' 'asm/loader.asm' 'asm/bonus.asm' 'asm/variables.asm' 'asm/constants.asm' 'asm/config.asm' 'asm/relocate.asm' 'asm/soundTables.asm' 'asm/enemySpeedTable.asm' 'asm/enemySkillTable.asm' 'asm/build.asm' 'asm/memoryUsage.asm' &
+geany 'output/projectListing' 'asm/ladybug.asm' 'asm/variables.asm' 'asm/constants.asm' 'asm/soundTables.asm' 'asm/enemySpeedTable.asm' 'asm/enemySkillTable.asm' 'asm/build.asm' 'asm/memoryUsage.asm' &

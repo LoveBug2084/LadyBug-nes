@@ -4,5 +4,4 @@
 # run the project
 #-----------------
 
-#b-em -fullscreen -autoboot -disc "$(realpath "$(<projectName).ssd")"
-
+fceux --fullscreen 1 "$(<projectName).nes"
