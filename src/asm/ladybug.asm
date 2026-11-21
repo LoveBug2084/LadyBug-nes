@@ -277,7 +277,64 @@ defaultDifficulty	= 1
 
 .initialize
 
-; setup zero page variables and table to be written
+	lda #0
+
+	sta randomSeed + 0			; random number generator seed = 0 at start
+	sta randomSeed + 1
+
+	sta bonusBits + 0			; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
+	sta bonusBits + 1
+	
+	sta drawScoreBlanking			; leading zero blanking for score/high score display
+	sta drawScoreIndex			; current digit being printed
+
+	sta spritesImgFrame			; current sprite animation frame (3,2,1,0)
+	sta redrawSpritesImgDir			; up	image offset
+
+	sta demoMode				; = 0 normal game mode, != 0 demo game mode
+	sta demoScoreTable			; if demoMode !=0 then if demoScoreTable = 0 then start a demo, != 0 show score table
+	sta demoDir				; contains chosen direction 0-3
+
+	lda #1
+
+	sta spritesImgFrameCounter		; timer for sprite animation (spritesAnimationSpeed)
+
+	sta level				; game level (BCD), initialize here for main menu first run
+
+	lda #centerCucumber
+	sta vegetableImg			; vegetable image number for current level, initialize here for main menu first run
+
+	lda #&10
+	sta vegetableScore			; vegetable score value (bcd), initialize here for main menu first run
+
+	lda #<(tileMap + centerBoxUp)		; 4 directions to test in tile map for releasing an enemy
+	sta enemyReleaseDir + 0
+	lda #>(tileMap + centerBoxUp)
+	sta enemyReleaseDir + 1
+
+	lda #<(tileMap + centerBoxDown)
+	sta enemyReleaseDir + 2
+	lda #>(tileMap + centerBoxDown)
+	sta enemyReleaseDir + 3
+
+	lda #<(tileMap + centerBoxLeft)
+	sta enemyReleaseDir + 4
+	lda #>(tileMap + centerBoxLeft)
+	sta enemyReleaseDir + 5
+
+	lda #<(tileMap + centerBoxRight)
+	sta enemyReleaseDir + 6
+	lda #>(tileMap + centerBoxRight)
+	sta enemyReleaseDir + 7
+
+	lda #0					; img offset for sprite direction up,down,left,right
+	sta redrawSpritesImgDir + 0
+	lda #255
+	sta redrawSpritesImgDir + 1
+	lda #3
+	sta redrawSpritesImgDir + 2
+	lda #9
+	sta redrawSpritesImgDir + 3
 
 .initialize1
 	lda ppuStatus				; wait 1st ppu vblank
@@ -298,7 +355,7 @@ defaultDifficulty	= 1
 	sta ppuAddr
 
 .initializePalette
-	lda #$3f				; manually set the first and second color palettes
+	lda #$3f				; set the first palette
 	sta ppuData
 	lda #$06
 	sta ppuData
@@ -2594,8 +2651,6 @@ drawChrAddr = drawChrWriteScreen + 1		; screen address to write chr
 	jsr drawObjectScore			; draw object score (if enabled)
 
 	jsr drawTurnstile			; (if enabled) draw new turnstile position and move ladybug forward 2 extra steps (faster escape from enemies)
-
-	jsr drawTurnstilePin			; redraw turnstile center pins (fix holes created by enemies sneaking through turnstiles at the very last moment)
 
 	jsr skullColorUpdate			; update the skull palette color
 
@@ -10458,71 +10513,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	lda #mapTileBlank			; draw blank tile
 	jmp drawMapTile				; and exit
-
-
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; drawTurnstilePin				examing map tile and if its a turnstile pin then redraw it
-;						move to next tilemap
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	drawTurnstilePinX	points to current map X (1-21)
-;			drawTurnstilePinY	points to current map Y (1-21)
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			preserved
-;			Y			destroyed
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-.drawTurnstilePin
-
-	lda drawTurnstilePinX			; update X
-	jsr drawTurnstilePinUpdate
-	sta drawTurnstilePinX
-	sta spriteToAddrX
-
-	lda drawTurnstilePinY
-	sta spriteToAddrY
-
-	bcc drawTurnstilePinCheck		; update Y if X wrapped around
-
-	jsr drawTurnstilePinUpdate
-	sta drawTurnstilePinY
-	sta spriteToAddrY
-
-.drawTurnstilePinCheck
-
-	jsr spriteToAddr			; convert XY to background map and screen draw address
-
-	ldy #0
-	lda (tileMapAddr), y			; if tile at current location is a turnstile pin
-
-	cmp #mapTileTurnstileCV + wallSolid
-	beq drawTurnstilePinTile
-	cmp #mapTileTurnstileCH + wallSolid
-	beq drawTurnstilePinTile
-
-.drawTurnstilePinExit
-
-	rts
-
-.drawTurnstilePinTile
-
-	jmp drawMapTile				; draw pin tile
-
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-
-.drawTurnstilePinUpdate
-
-	clc
-	adc #16
-	cmp #turnstilePinMax
-	bcc drawTurnstilePinUpdateExit
-
-	lda #turnstilePinMin
-
-.drawTurnstilePinUpdateExit
-
-	rts
 
 
 
