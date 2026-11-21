@@ -6,7 +6,7 @@
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
 	print "----------------------------------------------------"
-	print " ladybug.asm"
+	print " ladybug.asm "
 	print "----------------------------------------------------"
 	print
 
@@ -92,74 +92,6 @@
 	org prgRom
 
 .romStart
-
-
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; default highscore table and settings
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-.defaultConfigData
-	skip 0					; show this address in listing
-
-
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; default high score table
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-	equb &00,&45,&00			; 45000
-	equs "UNIVERSAL",chrHeart,&FF
-
-	equb &00,&40,&00			; 40000
-	equs "ASTEROIDS ",&FF
-
-	equb &00,&35,&00			; 35000
-	equs "CENTIPEDE ",&FF
-
-	equb &00,&30,&00			; 30000
-	equs "GALAXIAN  ",&FF
-
-	equb &00,&25,&00			; 25000
-	equs "DEFENDER  ",&FF
-
-	equb &00,&20,&00			; 20000
-	equs "ROBOTRON  ",&FF
-
-	equb &00,&15,&00			; 15000
-	equs "SCRAMBLE  ",&FF
-
-	equb &00,&10,&00			; 10000
-	equs "GAUNTLET  ",&FF
-
-
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; default settings
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-defaultLives		= 3			; these values are also used for a demo game instead of the player configured values
-defaultDifficulty	= 1
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-	equb defaultLives			; lady bug lives	1-9
-	equb defaultDifficulty			; enemy speed		0-3 (0=easy, 1=normal, 2=hard, 3=max)
-	equb defaultDifficulty			; enemy skill		0-3 (0=easy, 1=normal, 2=hard, 3=max)
-	equb 1					; timer volume		0-3 (0=off, 1=low, 2=medium, 3=high)
-	equb 1					; sound enable		0-2 (0=off, 1=game sound on, 2=game and demo sound on)
-
-	equb keyX				; right 'X'
-	equb keyZ				; left 'Z'
-	equb keySlash				; down '/'
-	equb keyColon				; up ':'
-
-	equs "XZ/:"				; ascii text for keys
-
-	equb &00				; validation code, no need to calculate it here
-						; it is calculated in game and by menu.bas, reset.bas
-.defaultConfigDataEnd
-	skip 0					; show this address in listing
 
 
 
@@ -270,62 +202,127 @@ defaultDifficulty	= 1
 
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; initialize					setup zero page
+; initialize					initialize zero page
+;						initialize config data
 ;						initialize nes hardware
 ;						full screen clear
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-.initializeVariables
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; initial variable settings
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-;.bonusBits
-	equw 0					; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
-;.vegetableImg
-	equb centerCucumber			; vegetable image number for current level, initialize here for main menu first run
-;.vegetableScore
-	equb &10				; vegetable score value (bcd), initialize here for main menu first run
-;.level
-	equb 1					; game level (BCD), initialize here for main menu first run
-;.enemyReleaseDir				; 4 directions to test in tile map for releasing an enemy
-	equw tileMap + centerBoxUp
+.initialVariables
+
+	equw &0					; .bonusBits special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
+	equb centerCucumber			; .vegetableImg vegetable image number for current level, initialize here for main menu first run
+	equb &10				; .vegetableScore vegetable score value (bcd), initialize here for main menu first run
+	equb 1					; .level game level (BCD), initialize here for main menu first run
+	equw tileMap + centerBoxUp		; .enemyReleaseDir 4 directions to test in tile map for releasing an enemy
 	equw tileMap + centerBoxDown
 	equw tileMap + centerBoxLeft
 	equw tileMap + centerBoxRight
-;.randomSeed
-	equw 0					; random number generator seed = 0 at start
-;.drawScoreBlanking
-	equb 0					; leading zero blanking for score/high score display
-;.drawScoreIndex
-	equb 0					; current digit being printed
-;.spritesImgFrameCounter
-	equb 1					; timer for sprite animation (spritesAnimationSpeed)
-;.spritesImgFrame
-	equb 0					; current sprite animation frame (3,2,1,0)
-;.redrawSpritesIndexUpper			; index to current sprite in list for screen upper half
-	equb 1
-;.redrawSpritesIndexLower			; index to current sprite in list for screen lower half
-	equb 1
-;.redrawSpritesImgDir
-	equb 0					; up	image offset
-	equb 255				; down	special marker for draw vflipped
-	equb 3					; left	image offset
-	equb 9					; right	image offset
-;.demoMode
-	equb 0					; = 0 normal game mode, != 0 demo game mode
-;.demoScoreTable
-	equb 0					; if demoMode !=0 then if demoScoreTable = 0 then start a demo, != 0 show score table
-;.demoDir
-	equb 0					; contains chosen direction 0-3
+	equw 0					; .randomSeed random number generator seed = 0 at start
+	equb 0					; .drawScoreBlanking leading zero blanking for score/high score display
+	equb 0					; .drawScoreIndex current digit being printed
+	equb 1					; .spritesImgFrameCounter timer for sprite animation (spritesAnimationSpeed)
+	equb 0					; .spritesImgFrame current sprite animation frame (3,2,1,0)
+	equb 1					; .redrawSpritesIndexUpper index to current sprite in list for screen upper half
+	equb 1					; .redrawSpritesIndexLower index to current sprite in list for screen lower half
+	equb 0					; .redrawSpritesImgDir	image offset for up
+	equb 255				;			image offset for down special marker for draw vflipped
+	equb 3					;			image offset for left
+	equb 9					;			image offset for right
+	equb 0					; .demoMode = 0 normal game mode, != 0 demo game mode
+	equb 0					; .demoScoreTable if demoMode !=0 then if demoScoreTable = 0 then start a demo, != 0 show score table
+	equb 0					; .demoDir ladybug direction 0-3 for demo
+
+.initialVariablesEnd
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; initial high score table
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+.initialConfigData
+
+	equb &00,&45,&00			; 45000
+	equs "UNIVERSAL",chrHeart,&FF
+
+	equb &00,&40,&00			; 40000
+	equs "ASTEROIDS ",&FF
+
+	equb &00,&35,&00			; 35000
+	equs "CENTIPEDE ",&FF
+
+	equb &00,&30,&00			; 30000
+	equs "GALAXIAN  ",&FF
+
+	equb &00,&25,&00			; 25000
+	equs "DEFENDER  ",&FF
+
+	equb &00,&20,&00			; 20000
+	equs "ROBOTRON  ",&FF
+
+	equb &00,&15,&00			; 15000
+	equs "SCRAMBLE  ",&FF
+
+	equb &00,&10,&00			; 10000
+	equs "GAUNTLET  ",&FF
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; default settings
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+defaultLives		= 3			; these values are also used for a demo game instead of the player configured values
+defaultDifficulty	= 1
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+	equb defaultLives			; lady bug lives	1-9
+	equb defaultDifficulty			; enemy speed		0-3 (0=easy, 1=normal, 2=hard, 3=max)
+	equb defaultDifficulty			; enemy skill		0-3 (0=easy, 1=normal, 2=hard, 3=max)
+	equb 1					; timer volume		0-3 (0=off, 1=low, 2=medium, 3=high)
+	equb 1					; sound enable		0-2 (0=off, 1=game sound on, 2=game and demo sound on)
+
+	equb keyX				; right 'X'
+	equb keyZ				; left 'Z'
+	equb keySlash				; down '/'
+	equb keyColon				; up ':'
+
+	equs "XZ/:"				; ascii text for keys
+
+	equb &00				; validation code, no need to calculate it here
+						; it is calculated in game and by menu.bas, reset.bas
+.initialConfigDataEnd
+
+
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; initialize
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
 .initialize
 
-	ldx #initialize - initializeVariables - 1
+	ldx #initialVariablesEnd - initialVariables - 1
 	
 .initializeZeroPage				; setup the zero page variables
 
-	lda initializeVariables, x
+	lda initialVariables, x
 	sta 0,x
 	dex
 	bpl initializeZeroPage
+
+	ldx #initialConfigDataEnd - initialConfigData - 1
+
+.initializeConfigData
+
+	lda initialConfigData, x
+	sta configData, x
+	dex
+	bpl initializeConfigData
+
+.infiniteLoop
+	jmp infiniteLoop
 
 .initialize1
 	lda ppuStatus				; wait 1st ppu vblank
@@ -11088,11 +11085,17 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 .vreset	equw main
 .irqbrk	equw main
 
-	print
-	print
-	print
+
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 .romEnd						; end of rom
 	skip 0					; show this address in listing
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+	print
+	print
+	print

@@ -25,7 +25,7 @@ if ! ./buildPre; then exit 1; fi
 
 echo "Building project"
 echo
-if ! beebasm -S projectName="$(<projectName).nes" -v -i asm/build.asm -dd -labels output/projectLabels>output/projectListing; then exit 1; fi
+if ! beebasm -S projectName="$(<projectName).nes" -v -i asm/build.asm -dd -labels output/projectLabels >output/projectListing; then exit 1; fi
 
 
 
