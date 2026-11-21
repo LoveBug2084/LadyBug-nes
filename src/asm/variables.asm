@@ -11,6 +11,37 @@
 
 	org pageZero
 
+.bonusBits		equw 0			; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
+.vegetableImg		equb centerCucumber	; vegetable image number for current level, initialize here for main menu first run
+.vegetableScore		equb &10		; vegetable score value (bcd), initialize here for main menu first run
+.level			equb 1			; game level (BCD), initialize here for main menu first run
+.enemyReleaseDir				; 4 directions to test in tile map for releasing an enemy
+
+			equw tileMap + centerBoxUp
+			equw tileMap + centerBoxDown
+			equw tileMap + centerBoxLeft
+			equw tileMap + centerBoxRight
+
+.randomSeed		equw 0			; random number generator seed = 0 at start
+.drawScoreBlanking	equb 0			; leading zero blanking for score/high score display
+.drawScoreIndex		equb 0			; current digit being printed
+.spritesImgFrameCounter	equb 1			; timer for sprite animation (spritesAnimationSpeed)
+.spritesImgFrame	equb 0			; current sprite animation frame (3,2,1,0)
+.redrawSpritesIndexUpper			; index to current sprite in list for screen upper half
+			equb 1
+
+.redrawSpritesIndexLower			; index to current sprite in list for screen lower half
+			equb 1
+
+.redrawSpritesImgDir	equb 0			; up	image offset
+			equb 255		; down	special marker for draw vflipped
+			equb 3			; left	image offset
+			equb 9			; right	image offset
+.demoMode		equb 0			; = 0 normal game mode, != 0 demo game mode
+.demoScoreTable		equb 0			; if demoMode !=0 then if demoScoreTable = 0 then start a demo, != 0 show score table
+.demoDir		equb 0			; contains chosen direction 0-3
+
+
 .vsyncCounter		skip 1			; 50Hz vsync counter (increments every vsync)
 .pauseCounter		skip 1			; 25Hz pause counter (decrements every 2 vsyncs)
 .idleCounter		skip 1			; 6.25Hz idle counter (decrements every 8 vsyncs)
@@ -32,8 +63,6 @@
 .ladybugDeathAnimationIndex
 			skip 1			; index into ladybug death movement animation table
 
-.bonusBits		equw 0			; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
-
 .bonusBitsCopy		skip 2			; storage for working on bonus bits
 
 .bonusDiamondEnable	skip 1			; &ff = enable diamond bonus, &00 = disable
@@ -44,11 +73,7 @@
 
 .scoreMultiplier	skip 1			; multiplier 0=x1, 1=x2, 2=x3, 3=x5
 
-.vegetableImg		equb centerCucumber	; vegetable image number for current level, initialize here for main menu first run
-
 .bonusItemActive	skip 1			; center bonus item active if != 0
-
-.vegetableScore		equb &10		; vegetable score value (bcd), initialize here for main menu first run
 
 .vegetableScoreActive	skip 1			; vegetable score displayed if != 0
 
@@ -56,7 +81,6 @@
 .objectScoreX		skip 1			; object score x position
 .objectScoreY		skip 1			; object score y position
 
-.level			equb 1			; game level (BCD), initialize here for main menu first run
 .levelEndActive		skip 1			; level has ended if != 0
 
 .levelEdibles		skip 1			; number of edible objects (dots, letters, hearts) remaining in current level
@@ -81,13 +105,6 @@
 .enemyReleaseEnable	skip 1			; set to &ff when timer hits top left
 .enemyReleaseDelay	skip 1			; delay enemy release time so that enemies do not ride on each others backs
 
-.enemyReleaseDir				; 4 directions to test in tile map for releasing an enemy
-
-			equw tileMap + centerBoxUp
-			equw tileMap + centerBoxDown
-			equw tileMap + centerBoxLeft
-			equw tileMap + centerBoxRight
-
 .enemiesActive		skip 1			; number of enemies currectly active
 .enemyTimer		skip 1			; enemy release timer counter 0-87, enemy released when = 0 set enemyTimerZero
 .enemyTimerZero		skip 1			; set to &ff when enemyTimer = 0, cleared to &00 when enemy released
@@ -95,8 +112,6 @@
 .enemyTimerSpeedCounter skip 1			; enemy release timer speed counter (frame counter)
 
 .enemySpawnSaveX	skip 1			; preserve register
-
-.randomSeed		equw 0			; random number generator seed = 0 at start
 
 .addScoreMultiplySaveA	skip 1			; preserve register
 .addScoreMultiplySaveX	skip 1			; preserve register
@@ -117,8 +132,6 @@
 .drawChrSaveX		skip 1			; preserve register
 .drawChrSaveY		skip 1			; preserve register
 
-.drawScoreBlanking	equb 0			; leading zero blanking for score/high score display
-.drawScoreIndex		equb 0			; current digit being printed
 .drawScoreAddr		skip 2			; screen address for current digit
 
 .drawByteCount		skip 1			; byte transfer counter used in sprite and tile functions
@@ -155,9 +168,6 @@
 .spritesEraseY		skip spritesTotal
 .spritesEraseDir	skip spritesTotal
 
-.spritesImgFrameCounter	equb 1			; timer for sprite animation (spritesAnimationSpeed)
-.spritesImgFrame	equb 0			; current sprite animation frame (3,2,1,0)
-
 .drawSpriteImg		skip 1			; drawSprite image
 .drawSpriteX		skip 1			; drawSprite X position
 .drawSpriteY		skip 1			; drawSprite Y position
@@ -178,17 +188,6 @@
 .redrawSpritesCount	skip 1			; counter for sprite list length
 
 .redrawSpritesMax	skip 1			; counter for maximum number of sprites processed in 1 frame
-
-.redrawSpritesIndexUpper			; index to current sprite in list for screen upper half
-			equb 1
-
-.redrawSpritesIndexLower			; index to current sprite in list for screen lower half
-			equb 1
-
-.redrawSpritesImgDir	equb 0			; up	image offset
-			equb 255		; down	special marker for draw vflipped
-			equb 3			; left	image offset
-			equb 9			; right	image offset
 
 .objectTimerUpdateSaveX	skip 1			; preserve register
 
@@ -240,9 +239,6 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 
 .ladybugUpdateSave	skip 1			; preserve tile
 
-.demoMode		equb 0			; = 0 normal game mode, != 0 demo game mode
-.demoScoreTable		equb 0			; if demoMode !=0 then if demoScoreTable = 0 then start a demo, != 0 show score table
-.demoDir		equb 0			; contains chosen direction 0-3
 .demoMapAddr		skip 2			; used to search map for dots and skulls (2 tiles away on next grid position)
 
 .stardotMode		skip 1			; bit(7) = 1 stardot mode, = 0 arcade mode

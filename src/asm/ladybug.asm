@@ -275,66 +275,57 @@ defaultDifficulty	= 1
 ;						full screen clear
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
+.initializeVariables
+
+;.bonusBits
+	equw 0					; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
+;.vegetableImg
+	equb centerCucumber			; vegetable image number for current level, initialize here for main menu first run
+;.vegetableScore
+	equb &10				; vegetable score value (bcd), initialize here for main menu first run
+;.level
+	equb 1					; game level (BCD), initialize here for main menu first run
+;.enemyReleaseDir				; 4 directions to test in tile map for releasing an enemy
+	equw tileMap + centerBoxUp
+	equw tileMap + centerBoxDown
+	equw tileMap + centerBoxLeft
+	equw tileMap + centerBoxRight
+;.randomSeed
+	equw 0					; random number generator seed = 0 at start
+;.drawScoreBlanking
+	equb 0					; leading zero blanking for score/high score display
+;.drawScoreIndex
+	equb 0					; current digit being printed
+;.spritesImgFrameCounter
+	equb 1					; timer for sprite animation (spritesAnimationSpeed)
+;.spritesImgFrame
+	equb 0					; current sprite animation frame (3,2,1,0)
+;.redrawSpritesIndexUpper			; index to current sprite in list for screen upper half
+	equb 1
+;.redrawSpritesIndexLower			; index to current sprite in list for screen lower half
+	equb 1
+;.redrawSpritesImgDir
+	equb 0					; up	image offset
+	equb 255				; down	special marker for draw vflipped
+	equb 3					; left	image offset
+	equb 9					; right	image offset
+;.demoMode
+	equb 0					; = 0 normal game mode, != 0 demo game mode
+;.demoScoreTable
+	equb 0					; if demoMode !=0 then if demoScoreTable = 0 then start a demo, != 0 show score table
+;.demoDir
+	equb 0					; contains chosen direction 0-3
+
 .initialize
 
-	lda #0
-
-	sta randomSeed + 0			; random number generator seed = 0 at start
-	sta randomSeed + 1
-
-	sta bonusBits + 0			; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
-	sta bonusBits + 1
+	ldx #initialize - initializeVariables - 1
 	
-	sta drawScoreBlanking			; leading zero blanking for score/high score display
-	sta drawScoreIndex			; current digit being printed
+.initializeZeroPage				; setup the zero page variables
 
-	sta spritesImgFrame			; current sprite animation frame (3,2,1,0)
-	sta redrawSpritesImgDir			; up	image offset
-
-	sta demoMode				; = 0 normal game mode, != 0 demo game mode
-	sta demoScoreTable			; if demoMode !=0 then if demoScoreTable = 0 then start a demo, != 0 show score table
-	sta demoDir				; contains chosen direction 0-3
-
-	lda #1
-
-	sta spritesImgFrameCounter		; timer for sprite animation (spritesAnimationSpeed)
-
-	sta level				; game level (BCD), initialize here for main menu first run
-
-	lda #centerCucumber
-	sta vegetableImg			; vegetable image number for current level, initialize here for main menu first run
-
-	lda #&10
-	sta vegetableScore			; vegetable score value (bcd), initialize here for main menu first run
-
-	lda #<(tileMap + centerBoxUp)		; 4 directions to test in tile map for releasing an enemy
-	sta enemyReleaseDir + 0
-	lda #>(tileMap + centerBoxUp)
-	sta enemyReleaseDir + 1
-
-	lda #<(tileMap + centerBoxDown)
-	sta enemyReleaseDir + 2
-	lda #>(tileMap + centerBoxDown)
-	sta enemyReleaseDir + 3
-
-	lda #<(tileMap + centerBoxLeft)
-	sta enemyReleaseDir + 4
-	lda #>(tileMap + centerBoxLeft)
-	sta enemyReleaseDir + 5
-
-	lda #<(tileMap + centerBoxRight)
-	sta enemyReleaseDir + 6
-	lda #>(tileMap + centerBoxRight)
-	sta enemyReleaseDir + 7
-
-	lda #0					; img offset for sprite direction up,down,left,right
-	sta redrawSpritesImgDir + 0
-	lda #255
-	sta redrawSpritesImgDir + 1
-	lda #3
-	sta redrawSpritesImgDir + 2
-	lda #9
-	sta redrawSpritesImgDir + 3
+	lda initializeVariables, x
+	sta 0,x
+	dex
+	bpl initializeZeroPage
 
 .initialize1
 	lda ppuStatus				; wait 1st ppu vblank
