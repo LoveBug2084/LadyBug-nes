@@ -321,9 +321,6 @@ defaultDifficulty	= 1
 	dex
 	bpl initializeConfigData
 
-.infiniteLoop
-	jmp infiniteLoop
-
 .initialize1
 	lda ppuStatus				; wait 1st ppu vblank
 	bpl initialize1
@@ -352,16 +349,7 @@ defaultDifficulty	= 1
 	lda #$28
 	sta ppuData
 
-
-
 	rts
-
-
-
-
-
-
-
 
 
 
