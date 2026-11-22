@@ -141,10 +141,10 @@
 	sta drawChrMiniAddr + 1
 
 	lda vegetableScore			; draw the top 2 digits of vegetable bonus
-	jsr drawBcdMini
+;	jsr drawBcdMini
 
-	lda #&00				; draw "00" and return
-	jmp drawBcdMini
+;	lda #&00				; draw "00" and return
+;	jmp drawBcdMini
 
 .drawVegetableScoreExit
 
@@ -197,15 +197,16 @@
 
 .drawPlayfieldLowerDiamondExit
 
-	jmp drawSpriteGetAddr			; draw the diamond/blank image and return
+;	jmp drawSpriteGetAddr			; draw the diamond/blank image and return
 
-
+	rts
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; initialize					initialize zero page
 ;						initialize config data
 ;						initialize nes hardware
 ;						full screen clear
+;						enable nmi
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -349,6 +350,19 @@ defaultDifficulty	= 1
 	lda #$28
 	sta ppuData
 
+.initialize3
+
+	lda ppuStatus				; wait 3nd ppu vblank
+	bpl initialize3
+
+	lda #0					; h scroll 0
+	sta ppuScroll
+	lda #-8 and 255					; v scroll -8
+	sta ppuScroll
+
+	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
+	sta ppuCtrl
+
 	rts
 
 
@@ -386,55 +400,58 @@ defaultDifficulty	= 1
 
 .keyboardScan
 
-	stx keyboardScanSaveX		; save register
+	clc
+	rts
 
-	lda #%01111111				; set port A bit 7 as input ( from keyboard output )
-	sta via1PortDdrA
+;	stx keyboardScanSaveX			; save register
+
+;	lda #%01111111				; set port A bit 7 as input ( from keyboard output )
+;	sta via1PortDdrA
 	
-	lda #sbKeyboard + sbLow			; keyboard -enable low (enable keyboard output to port a bit 7 input)
-	sta via1PortB
+;	lda #sbKeyboard + sbLow			; keyboard -enable low (enable keyboard output to port a bit 7 input)
+;	sta via1PortB
 	
-	ldx #(keyScanCodesEnd - keyScanCodes) - 1; start at end of table
+;	ldx #(keyScanCodesEnd - keyScanCodes) - 1; start at end of table
 	
 .keyboardScanLoop				; repeat
 
-	lda keyScanCodes, x			; get key scan code from table
+;	lda keyScanCodes, x			; get key scan code from table
 
-	sta via1PortA				; select key in keyboard matrix
+;	sta via1PortA				; select key in keyboard matrix
 
-	lda via1PortA				; read key pressed status from bit 7
+;	lda via1PortA				; read key pressed status from bit 7
 
-	bmi keyboardScanPressed		; if pressed then return with scancode
+;	bmi keyboardScanPressed			; if pressed then return with scancode
 
-	dex					; until all tested
-	bpl keyboardScanLoop
+;	dex					; until all tested
+;	bpl keyboardScanLoop
 
-	clc					; no key pressed so return with false
+;	clc					; no key pressed so return with false
 
 .keyboardScanExit
 
-	lda #sbKeyboard + sbHigh		; keyboard -enable high (disable keyboard output)
-	sta via1PortB
+;	lda #sbKeyboard + sbHigh		; keyboard -enable high (disable keyboard output)
+;	sta via1PortB
 	
-	lda #%11111111				; set port A all bits output
-	sta via1PortDdrA
+;	lda #%11111111				; set port A all bits output
+;	sta via1PortDdrA
 
-	txa					; A = scan index or ff (no key pressed)
+;	txa					; A = scan index or ff (no key pressed)
 
-	ldx keyboardScanSaveX		; restore register
+;	ldx keyboardScanSaveX			; restore register
 
-	rts					; return
+;	rts					; return
 
 .keyboardScanPressed
 
-	sec					; key pressed so set true status
+;	sec					; key pressed so set true status
 	
-	bcs keyboardScanExit			; return with keyboard scan code
+;	bcs keyboardScanExit			; return with keyboard scan code
 
 
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; demo					move ladybug for demo mode
+; demo						move ladybug for demo mode
 ;						avoid skulls
 ;						turn towards dots/hearts/letters
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -750,18 +767,18 @@ defaultDifficulty	= 1
 
 .psgWrite
 
-	sta via1PortA				; place psg data on port a slow bus
+;	sta via1PortA				; place psg data on port a slow bus
 
-	lda #sbPsg + sbLow			; slow bus psg -we low
-	sta via1PortB
+;	lda #sbPsg + sbLow			; slow bus psg -we low
+;	sta via1PortB
 
-	pha					; 5uS delay
-	pla
-	nop
-	nop
+;	pha					; 5uS delay
+;	pla
+;	nop
+;	nop
 
-	lda #sbPsg + sbHigh			; slow bus psg -we high
-	sta via1PortB
+;	lda #sbPsg + sbHigh			; slow bus psg -we high
+;	sta via1PortB
 
 	rts					; return
 
@@ -780,10 +797,20 @@ defaultDifficulty	= 1
 
 .waitIntUpper					; repeat
 
-	bit screenHalf				; until raster is in upper area lines 0-155
-	bmi waitIntUpper
+	lda vsyncCounter
+	
+.waitIntUpperLoop
 
-	rts					; return
+	cmp vsyncCounter
+	beq waitIntUpperLoop
+	
+	rts
+
+
+;	bit screenHalf				; until raster is in upper area lines 0-155
+;	bmi waitIntUpper
+
+;	rts					; return
 
 
 
@@ -800,8 +827,8 @@ defaultDifficulty	= 1
 
 .waitIntLower					; repeat
 
-	bit screenHalf				; until raster is in lower area lines 156-311
-	bpl waitIntLower
+;	bit screenHalf				; until raster is in lower area lines 156-311
+;	bpl waitIntLower
 
 	rts					; return
 
@@ -859,7 +886,7 @@ defaultDifficulty	= 1
 	stx objectMode				; update new objectMode
 
 	lda objectTimerUpdatePalette, x		; update new object color palette
-	sta ulaPalette
+;	sta ulaPalette
 
 	lda objectTimerUpdateDuration, x	; set objectModeTimer for new mode duration
 	sta objectModeTimer
@@ -886,45 +913,51 @@ defaultDifficulty	= 1
 
 .inputScan
 
-	lda #%01111111				; set port A bit 7 as input (from keyboard output)
-	sta via1PortDdrA
-
-	lda #sbKeyboard + sbLow			; keyboard output -enable low (connect keyboard output to port A bit 7)
-	sta via1PortB
-
-	lda #0					; clear player input flags
+	lda #0
 	sta playerInput
+	
+	rts
 
-	lda #keyEsc				; read esc key into playerInput bits
-	jsr readKey
 
-	ldx #3					; read 4 user defined movement keys
+;	lda #%01111111				; set port A bit 7 as input (from keyboard output)
+;	sta via1PortDdrA
+
+;	lda #sbKeyboard + sbLow			; keyboard output -enable low (connect keyboard output to port A bit 7)
+;	sta via1PortB
+
+;	lda #0					; clear player input flags
+;	sta playerInput
+
+;	lda #keyEsc				; read esc key into playerInput bits
+;	jsr readKey
+
+;	ldx #3					; read 4 user defined movement keys
 
 .inputScanLoop					; repeat
 
-	inx					; change order from 3 2 1 0 to 0 3 2 1 so that key input order matches joystick order
-	txa
-	and #3
-	tay
-	dex
+;	inx					; change order from 3 2 1 0 to 0 3 2 1 so that key input order matches joystick order
+;	txa
+;	and #3
+;	tay
+;	dex
 
-	lda optionKeys, y			; read user defined key matrix code from optionKeys
+;	lda optionKeys, y			; read user defined key matrix code from optionKeys
 
-	jsr readKey				; read key into playerInput bits
+;	jsr readKey				; read key into playerInput bits
 
-	dex					; until all 4 keys are read in
-	bpl inputScanLoop
+;	dex					; until all 4 keys are read in
+;	bpl inputScanLoop
 
-	lda #keyReturn				; read start key (return) into playerInput bits
-	jsr readKey
+;	lda #keyReturn				; read start key (return) into playerInput bits
+;	jsr readKey
 
-	lda #sbKeyboard + sbHigh		; slow bus keyboard -enable high (disconnect keyboard output)
-	sta via1PortB
+;	lda #sbKeyboard + sbHigh		; slow bus keyboard -enable high (disconnect keyboard output)
+;	sta via1PortB
 
-	lda #%11111111				; set port A all bits output
-	sta via1PortDdrA
+;	lda #%11111111				; set port A all bits output
+;	sta via1PortDdrA
 
-	rts
+;	rts
 
 
 
@@ -948,7 +981,7 @@ defaultDifficulty	= 1
 	lda objectScoreImg			; if objectScoreImg != 0
 	beq drawObjectScoreExit
 
-	jmp drawSprite10x10			; then draw object score image
+;	jmp drawSprite10x10			; then draw object score image
 
 .drawObjectScoreExit
 
@@ -962,7 +995,7 @@ defaultDifficulty	= 1
 
 .drawMapTileSpace
 
-	jsr drawMapTile				; draw the tile
+;	jsr drawMapTile				; draw the tile
 
 	lda #chrColumn				; leave space
 	jmp drawMapTileAddrAdvance
@@ -1044,15 +1077,6 @@ defaultDifficulty	= 1
 
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; end of pagefx200
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-.pagefx200End
-	skip 0					; show this address in listing
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; enemyTimerUpdate				update the enemy timer, draw timer tile when needed
 ;						handle setting of the enemy release and zero crossing flags
 ;						also the enemy release warning sound
@@ -1075,7 +1099,7 @@ defaultDifficulty	= 1
 	lda enemyTimerSpeed			; reset the enemy timer speed counter
 	sta enemyTimerSpeedCounter
 
-	jsr changeTimerTile			; change enemy timer tile color
+;	jsr changeTimerTile			; change enemy timer tile color
 
 	inc enemyTimer				; bump enemy timer position
 
@@ -2328,9 +2352,11 @@ drawChrAddr = drawChrWriteScreen + 1		; screen address to write chr
 ;*****************************************************************************************************************************************************
 ;*****************************************************************************************************************************************************
 
-	_ppuCtrl = %00001000			; (7)disable nmi, (6)slave mode, (5)8x8 sprite mode, (4)background pattern table 0
+	_ppuCtrlNmiDisabled = %00001000		; (7)disable nmi, (6)slave mode, (5)8x8 sprite mode, (4)background pattern table 0
 						; (3)sprite pattern table 1, (2)vram address mode (+1), (10)base nametable ($2000)
 
+	_ppuCtrlNmiEnabled = %10001000		; (7)enable nmi, (6)slave mode, (5)8x8 sprite mode, (4)background pattern table 0
+						; (3)sprite pattern table 1, (2)vram address mode (+1), (10)base nametable ($2000)
 	_ppuMask = %00011110			; (7)no blue emphasis, (6)no green empasis, (5)no red emphasis
 						; (4)enable spites, (3)enable background, (2)show sprites in leftmost 8 pixels of screen
 						; (1)show background in leftmost 8 pixels of screen, (0)disable grayscale
@@ -2338,15 +2364,18 @@ drawChrAddr = drawChrWriteScreen + 1		; screen address to write chr
 
 	sei					; disable irq interrupts
 
-	lda #_ppuCtrl				; setup ppu ctrl (see constants above)
+	lda #_ppuCtrlNmiDisabled		; setup ppu ctrl with nmi disabled
 	sta ppuCtrl
+
+	lda #_ppuMask				; setup ppu mask
+	sta ppuMask
 
 	cld					; disable bcd mode (not used on real nes hardware, might be needed in an emulator ?)
 
 	ldx #&ff				; setup stack
 	txs
 
-	jsr initialize				; setup zero page, ppu, colors, full screen erase
+	jsr initialize				; setup zero page, ppu, colors, full screen erase, enable nmi
 
 	jsr drawPlayfieldUpper			; display the upper playfield bonus letters and multipliers
 
