@@ -696,65 +696,21 @@ defaultDifficulty	= 1
 
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; irq interrupt					handle vsync and timer1 interrupts
-;						setting screenHalf upper/lower flag
+; nmi interrupt					handle vblank
 ;						bump counters
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; exit;			P			preserved
 ;			A			preserved
 ;			X			preserved
 ;			Y			preserved
-;			screenHalf		set to 00 for upper half (raster lines 0-155) or ff for lower half (raster lines 156-311)
 ;			vsyncCounter		incremented every vsync (50Hz)
 ;			pauseCounter		decremented every 2 * vsync (25Hz)
 ;			idleCounter		decremented every 8 * vsync (6.25Hz)
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-rasterTimer		= (312 / 2) * 64	; timer1 interupt raster (312 / 2) * 64uS (half way down the screen, line 156)
+.nmiInterrupt
 
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-	; check which interrupt occurred
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-
-.irqInterrupt
-
-	lda via1Ifr				; if interrupt flag = vsync
-	and #%00000010
-	bne irqVsync				; then go do the upper vsync interrupt
-
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-	; interrupt (timer 1)
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-
-.irqTimer					; else its a timer interrupt so do the lower interrupt
-
-	lda #%01000000				; clear timer interrupt flag
-	sta via1Ifr
-
-	lda #&ff				; screenHalf = lower (raster now at line 156)
-	sta screenHalf
-
-	lda irqA				; restore A
-
-	rti					; return to main program
-
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-	; interrupt (vsync)
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-
-.irqVsync
-
-	sta via1Ifr				; clear vsync interrupt flag
-
-	lda #lo(rasterTimer)			; set timer 1 for lower interrupt
-	sta via1T1CounterLo
-	lda #hi(rasterTimer)
-	sta via1T1CounterHi
-
-	lda #&00				; screenHalf = upper (raster now at line 0)
-	sta screenHalf
+	pha					; save register
 
 	inc vsyncCounter			; vsyncCounter += 1
 
@@ -775,8 +731,7 @@ rasterTimer		= (312 / 2) * 64	; timer1 interupt raster (312 / 2) * 64uS (half wa
 
  .irqVsyncExit
 
-	lda irqA				; restore A
-
+	pla					; restore A
 	rti					; return to main program
 
 
@@ -11069,9 +11024,9 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 
 .romVectors
 	
-.vnmi	equw main
-.vreset	equw main
-.irqbrk	equw main
+.nmi	equw nmiInterrupt
+.reset	equw main
+.irqBrk	equw main
 
 
 
