@@ -357,7 +357,7 @@ defaultDifficulty	= 1
 
 	lda #0					; h scroll 0
 	sta ppuScroll
-	lda #-8 and 255					; v scroll -8
+	lda #-8 and 255				; v scroll -8
 	sta ppuScroll
 
 	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
@@ -2345,18 +2345,19 @@ drawChrAddr = drawChrWriteScreen + 1		; screen address to write chr
 
 
 ;*****************************************************************************************************************************************************
-;*****************************************************************************************************************************************************
+;
 ;
 ; main						main entry point to program
 ;
-;*****************************************************************************************************************************************************
+;
 ;*****************************************************************************************************************************************************
 
-	_ppuCtrlNmiDisabled = %00001000		; (7)disable nmi, (6)slave mode, (5)8x8 sprite mode, (4)background pattern table 0
-						; (3)sprite pattern table 1, (2)vram address mode (+1), (10)base nametable ($2000)
+	_ppuCtrlNmiDisabled = %00010000		; (7)disable nmi, (6)slave mode, (5)8x8 sprite mode, (4)background pattern table 1
+						; (3)sprite pattern table 0, (2)vram address mode (+1), (10)base nametable ($2000)
 
-	_ppuCtrlNmiEnabled = %10001000		; (7)enable nmi, (6)slave mode, (5)8x8 sprite mode, (4)background pattern table 0
-						; (3)sprite pattern table 1, (2)vram address mode (+1), (10)base nametable ($2000)
+	_ppuCtrlNmiEnabled = _ppuCtrlNmiDisabled or %10000000
+						; same as above but with nmi bit enabled
+
 	_ppuMask = %00011110			; (7)no blue emphasis, (6)no green empasis, (5)no red emphasis
 						; (4)enable spites, (3)enable background, (2)show sprites in leftmost 8 pixels of screen
 						; (1)show background in leftmost 8 pixels of screen, (0)disable grayscale
@@ -11048,10 +11049,7 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 ; cpu vectors
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-	org &fffa
-
-
-.romVectors
+	org cpuVectors
 	
 .nmi	equw nmiInterrupt
 .reset	equw main

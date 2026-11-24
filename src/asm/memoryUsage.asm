@@ -19,7 +19,7 @@
 	print "rom details"
 	print "----------------------------------------------------"
 	print "used          ", ~romStart, "- ", ~programEnd - 1, ", ", programEnd - romStart, "bytes"
-	print "free          ", ~programEnd, "- ", ~romVectors - 1, ", ", romVectors - programEnd, "bytes"
+	print "free          ", ~programEnd, "- ", ~cpuVectors - 1, ", ", cpuVectors - programEnd, "bytes"
 	print "----------------------------------------------------"
 	print
 

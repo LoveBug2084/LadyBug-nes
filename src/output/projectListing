@@ -563,7 +563,7 @@ free          &C6FA - &FFF9 , 14592 bytes
      8130   8D 05 20   STA &2005
      8133   A9 F8      LDA #&F8
      8135   8D 05 20   STA &2005
-     8138   A9 88      LDA #&88
+     8138   A9 90      LDA #&90
      813A   8D 00 20   STA &2000
      813D   60         RTS
 .keyScanAscii
@@ -1493,7 +1493,7 @@ free          &C6FA - &FFF9 , 14592 bytes
      875F   60         RTS
 .main
      8760   78         SEI
-     8761   A9 08      LDA #&08
+     8761   A9 10      LDA #&10
      8763   8D 00 20   STA &2000
      8766   A9 1E      LDA #&1E
      8768   8D 01 20   STA &2001
@@ -8326,7 +8326,6 @@ free          &C6FA - &FFF9 , 14592 bytes
      C613   01 00 01 ... INCBIN "maps/map3.bin"
 .programEnd
      C6FA
-.romVectors
 .nmi
      FFFA   66 82
 .reset
@@ -8338,7 +8337,8 @@ free          &C6FA - &FFF9 , 14592 bytes
 
 
 
-     E000   6F 7D 81 ... INCBIN "misc/random.bin"
+     E000   B1 57 FF ... INCBIN "misc/sprites.bin"
+     F000   1D D3 C0 ... INCBIN "misc/background.bin"
 Saving file 'LadyBug.nes'
 
 
