@@ -23,18 +23,17 @@
 
 	assert programEnd <= &10000		; show error if program rom exceeds 32K
 
-	align &100
 
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; shift everything down 8K to make room for the chr rom
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-; todo something is overwriting the last byte of the prg rom with 0
-
-	copyblock inesHeader, romEnd - 1, inesHeader - 8192
+	copyblock inesHeader, romEnd, inesHeader - 8192
 	clear programEnd - 8192, cpuVectors - 8192
 	clear romEnd - 8192, romEnd
+	
+	
 	
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; load the chr rom
@@ -43,6 +42,8 @@
 	org romEnd - 8192
 	incbin "misc/sprites.bin"		; load the temporary random sprite and pattern data
 	incbin "misc/background.bin"
+
+
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; save the complete rom (header + prg + chr)
