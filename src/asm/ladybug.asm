@@ -102,6 +102,20 @@
 	rts
 
 
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; wait for ppu vblank
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+.waitPpuVblank
+
+	lda ppuStatus
+	bpl waitPpuVblank
+	
+	rts
+
+
+
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; random					generate an 8 bit random number
 ;						random sequence length = 29462
@@ -221,32 +235,32 @@
 ; initial variable settings
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-.initialVariables
+;~ .initialVariables
 
-	equw &0					; .bonusBits special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
-	equb centerCucumber			; .vegetableImg vegetable image number for current level, initialize here for main menu first run
-	equb &10				; .vegetableScore vegetable score value (bcd), initialize here for main menu first run
-	equb 1					; .level game level (BCD), initialize here for main menu first run
-	equw tileMap + centerBoxUp		; .enemyReleaseDir 4 directions to test in tile map for releasing an enemy
-	equw tileMap + centerBoxDown
-	equw tileMap + centerBoxLeft
-	equw tileMap + centerBoxRight
-	equw 0					; .randomSeed random number generator seed = 0 at start
-	equb 0					; .drawScoreBlanking leading zero blanking for score/high score display
-	equb 0					; .drawScoreIndex current digit being printed
-	equb 1					; .spritesImgFrameCounter timer for sprite animation (spritesAnimationSpeed)
-	equb 0					; .spritesImgFrame current sprite animation frame (3,2,1,0)
-	equb 1					; .redrawSpritesIndexUpper index to current sprite in list for screen upper half
-	equb 1					; .redrawSpritesIndexLower index to current sprite in list for screen lower half
-	equb 0					; .redrawSpritesImgDir	image offset for up
-	equb 255				;			image offset for down special marker for draw vflipped
-	equb 3					;			image offset for left
-	equb 9					;			image offset for right
-	equb 0					; .demoMode = 0 normal game mode, != 0 demo game mode
-	equb 0					; .demoScoreTable if demoMode !=0 then if demoScoreTable = 0 then start a demo, != 0 show score table
-	equb 0					; .demoDir ladybug direction 0-3 for demo
+	;~ equw &0					; .bonusBits special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
+	;~ equb centerCucumber			; .vegetableImg vegetable image number for current level, initialize here for main menu first run
+	;~ equb &10				; .vegetableScore vegetable score value (bcd), initialize here for main menu first run
+	;~ equb 1					; .level game level (BCD), initialize here for main menu first run
+	;~ equw tileMap + centerBoxUp		; .enemyReleaseDir 4 directions to test in tile map for releasing an enemy
+	;~ equw tileMap + centerBoxDown
+	;~ equw tileMap + centerBoxLeft
+	;~ equw tileMap + centerBoxRight
+	;~ equw 0					; .randomSeed random number generator seed = 0 at start
+	;~ equb 0					; .drawScoreBlanking leading zero blanking for score/high score display
+	;~ equb 0					; .drawScoreIndex current digit being printed
+	;~ equb 1					; .spritesImgFrameCounter timer for sprite animation (spritesAnimationSpeed)
+	;~ equb 0					; .spritesImgFrame current sprite animation frame (3,2,1,0)
+	;~ equb 1					; .redrawSpritesIndexUpper index to current sprite in list for screen upper half
+	;~ equb 1					; .redrawSpritesIndexLower index to current sprite in list for screen lower half
+	;~ equb 0					; .redrawSpritesImgDir	image offset for up
+	;~ equb 255				;			image offset for down special marker for draw vflipped
+	;~ equb 3					;			image offset for left
+	;~ equb 9					;			image offset for right
+	;~ equb 0					; .demoMode = 0 normal game mode, != 0 demo game mode
+	;~ equb 0					; .demoScoreTable if demoMode !=0 then if demoScoreTable = 0 then start a demo, != 0 show score table
+	;~ equb 0					; .demoDir ladybug direction 0-3 for demo
 
-.initialVariablesEnd
+;~ .initialVariablesEnd
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; default high score table
@@ -312,31 +326,59 @@ defaultDifficulty	= 1
 
 .initialize
 
-	ldx #initialVariablesEnd - initialVariables - 1
+	;~ ldx #initialVariablesEnd - initialVariables - 1
 	
-.initializeZeroPage				; setup the zero page variables
+;~ .initializeZeroPage				; setup the zero page variables
 
-	lda initialVariables, x
-	sta 0, x
-	dex
-	bpl initializeZeroPage
+	;~ lda initialVariables, x
+	;~ sta 0, x
+	;~ dex
+	;~ bpl initializeZeroPage
 
-	ldx #initialConfigDataEnd - initialConfigData - 1
+	lda #0					; setup variables
+	sta demo
+	
+	sta randomSeed + 0
+	sta randomSeed + 1
 
-.initializeConfigData
+	lda #1
+	sta level
+	
+	jsr initLevelSettings
+	
+; test code
 
-	lda initialConfigData, x
-	sta configData, x
-	dex
-	bpl initializeConfigData
+	lda defaultLives
+	sta lives
 
-.initializeWait1
-	lda ppuStatus				; wait 1st ppu vblank
-	bpl initializeWait1
+; test code
 
-.initializeWait2
-	lda ppuStatus				; wait 2nd ppu vblank
-	bpl initializeWait2
+	lda #>(screenAddr + 8*32)
+	sta ppuAddr
+	lda #<(screenAddr + 8*32)
+	sta ppuAddr
+	
+	lda lives
+	jsr drawBcd
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+	;~ ldx #initialConfigDataEnd - initialConfigData - 1
+
+;~ .initializeConfigData
+
+	;~ lda initialConfigData, x
+	;~ sta configData, x
+	;~ dex
+	;~ bpl initializeConfigData
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+	jsr waitPpuVblank
+
+	jsr waitPpuVblank
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
 	lda #>paletteAddr			; set PPU address to palette
 	sta ppuAddr
@@ -354,6 +396,10 @@ defaultDifficulty	= 1
 	cpx #32
 	bne initializePalette
 
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+.initializeNameTable
+
 	lda #>screenAddr			; set ppu address to screen address
 	sta ppuAddr
 	lda #<screenAddr
@@ -368,12 +414,42 @@ defaultDifficulty	= 1
 	
 .initializeClearRowLoop
 
-	sta ppuData
+;	sta ppuData
+	lda ppuData
+	
 	dex
 	bne initializeClearRowLoop
 	
 	dey
 	bne initializeClearRow
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+	lda #0					; fill the attribute table
+	ldy #64
+	
+.initializeAttributeTable
+
+	sta ppuData
+
+	dey
+	bne initializeAttributeTable
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+	lda #>screenAddr			; set ppu address to screen address
+	sta ppuAddr
+	lda #<screenAddr
+	sta ppuAddr
+
+.initializeTestData
+
+	sty ppuData
+
+	iny
+	bne initializeTestData
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
 	lda #255				; initialize sprite table
 
@@ -384,10 +460,7 @@ defaultDifficulty	= 1
 	iny
 	bne initializeSpriteTable
 
-.initializeWait3
-
-	lda ppuStatus				; wait 3nd ppu vblank
-	bpl initializeWait3
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
 	lda #0					; h scroll 0
 	sta ppuScroll
@@ -405,7 +478,7 @@ defaultDifficulty	= 1
 
 .paletteTable
 
-	equb &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20
+	equb &3f, &12, &14, &2a, &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20
 	equb &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20
 
 
@@ -2283,6 +2356,8 @@ defaultDifficulty	= 1
 	txs
 
 	jsr initialize				; setup zero page, ppu, colors, full screen erase, enable nmi
+
+	jsr waitPpuVblank			; wait for ppu vblank
 
 	lda #_ppuMask				; enable display
 	sta ppuMask
