@@ -12,6 +12,20 @@
 
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; remap ascii to ladybugs custom font
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+	mapchar '0', '9', 0
+	mapchar 'A', 'Z', 10
+	mapchar ' ', 36
+	mapchar '.', 37
+	mapchar '!', 38
+	mapchar 'h', 39
+	mapchar 'c', 40
+
+
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; high score table and user adjustable game settings in ram
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -320,18 +334,26 @@ defaultDifficulty	= 1
 	dex
 	bpl initializeConfigData
 
-.initialize1
+.initializeWait1
 	lda ppuStatus				; wait 1st ppu vblank
-	bpl initialize1
+	bpl initializeWait1
 
-.initialize2
+.initializeWait2
 	lda ppuStatus				; wait 2nd ppu vblank
-	bpl initialize2
+	bpl initializeWait2
 
 	lda #$20				; set pattern table address $2000
 	sta ppuAddr
 	lda #$00
 	sta ppuAddr
+
+	ldx #0					; fill first 256 bytes with 0-255 to show the pattern table
+	
+.initializePatternTableChrs
+
+	stx ppuData
+	inx
+	bne initializePatternTableChrs
 
 	lda #$3f				; set PPU address to $3F00 (palette)
 	sta ppuAddr
@@ -348,10 +370,10 @@ defaultDifficulty	= 1
 	lda #$20
 	sta ppuData
 
-.initialize3
+.initializeWait3
 
 	lda ppuStatus				; wait 3nd ppu vblank
-	bpl initialize3
+	bpl initializeWait3
 
 	lda #0					; h scroll 0
 	sta ppuScroll

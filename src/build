@@ -23,13 +23,14 @@ echo
 
 
 #--------------------------------
-# convert png image files to bin
+# convert png images to bin
 #--------------------------------
 
 echo "Converting images"
 echo
 
 tools/png2bin img/background.png img/background.bin
+tools/png2bin img/sprite.png img/sprite.bin
 echo
 
 
