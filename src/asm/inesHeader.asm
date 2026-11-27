@@ -16,7 +16,7 @@
 	inesMirror = 0			; 0 = horizontal, 1 = vertical
 	inesSram = 0			; 0 = no battery backed SRAM at $6000-7FFF
 
-	equb "NES", &1A			; ID 
+	equb 'N','E','S',&1A		; NES ID note: cannot use "NES" here because it will be remapped by mapchar
 	equb 2				; 2*16K prg 8000-ffff
 	equb 1				; 1*8K chr
 	equb inesMirror or (inesSram << 1) or ((inesMapper and &f) << 4)

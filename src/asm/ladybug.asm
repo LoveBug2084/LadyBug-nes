@@ -12,20 +12,6 @@
 
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; remap ascii to ladybugs custom font
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-	mapchar '0', '9', 0
-	mapchar 'A', 'Z', 10
-	mapchar ' ', 36
-	mapchar '.', 37
-	mapchar '!', 38
-	mapchar 'h', 39
-	mapchar 'c', 40
-
-
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; high score table and user adjustable game settings in ram
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -108,6 +94,15 @@
 .romStart
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; temporary code to be removed
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+.drawChrAddr
+.drawChr
+	rts
+
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; random					generate an 8 bit random number
 ;						random sequence length = 29462
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -178,38 +173,38 @@
 
 .drawPlayfieldLowerDiamond
 
-	stx drawSpriteSaveX			; save registers
-	sty drawSpriteSaveY
+	;~ stx drawSpriteSaveX			; save registers
+	;~ sty drawSpriteSaveY
 
-	lda #0					; draw column from 0
-	sta drawSpriteColumnVinit + 1
+	;~ lda #0					; draw column from 0
+	;~ sta drawSpriteColumnVinit + 1
 
-	lda #diamondTileHeight			; set height to diamondTileHeight
-	sta drawSpriteColumnTileHeight + 1
-	sta drawSpriteColumnVtest + 1
+	;~ lda #diamondTileHeight			; set height to diamondTileHeight
+	;~ sta drawSpriteColumnTileHeight + 1
+	;~ sta drawSpriteColumnVtest + 1
 
-	lda #opcodeINX				; drawing normal so use INX instruction
-	sta drawSpriteNextLineInstruction
+	;~ lda #opcodeINX				; drawing normal so use INX instruction
+	;~ sta drawSpriteNextLineInstruction
 
-	lda #diamondTileBytes			; store number of bytes for diamond tile in counter
-	sta drawByteCount
+	;~ lda #diamondTileBytes			; store number of bytes for diamond tile in counter
+	;~ sta drawByteCount
 
-	lda #lowerDiamondX			; set position for the lower diamond available
-	sta drawSpriteX
-	lda #lowerDiamondY
-	sta drawSpriteY
+	;~ lda #lowerDiamondX			; set position for the lower diamond available
+	;~ sta drawSpriteX
+	;~ lda #lowerDiamondY
+	;~ sta drawSpriteY
 
-	lda #spriteLowerDiamond			; set sprite to diamond image
-	sta drawSpriteImg
+	;~ lda #spriteLowerDiamond			; set sprite to diamond image
+	;~ sta drawSpriteImg
 	
-	lda bonusDiamondEnable			; if diamond bonus not enabled
-	bne drawPlayfieldLowerDiamondExit
+	;~ lda bonusDiamondEnable			; if diamond bonus not enabled
+	;~ bne drawPlayfieldLowerDiamondExit
 
-	inc drawSpriteImg			; then set sprite image to blank
+	;~ inc drawSpriteImg			; then set sprite image to blank
 
-.drawPlayfieldLowerDiamondExit
+;~ .drawPlayfieldLowerDiamondExit
 
-;	jmp drawSpriteGetAddr			; draw the diamond/blank image and return
+;~ ;	jmp drawSpriteGetAddr			; draw the diamond/blank image and return
 
 	rts
 
@@ -217,6 +212,7 @@
 ; initialize					initialize zero page
 ;						initialize config data
 ;						initialize nes hardware
+;						initialize sprite table
 ;						full screen clear
 ;						enable nmi
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -253,7 +249,7 @@
 .initialVariablesEnd
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; initial high score table
+; default high score table
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
 .initialConfigData
@@ -321,7 +317,7 @@ defaultDifficulty	= 1
 .initializeZeroPage				; setup the zero page variables
 
 	lda initialVariables, x
-	sta 0,x
+	sta 0, x
 	dex
 	bpl initializeZeroPage
 
@@ -342,33 +338,51 @@ defaultDifficulty	= 1
 	lda ppuStatus				; wait 2nd ppu vblank
 	bpl initializeWait2
 
-	lda #$20				; set pattern table address $2000
+	lda #>paletteAddr			; set PPU address to palette
 	sta ppuAddr
-	lda #$00
+	lda #<paletteAddr
 	sta ppuAddr
 
-	ldx #0					; fill first 256 bytes with 0-255 to show the pattern table
-	
-.initializePatternTableChrs
-
-	stx ppuData
-	inx
-	bne initializePatternTableChrs
-
-	lda #$3f				; set PPU address to $3F00 (palette)
-	sta ppuAddr
-	lda #$00
-	sta ppuAddr
+	ldx #0					; copy 32 palette entries
 
 .initializePalette
-	lda #$3f				; set the first palette
+
+	lda paletteTable, x
 	sta ppuData
-	lda #$00
+	
+	inx
+	cpx #32
+	bne initializePalette
+
+	lda #>screenAddr			; set ppu address to screen address
+	sta ppuAddr
+	lda #<screenAddr
+	sta ppuAddr
+
+	lda #chrSpace				; fill screen with spaces
+	ldy #30					; 30 rows
+
+.initializeClearRow
+
+	ldx #32					; of 32 columns
+	
+.initializeClearRowLoop
+
 	sta ppuData
-	lda #$10
-	sta ppuData
-	lda #$20
-	sta ppuData
+	dex
+	bne initializeClearRowLoop
+	
+	dey
+	bne initializeClearRow
+
+	lda #255				; initialize sprite table
+
+.initializeSpriteTable
+
+	sta spriteTable, y
+	
+	iny
+	bne initializeSpriteTable
 
 .initializeWait3
 
@@ -377,13 +391,22 @@ defaultDifficulty	= 1
 
 	lda #0					; h scroll 0
 	sta ppuScroll
-	lda #-8 and 255				; v scroll -8
+	lda #256 - 8				; v scroll -8
 	sta ppuScroll
 
 	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
 	sta ppuCtrl
 
 	rts
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; palette table
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+.paletteTable
+
+	equb &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20
+	equb &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20
 
 
 
@@ -749,6 +772,17 @@ defaultDifficulty	= 1
 
 	pha					; save register
 
+	lda #0					; disable rendering
+	sta ppuMask
+
+	lda #0					; transfer 256 bytes of sprite data via dma
+	sta ppuOamAddr
+	lda #>spriteTable
+	sta ppuOamDma
+
+	lda #_ppuMask				; enable rendering
+	sta ppuMask
+		
 	inc vsyncCounter			; vsyncCounter += 1
 
 	lda vsyncCounter			; if vsyncCounter & 7 == 0
@@ -2193,7 +2227,7 @@ defaultDifficulty	= 1
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	A			bcd value to display
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; exit			drawChrAddr		points to next chr position on screen
+; exit			ppuAddr			points to next chr position on screen
 ;			A			destroyed
 ;			X			preserved
 ;			Y			preserved
@@ -2209,158 +2243,13 @@ defaultDifficulty	= 1
 	lsr a
 	lsr a
 	lsr a
-	ora #'0'
-	jsr drawChr
+	sta ppuData
 
 	pla					; get value
-
 	and #%00001111				; draw low nybble bcd digit
-	ora #'0'
-
-	; continue into drawChr with low nybble
-
-
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; drawChr					draw chr to screen, move to next chr position ready for next
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	A			chr to be drawn
-;			drawChrAddr		current screen location for chr
-;			drawChrColor		bit mask for pixel colors
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			preserved
-;			Y			preserved
-;			drawChrAddr		points to next chr position on screen
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; workspace		drawChrFontData		data read from font to be converted to pixels
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-; chrs are 6 x 6 pixels stored in bit pairs from top to bottom, left to right order using 5 bytes per character, the last 4 bits are unused
-;
-; [byte,bit]
-;
-; [0,7][0,6] [1,3][1,2] [3,7][3,6]
-; [0,5][0,4] [1,1][1,0] [3,5][3,4]
-; [0,3][0,2] [2,7][2,6] [3,3][3,2]
-; [0,1][0,0] [2,5][2,4] [3,1][3,0]
-; [1,7][1,6] [2,3][2,2] [4,7][4,6]
-; [1,5][1,4] [2,1][1,0] [4,5][4,4]
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-pixelLeft		= &aa			; bit mask for left pixel
-pixelRight		= &55			; bit mask for right pixel
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-.drawChr
-
-	stx drawChrSaveX			; save registers
-	sty drawChrSaveY
-
-	ldy drawChrColor			; store chr color
-	sty drawChrWriteColor + 1
-
-	ldx #0					; zero bit counter
-
-	stx drawChrFontRead + 2			; zero high byte of chr value
-
-	sec					; set character code origin to 0 (ascii 32-95 becomes 0-63)
-	sbc #' '
-
-	sta drawChrFontRead + 1			; multiply A by 5 (5 bytes per character)
-	asl a
-	asl a
-	adc drawChrFontRead + 1			; (carry is clear here so no need for clc)
-	sta drawChrFontRead + 1
-	bcc drawChrFont
-	inc drawChrFontRead + 2
-
-.drawChrFont
-
-	clc					; add font address to chr index
-	lda drawChrFontRead + 1
-	adc #lo(fontBin)
-	sta drawChrFontRead + 1
-	lda drawChrFontRead + 2
-	adc #hi(fontBin)
-	sta drawChrFontRead + 2
-
-	ldy #6					; 6 lines per column
-
-.drawChrLoop
-
-	txa					; every 4 bit pairs get a byte from chr table
-	and #3
-	bne drawChrPixelLeft
-
-.drawChrFontRead
-
-	lda dummy16				; read 4 pixel pairs from font and save it (address previously setup)
-	sta drawChrFontData
-
-	inc drawChrFontRead + 1			; bump font read address
-	bne drawChrPixelLeft
-	inc drawChrFontRead + 2
-
-.drawChrPixelLeft
-
-	lda #&00				; get 1 bit from chr data and convert to left pixel
-	asl drawChrFontData
-	bcc drawChrPixelRight
-	ora #pixelLeft
-
-.drawChrPixelRight
-
-	asl drawChrFontData			; get 1 bit from chr data and convert to right pixel and combine with left pixel
-	bcc drawChrWriteColor
-	ora #pixelRight
-
-.drawChrWriteColor
-
-	and #dummy8				; mask pixels with color value previously stored here
-
-.drawChrWriteScreen
-
-	sta dummy16				; write to screen (address previously setup)
-
-.drawChrNextLine
-
-	inc drawChrWriteScreen + 1		; next line down
-	bne drawChrWriteTest
-	inc drawChrWriteScreen + 2
-
-.drawChrWriteTest
-
-	inx					; bump pixel pair counter
-
-	dey					; all 6 lines done yet ?
-	bne drawChrLoop
-
-	ldy #6					; reset line counter
-
-	inc drawChrWriteScreen + 1		; move 2 lines down from top of this new column
-	inc drawChrWriteScreen + 1
-
-.drawChrNext
-
-	cpx #(6 * 6) / 2			; are all pixels done yet ? (6 * 6 pixels / 2 (left, right))
-	bcc drawChrLoop				; if not then go back and process more
-
-	ldy drawChrSaveY			; restore registers
-	ldx drawChrSaveX
+	sta ppuData
 
 	rts					; return
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; alias to draw address
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-drawChrAddr = drawChrWriteScreen + 1		; screen address to write chr
-
-
-
 
 
 
@@ -2388,15 +2277,17 @@ drawChrAddr = drawChrWriteScreen + 1		; screen address to write chr
 	lda #_ppuCtrlNmiDisabled		; setup ppu ctrl with nmi disabled
 	sta ppuCtrl
 
-	lda #_ppuMask				; setup ppu mask
-	sta ppuMask
-
 	cld					; disable bcd mode (not used on real nes hardware, might be needed in an emulator ?)
 
 	ldx #&ff				; setup stack
 	txs
 
 	jsr initialize				; setup zero page, ppu, colors, full screen erase, enable nmi
+
+	lda #_ppuMask				; enable display
+	sta ppuMask
+
+.infLoop jmp infLoop
 
 	jsr drawPlayfieldUpper			; display the upper playfield bonus letters and multipliers
 
@@ -3413,43 +3304,43 @@ drawChrAddr = drawChrWriteScreen + 1		; screen address to write chr
 ;			Y			preserved
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-.drawPlayfieldUpperBoxData
+;~ .drawPlayfieldUpperBoxData
 
-	equw screenAddr + 0			; screen position
-	equb 1					; tile count
-	equb extraTileUpper + 0			; red left
+	;~ equw screenAddr + 0			; screen position
+	;~ equb 1					; tile count
+	;~ equb extraTileUpper + 0			; red left
 
-	equw screenAddr + 1 * chrColumn
-	equb 7
-	equb extraTileUpper + 1			; red center
+	;~ equw screenAddr + 1 * chrColumn
+	;~ equb 7
+	;~ equb extraTileUpper + 1			; red center
 
-	equw screenAddr + 16 + 7 * chrColumn
-	equb 1
-	equb extraTileUpper + 2			; red right
+	;~ equw screenAddr + 16 + 7 * chrColumn
+	;~ equb 1
+	;~ equb extraTileUpper + 2			; red right
 
-	equw screenAddr + 16 + 8 * chrColumn
-	equb 1
-	equb extraTileUpper + 3			; yellow left
+	;~ equw screenAddr + 16 + 8 * chrColumn
+	;~ equb 1
+	;~ equb extraTileUpper + 3			; yellow left
 
-	equw screenAddr + 16 + 9 * chrColumn
-	equb 5
-	equb extraTileUpper + 4			; yellow center
+	;~ equw screenAddr + 16 + 9 * chrColumn
+	;~ equb 5
+	;~ equb extraTileUpper + 4			; yellow center
 
-	equw screenAddr + 8 + 14 * chrColumn
-	equb 1
-	equb extraTileUpper + 5			; yellow right
+	;~ equw screenAddr + 8 + 14 * chrColumn
+	;~ equb 1
+	;~ equb extraTileUpper + 5			; yellow right
 
-	equw screenAddr + 8 + 15 * chrColumn
-	equb 1
-	equb extraTileUpper + 6			; cyan left
+	;~ equw screenAddr + 8 + 15 * chrColumn
+	;~ equb 1
+	;~ equb extraTileUpper + 6			; cyan left
 
-	equw screenAddr + 8 + 16 * chrColumn
-	equb 6
-	equb extraTileUpper + 7			; cyan center
+	;~ equw screenAddr + 8 + 16 * chrColumn
+	;~ equb 6
+	;~ equb extraTileUpper + 7			; cyan center
 
-	equw screenAddr + 22 * chrColumn
-	equb 1
-	equb extraTileUpper + 8			; cyan right
+	;~ equw screenAddr + 22 * chrColumn
+	;~ equb 1
+	;~ equb extraTileUpper + 8			; cyan right
 
 	;---------------------------------------------------------------------------------------------------------------------------------------------
 	; draw the red, yellow and cyan boxes plus the 3 'x' multiplier characters
@@ -3457,37 +3348,37 @@ drawChrAddr = drawChrWriteScreen + 1		; screen address to write chr
 
 .drawPlayfieldUpper
 
-	ldy #0					; draw the red, yellow, cyan boxes
+	;~ ldy #0					; draw the red, yellow, cyan boxes
 
-.drawPlayfieldUpperGetData			; repeat
+;~ .drawPlayfieldUpperGetData			; repeat
 
-	lda drawPlayfieldUpperBoxData + 0, y	; get screen address
-	sta drawMapTileAddr + 0
-	lda drawPlayfieldUpperBoxData + 1, y
-	sta drawMapTileAddr + 1
+	;~ lda drawPlayfieldUpperBoxData + 0, y	; get screen address
+	;~ sta drawMapTileAddr + 0
+	;~ lda drawPlayfieldUpperBoxData + 1, y
+	;~ sta drawMapTileAddr + 1
 
-	ldx drawPlayfieldUpperBoxData + 2, y	; get tile count
+	;~ ldx drawPlayfieldUpperBoxData + 2, y	; get tile count
 
-	lda drawPlayfieldUpperBoxData + 3, y	; get tile
+	;~ lda drawPlayfieldUpperBoxData + 3, y	; get tile
 
-.drawPlayfieldUpperLoop				; repeat
+;~ .drawPlayfieldUpperLoop				; repeat
 
-	jsr drawExtraTile			; draw the tile
+	;~ jsr drawExtraTile			; draw the tile
 
-	dex					; until tilecount done
-	bne drawPlayfieldUpperLoop
+	;~ dex					; until tilecount done
+	;~ bne drawPlayfieldUpperLoop
 
-	iny					; move to next entry in list
-	iny
-	iny
-	iny
+	;~ iny					; move to next entry in list
+	;~ iny
+	;~ iny
+	;~ iny
 
-	cpy #9 * 4				; until all done
-	bne drawPlayfieldUpperGetData
+	;~ cpy #9 * 4				; until all done
+	;~ bne drawPlayfieldUpperGetData
 
-	jsr drawString				; draw the 3 'x' multipliers in cyan
-	equw screenAddr + 2 + 16 * chrColumn
-	equs colorCyan, chrMultiplierX, ' ', chrMultiplierX, ' ', chrMultiplierX, end
+	;~ jsr drawString				; draw the 3 'x' multipliers in cyan
+	;~ equw screenAddr + 2 + 16 * chrColumn
+	;~ equs colorCyan, chrMultiplierX, ' ', chrMultiplierX, ' ', chrMultiplierX, end
 
 	; contine to drawPlayfieldUpperBonus
 
@@ -3507,81 +3398,83 @@ drawChrAddr = drawChrWriteScreen + 1		; screen address to write chr
 
 .drawPlayfieldUpperBonus
 
-	stx drawPlayfieldUpperBonusSaveX	; preserve register
+	;~ stx drawPlayfieldUpperBonusSaveX	; preserve register
 
-	jsr drawString				; setup screen address to the bonus first letter position 'S'
-	equw screenAddr + 2 + 16
-	equb end
+	;~ jsr drawString				; setup screen address to the bonus first letter position 'S'
+	;~ equw screenAddr + 2 + 16
+	;~ equb end
 
-	lda bonusBits + 0			; copy bonus bits (shifting everything left one bit to drop the unused bit 15)
-	asl a
-	sta bonusBitsCopy + 0
-	lda bonusBits + 1
-	rol a
-	sta bonusBitsCopy + 1
+	;~ lda bonusBits + 0			; copy bonus bits (shifting everything left one bit to drop the unused bit 15)
+	;~ asl a
+	;~ sta bonusBitsCopy + 0
+	;~ lda bonusBits + 1
+	;~ rol a
+	;~ sta bonusBitsCopy + 1
 
-	ldx #0					; index for bonus tables
+	;~ ldx #0					; index for bonus tables
 
-.drawPlayfieldUpperText				; repeat
+;~ .drawPlayfieldUpperText				; repeat
 
-	lda #pixelsWhite			; if bit = 1 use white
-	bit bonusBitsCopy + 1
-	bmi drawPlayfieldUpperTextChr
-	lda upperBonusColor, x			; else bit = 0 so use color from table
+	;~ lda #pixelsWhite			; if bit = 1 use white
+	;~ bit bonusBitsCopy + 1
+	;~ bmi drawPlayfieldUpperTextChr
+	;~ lda upperBonusColor, x			; else bit = 0 so use color from table
 
-.drawPlayfieldUpperTextChr
+;~ .drawPlayfieldUpperTextChr
 
-	sta drawChrColor			; store color
+	;~ sta drawChrColor			; store color
 
-	lda upperBonusText, x			; get chr from table and print it
-	jsr drawChr
+	;~ lda upperBonusText, x			; get chr from table and print it
+	;~ jsr drawChr
 
-	lda upperBonusOffset, x			; add address offset from table to screen position
-	clc
-	adc drawChrAddr
-	sta drawChrAddr
-	bcc drawPlayfieldUpperTextShiftBits
-	inc drawChrAddr + 1
+	;~ lda upperBonusOffset, x			; add address offset from table to screen position
+	;~ clc
+	;~ adc drawChrAddr
+	;~ sta drawChrAddr
+	;~ bcc drawPlayfieldUpperTextShiftBits
+	;~ inc drawChrAddr + 1
 
-.drawPlayfieldUpperTextShiftBits
+;~ .drawPlayfieldUpperTextShiftBits
 
-	asl bonusBitsCopy + 0			; shift to next bonus bit
-	rol bonusBitsCopy + 1
+	;~ asl bonusBitsCopy + 0			; shift to next bonus bit
+	;~ rol bonusBitsCopy + 1
 
-	inx					; until all bonus bits processed
-	cpx #15
-	bne drawPlayfieldUpperText
+	;~ inx					; until all bonus bits processed
+	;~ cpx #15
+	;~ bne drawPlayfieldUpperText
 
-	ldx drawPlayfieldUpperBonusSaveX	; restore register
+	;~ ldx drawPlayfieldUpperBonusSaveX	; restore register
 
-	rts					; return
+	;~ rts					; return
 
-	;---------------------------------------------------------------------------------------------------------------------------------------------
+	;~ ;---------------------------------------------------------------------------------------------------------------------------------------------
 
-.upperBonusText
+;~ .upperBonusText
 
-	equs "SPECIAL"
-	equs "EXTRA"
-	equs chrMultiplier2, chrMultiplier3, chrMultiplier5
+	;~ equs "SPECIAL"
+	;~ equs "EXTRA"
+	;~ equs chrMultiplier2, chrMultiplier3, chrMultiplier5
 
-	;---------------------------------------------------------------------------------------------------------------------------------------------
+	;~ ;---------------------------------------------------------------------------------------------------------------------------------------------
 
-.upperBonusOffset
+;~ .upperBonusOffset
 
-	equb 0,0,0,0,0,0,40			; special offsets
-	equb 0,0,0,0,64				; extra offsets
-	equb 24,24				; *2 *3 offsets only
-						; (*5 offset is read out of bounds from below but no chrs are printed so the incorrect offset doesn't matter)
+	;~ equb 0,0,0,0,0,0,40			; special offsets
+	;~ equb 0,0,0,0,64				; extra offsets
+	;~ equb 24,24				; *2 *3 offsets only
+						;~ ; (*5 offset is read out of bounds from below but no chrs are printed so the incorrect offset doesn't matter)
 
-	;---------------------------------------------------------------------------------------------------------------------------------------------
+	;~ ;---------------------------------------------------------------------------------------------------------------------------------------------
 
-.upperBonusColor				; colors for special, extra, 235
+;~ .upperBonusColor				; colors for special, extra, 235
 
-	equb pixelsSpecial0, pixelsSpecial1, pixelsSpecial0, pixelsSpecial1, pixelsSpecial0, pixelsSpecial1, pixelsSpecial0
-	equb pixelsExtra1, pixelsExtra0, pixelsExtra1, pixelsExtra0, pixelsExtra1
-	equb pixelsCyan, pixelsCyan, pixelsCyan
+	;~ equb pixelsSpecial0, pixelsSpecial1, pixelsSpecial0, pixelsSpecial1, pixelsSpecial0, pixelsSpecial1, pixelsSpecial0
+	;~ equb pixelsExtra1, pixelsExtra0, pixelsExtra1, pixelsExtra0, pixelsExtra1
+	;~ equb pixelsCyan, pixelsCyan, pixelsCyan
 
-	;---------------------------------------------------------------------------------------------------------------------------------------------
+	;~ ;---------------------------------------------------------------------------------------------------------------------------------------------
+
+	rts
 
 bonusBitsSpecial	= %01111111		; bit mask for special bits on bonusBits + 1
 bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
@@ -3602,29 +3495,29 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 .drawPlayfieldLower
 
-	lda spriteBaseImg + 0			; ladybug sprite image
-	clc
-	adc #10
-	sta drawSpriteImg
+	;~ lda spriteBaseImg + 0			; ladybug sprite image
+	;~ clc
+	;~ adc #10
+	;~ sta drawSpriteImg
 
-	lda #3					; at lower left corner
-	sta drawSpriteX
-	lda #(screenHeight - 3) * 8 + spriteToAddrOffset
-	sta drawSpriteY
+	;~ lda #3					; at lower left corner
+	;~ sta drawSpriteX
+	;~ lda #(screenHeight - 3) * 8 + spriteToAddrOffset
+	;~ sta drawSpriteY
 
-	jsr drawSprite
-
-	;---------------------------------------------------------------------------------------------------------------------------------------------
-
-	jsr drawPlayfieldLowerLives		; draw 2 digit lives value
+	;~ jsr drawSprite
 
 	;---------------------------------------------------------------------------------------------------------------------------------------------
 
-	jsr drawPlayfieldLowerDiamond	; draw a diamond if enabled else draw a space (see loader.asm)
+	jsr drawPlayfieldLowerLives			; draw 2 digit lives value
 
 	;---------------------------------------------------------------------------------------------------------------------------------------------
 
-	lda #34					; draw vegetable image to the right of ladybug
+	jsr drawPlayfieldLowerDiamond			; draw a diamond if enabled else draw a space (see loader.asm)
+
+	;---------------------------------------------------------------------------------------------------------------------------------------------
+
+	lda #34						; draw vegetable image to the right of ladybug
 	sta drawSpriteX
 	lda #23 * 8 + 6
 	sta drawSpriteY
@@ -3723,12 +3616,23 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 .drawPlayfieldLowerLives
 
-	jsr drawString				; set screen position to right of ladybug, set color to yellow
-	equw screenAddr + 2 + 16 + 1 * chrColumn + 24 * chrRow
-	equb colorYellow, end
+	;~ jsr drawString				; set screen position to right of ladybug, set color to yellow
+	;~ equw screenAddr + 2 + 16 + 1 * chrColumn + 24 * chrRow
+	;~ equb colorYellow, end
 
-	lda lives				; draw 2 digit lives value and return
+	;~ lda lives				; draw 2 digit lives value and return
+	;~ jmp drawBcd
+
+	lda #>screenAddr
+	sta ppuAddr
+	lda #<screenAddr
+	sta ppuAddr
+	
+	lda lives
 	jmp drawBcd
+
+
+
 
 
 

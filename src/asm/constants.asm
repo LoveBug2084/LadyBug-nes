@@ -13,6 +13,36 @@
 
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; special game characters
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+chrZero			= 0			; digits
+chrSpace		= 36			; space
+chrCopyright		= 40			; copyright
+chrUp			= '<'			; arrow up
+chrDown			= '='			; arrow down
+chrLeft			= '>'			; arrow left
+chrRight		= '?'			; arrow right
+chrMultiplierX		= '&'			; top box multiplier X
+chrMultiplier2		= '''			; top box multiplier 2
+chrMultiplier3		= '('			; top box multiplier 3
+chrMultiplier5		= ')'			; top box multiplier 5
+chrHeart		= 39			; heart
+end			= &ff			; string terminator
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; remap ascii to ladybugs custom font
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+	mapchar '0', '9', 0
+	mapchar 'A', 'Z', 10
+	mapchar ' ', 36
+	mapchar '.', 37
+	mapchar '!', 38
+	mapchar 'h', 39
+	mapchar 'c', 40
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; bonus constants (bcd)
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -82,22 +112,6 @@ enemyTimerFast		= 3			; fast enemy timer	= 3 vsyncs per tick
 idleTimeScoreTable	= ((12 * frame) / 8)	; high score table stays on screen for 12 seconds of inactivity
 
 idleTimeDemo		= ((22 * frame) / 8)	; demo starts after 22 seconds of inactivity
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; ascii character reassignment for special game characters
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-chrCopyright		= '%'			; copyright
-chrUp			= '<'			; arrow up
-chrDown			= '='			; arrow down
-chrLeft			= '>'			; arrow left
-chrRight		= '?'			; arrow right
-chrMultiplierX		= '&'			; top box multiplier X
-chrMultiplier2		= '''			; top box multiplier 2
-chrMultiplier3		= '('			; top box multiplier 3
-chrMultiplier5		= ')'			; top box multiplier 5
-chrHeart		= '*'			; heart
-end			= &ff			; string terminator
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; object positions
@@ -497,17 +511,12 @@ imgAngel		= 9
 screenWidth		= 69			; screen is 69 bytes wide (138 pixels)
 screenHeight		= 26			; screen is 26 rows of 8 lines high (208 raster lines)
 
-						; start address of screen
-screenAddr		= &8000 - screenWidth * screenHeight * 8
+screenAddr		= &2000			; screen address
+paletteAddr		= &3f00			; palette address
 
-screenAddrMode1		= &3000			; start address of mode 1 screen for editor.bas
-screenSizeMode1		= &5000			; size of mode 1 screen
+spriteMin		= 8 * 1			; sprite minimum xy value to keep floating angel within playfield
+spriteMax		= 8 * 21		; sprite maximum xy value to keep floating angel within playfield
 
-spriteMin	= 8 * 1				; sprite minimum xy value (keep within playfield)
-spriteMax	= 8 * 21			; sprite maximum xy value (keep within playfield)
-
-turnstilePinMin	= 8 * 3				; min/max for turnstile pin redraw
-turnstilePinMax	= 8 * 22
 
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -689,14 +698,6 @@ sbKeyboard		= 3			; output line 3 connected to keyboard
 
 sbHigh			= 8			; high low values for output lines
 sbLow			= 0
-
-
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; misc
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-quote			= '"'			; ascii code for quotation
 
 
 
