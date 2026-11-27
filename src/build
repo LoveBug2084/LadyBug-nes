@@ -1,21 +1,36 @@
 #!/bin/bash
-
+set -e
 echo
 
 #------------------------------------------------
 # create build number from current date and time
 #------------------------------------------------
 
-echo
+echo "Creating build number"
 echo "$(date +%y.%j.%H%M)">output/projectBuild
+cat output/projectBuild
 
 
 
-#-----------------------------------------------
-# setup pre-build stuff required by the project
-#-----------------------------------------------
+#-----------------------
+# build supporting code
+#-----------------------
 
-if ! ./buildPre; then exit 1; fi
+echo "Building png2bin"
+gcc -o tools/png2bin c/png2bin.c -lm
+echo
+
+
+
+#--------------------------------
+# convert png image files to bin
+#--------------------------------
+
+echo "Converting images"
+echo
+
+tools/png2bin		img/chr.png		img/chr.bin
+echo
 
 
 
@@ -25,15 +40,7 @@ if ! ./buildPre; then exit 1; fi
 
 echo "Building project"
 echo
-if ! beebasm -S projectName="$(<projectName).nes" -v -i asm/build.asm -dd -labels output/projectLabels >output/projectListing; then exit 1; fi
-
-
-
-#------------------------------------------------
-# setup post-build stuff required by the project
-#------------------------------------------------
-
-if ! ./buildPost; then exit 1; fi
+beebasm -S projectName="$(<projectName).nes" -v -i asm/build.asm -dd -labels output/projectLabels >output/projectListing
 
 
 

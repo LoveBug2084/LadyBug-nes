@@ -11,10 +11,10 @@
 	print
 
 	include "asm/memoryUsage.asm"		; show memory usage details
-	include "asm/nesHardware.asm"		; memory mapped registers
+	include "asm/hardware.asm"		; memory mapped registers
 	include "asm/constants.asm"		; game constants
 	include "asm/variables.asm"		; zero page variables, counters, flags etc
-	include "asm/nesHeader.asm"		; ines header
+	include "asm/inesHeader.asm"		; ines header
 	include "asm/ladybug.asm"		; game code
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
