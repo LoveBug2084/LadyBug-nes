@@ -68,7 +68,7 @@ int main(int argc, char *argv[])
 		exit(EXIT_FAILURE);
 	}
 	if (channels != 3 && channels != 4) {
-		fprintf(stderr, "\n**** issue **** expected RGB/RGBA, got %d channels\n", channels);
+		fprintf(stderr, "\n**** issue **** expected 3 channel RGB or 4 channel RGBA but received %d channels\n", channels);
 		stbi_image_free(pngData);
 		exit(EXIT_FAILURE);
 	}
