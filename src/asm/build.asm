@@ -40,8 +40,8 @@
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
 	org romEnd - 8192
-	incbin "misc/sprites.bin"		; load the temporary random sprite data
-	incbin "img/chr.bin"			; load test chrs
+	incbin "img/sprite.bin"			; load test sprite pattern table
+	incbin "img/background.bin"			; load test background pattern table
 
 
 

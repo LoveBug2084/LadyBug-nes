@@ -29,7 +29,7 @@ echo
 echo "Converting images"
 echo
 
-tools/png2bin		img/chr.png		img/chr.bin
+tools/png2bin img/background.png img/background.bin
 echo
 
 

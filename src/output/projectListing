@@ -8036,8 +8036,8 @@ free          &B532 - &FFF9 , 19144 bytes
 
 
 
-     E000   B1 57 FF ... INCBIN "misc/sprites.bin"
-     F000   20 00 07 ... INCBIN "img/chr.bin"
+     E000   B1 57 FF ... INCBIN "img/sprite.bin"
+     F000   00 3E 63 ... INCBIN "img/background.bin"
 Saving file 'LadyBug.nes'
 
 
