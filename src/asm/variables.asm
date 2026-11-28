@@ -12,8 +12,8 @@
 	org pageZero
 
 .bonusBits		equw 0			; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
-.vegetableImg		equb centerCucumber	; vegetable image number for current level, initialize here for main menu first run
-.vegetableScore		equb &10		; vegetable score value (bcd), initialize here for main menu first run
+.centerImage		equb centerCucumber	; center object image number for current level, initialize here for main menu first run
+.centerScore		equb &10		; vegetable score value (bcd), initialize here for main menu first run
 .level			equb 1			; game level (BCD), initialize here for main menu first run
 .enemyReleaseDir				; 4 directions to test in tile map for releasing an enemy
 
@@ -75,7 +75,7 @@
 
 .bonusItemActive	skip 1			; center bonus item active if != 0
 
-.vegetableScoreActive	skip 1			; vegetable score displayed if != 0
+.centerScoreActive	skip 1			; center bonus score displayed if != 0
 
 .objectScoreImg		skip 1			; object score image index to display if != 0,
 .objectScoreX		skip 1			; object score x position

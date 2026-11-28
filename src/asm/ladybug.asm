@@ -104,125 +104,6 @@
 
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; wait for ppu vblank
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-.waitPpuVblank
-
-	lda ppuStatus
-	bpl waitPpuVblank
-	
-	rts
-
-
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; random					generate an 8 bit random number
-;						random sequence length = 29462
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; exit			A			8 bit random number from randomSeed + 1
-;			X			preserved
-;			Y			preserved
-;			randomSeed		updated 16 bit seed value
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-.random
-
-	lda randomSeed + 1
-	asl a
-	rol randomSeed
-	sbc randomSeed
-	sta randomSeed + 1
-	rts
-
-
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; drawVegetableScore				draws vegetable score in the center box (if enabled)
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			preserved
-;			Y			preserved
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-.drawVegetableScore
-
-	lda vegetableScoreActive		; if vegetableScoreActive != 0 (active)
-	beq drawVegetableScoreExit
-
-						; set draw position to the center box
-
-	lda #lo(screenAddr + vegetableScoreX * chrColumn + vegetableScoreY * chrRow)
-	sta drawChrMiniAddr
-	lda #hi(screenAddr + vegetableScoreX * chrColumn + vegetableScoreY * chrRow)
-	sta drawChrMiniAddr + 1
-
-	lda vegetableScore			; draw the top 2 digits of vegetable bonus
-;	jsr drawBcdMini
-
-;	lda #&00				; draw "00" and return
-;	jmp drawBcdMini
-
-.drawVegetableScoreExit
-
-	rts					; return
-
-
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; drawPlayfieldLowerDiamond			draw a diamond image (if enabled) or a blank image
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			preserved
-;			Y			preserved
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; workspace		none
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-.drawPlayfieldLowerDiamond
-
-	;~ stx drawSpriteSaveX			; save registers
-	;~ sty drawSpriteSaveY
-
-	;~ lda #0					; draw column from 0
-	;~ sta drawSpriteColumnVinit + 1
-
-	;~ lda #diamondTileHeight			; set height to diamondTileHeight
-	;~ sta drawSpriteColumnTileHeight + 1
-	;~ sta drawSpriteColumnVtest + 1
-
-	;~ lda #opcodeINX				; drawing normal so use INX instruction
-	;~ sta drawSpriteNextLineInstruction
-
-	;~ lda #diamondTileBytes			; store number of bytes for diamond tile in counter
-	;~ sta drawByteCount
-
-	;~ lda #lowerDiamondX			; set position for the lower diamond available
-	;~ sta drawSpriteX
-	;~ lda #lowerDiamondY
-	;~ sta drawSpriteY
-
-	;~ lda #spriteLowerDiamond			; set sprite to diamond image
-	;~ sta drawSpriteImg
-	
-	;~ lda bonusDiamondEnable			; if diamond bonus not enabled
-	;~ bne drawPlayfieldLowerDiamondExit
-
-	;~ inc drawSpriteImg			; then set sprite image to blank
-
-;~ .drawPlayfieldLowerDiamondExit
-
-;~ ;	jmp drawSpriteGetAddr			; draw the diamond/blank image and return
-
-	rts
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; initialize					initialize zero page
 ;						initialize config data
 ;						initialize nes hardware
@@ -232,14 +113,20 @@
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; initial variable settings
+; initial variable values
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-;~ .initialVariables
+.initVariables
+
+	equw 0					; .randomSeed = 0
+	equw 0					; .bonusBits = 0 (all active for first main menu)
+	equw defaultLives			; .lives = default
+	equb centerCucumber			; .centerImage = centerCucumber
+	equb &10				; .centerScore
 
 	;~ equw &0					; .bonusBits special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
-	;~ equb centerCucumber			; .vegetableImg vegetable image number for current level, initialize here for main menu first run
-	;~ equb &10				; .vegetableScore vegetable score value (bcd), initialize here for main menu first run
+	;~ equb centerCucumber			; .centerImage vegetable image number for current level, initialize here for main menu first run
+	;~ equb &10				; .centerScore vegetable score value (bcd), initialize here for main menu first run
 	;~ equb 1					; .level game level (BCD), initialize here for main menu first run
 	;~ equw tileMap + centerBoxUp		; .enemyReleaseDir 4 directions to test in tile map for releasing an enemy
 	;~ equw tileMap + centerBoxDown
@@ -326,56 +213,7 @@ defaultDifficulty	= 1
 
 .initialize
 
-	;~ ldx #initialVariablesEnd - initialVariables - 1
-	
-;~ .initializeZeroPage				; setup the zero page variables
-
-	;~ lda initialVariables, x
-	;~ sta 0, x
-	;~ dex
-	;~ bpl initializeZeroPage
-
-	lda #0					; setup variables
-	sta demo
-	
-	sta randomSeed + 0
-	sta randomSeed + 1
-
-	lda #1
-	sta level
-	
-	jsr initLevelSettings
-	
-; test code
-
-	lda defaultLives
-	sta lives
-
-; test code
-
-	lda #>(screenAddr + 8*32)
-	sta ppuAddr
-	lda #<(screenAddr + 8*32)
-	sta ppuAddr
-	
-	lda lives
-	jsr drawBcd
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-	;~ ldx #initialConfigDataEnd - initialConfigData - 1
-
-;~ .initializeConfigData
-
-	;~ lda initialConfigData, x
-	;~ sta configData, x
-	;~ dex
-	;~ bpl initializeConfigData
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-	jsr waitPpuVblank
-
+	jsr waitPpuVblank			; wait 2 ppu vblanks before accessing registers
 	jsr waitPpuVblank
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -414,8 +252,7 @@ defaultDifficulty	= 1
 	
 .initializeClearRowLoop
 
-;	sta ppuData
-	lda ppuData
+	sta ppuData
 	
 	dex
 	bne initializeClearRowLoop
@@ -425,7 +262,7 @@ defaultDifficulty	= 1
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-	lda #0					; fill the attribute table
+	lda #%00000000				; fill the attribute table
 	ldy #64
 	
 .initializeAttributeTable
@@ -462,13 +299,46 @@ defaultDifficulty	= 1
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
+	lda #0					; demo mode off
+	sta demo
+	
+	sta randomSeed + 0			; random seed = 0
+	sta randomSeed + 1
+
+	lda #1					; level = 1
+	sta level
+	
+; test code
+
+	lda #&69
+	sta lives
+
+	jsr initLevelSettings			; initialize level settings
+
+; test code display randomSeed, lives
+
+	lda #>(screenAddr + 8*32)
+	sta ppuAddr
+	lda #<(screenAddr + 8*32)
+	sta ppuAddr
+	
+	lda randomSeed + 0
+	jsr drawHex
+	lda randomSeed + 1
+	jsr drawHex
+
+	lda lives
+	jsr drawHex
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
+	sta ppuCtrl
+
 	lda #0					; h scroll 0
 	sta ppuScroll
 	lda #256 - 8				; v scroll -8
 	sta ppuScroll
-
-	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
-	sta ppuCtrl
 
 	rts
 
@@ -480,6 +350,127 @@ defaultDifficulty	= 1
 
 	equb &3f, &12, &14, &2a, &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20
 	equb &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20
+
+
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; wait for ppu vblank
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+.waitPpuVblank
+
+	lda ppuStatus
+	bpl waitPpuVblank
+	
+	rts
+
+
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; random					generate an 8 bit random number
+;						random sequence length = 29462
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; entry parameters	none
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; exit			A			8 bit random number from randomSeed + 1
+;			X			preserved
+;			Y			preserved
+;			randomSeed		updated 16 bit seed value
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+.random
+
+	lda randomSeed + 1
+	asl a
+	rol randomSeed
+	sbc randomSeed
+	sta randomSeed + 1
+	rts
+
+
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; drawcenterScore				draws vegetable score in the center box (if enabled)
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; entry parameters	none
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; exit			A			destroyed
+;			X			preserved
+;			Y			preserved
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+.drawcenterScore
+
+	lda centerScoreActive		; if centerScoreActive != 0 (active)
+	beq drawcenterScoreExit
+
+						; set draw position to the center box
+
+	lda #lo(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
+	sta drawChrMiniAddr
+	lda #hi(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
+	sta drawChrMiniAddr + 1
+
+	lda centerScore			; draw the top 2 digits of vegetable bonus
+;	jsr drawHexMini
+
+;	lda #&00				; draw "00" and return
+;	jmp drawHexMini
+
+.drawcenterScoreExit
+
+	rts					; return
+
+
+
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; drawPlayfieldLowerDiamond			draw a diamond image (if enabled) or a blank image
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; entry parameters	none
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; exit			A			destroyed
+;			X			preserved
+;			Y			preserved
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+; workspace		none
+;-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+.drawPlayfieldLowerDiamond
+
+	;~ stx drawSpriteSaveX			; save registers
+	;~ sty drawSpriteSaveY
+
+	;~ lda #0					; draw column from 0
+	;~ sta drawSpriteColumnVinit + 1
+
+	;~ lda #diamondTileHeight			; set height to diamondTileHeight
+	;~ sta drawSpriteColumnTileHeight + 1
+	;~ sta drawSpriteColumnVtest + 1
+
+	;~ lda #opcodeINX				; drawing normal so use INX instruction
+	;~ sta drawSpriteNextLineInstruction
+
+	;~ lda #diamondTileBytes			; store number of bytes for diamond tile in counter
+	;~ sta drawByteCount
+
+	;~ lda #lowerDiamondX			; set position for the lower diamond available
+	;~ sta drawSpriteX
+	;~ lda #lowerDiamondY
+	;~ sta drawSpriteY
+
+	;~ lda #spriteLowerDiamond			; set sprite to diamond image
+	;~ sta drawSpriteImg
+	
+	;~ lda bonusDiamondEnable			; if diamond bonus not enabled
+	;~ bne drawPlayfieldLowerDiamondExit
+
+	;~ inc drawSpriteImg			; then set sprite image to blank
+
+;~ .drawPlayfieldLowerDiamondExit
+
+;~ ;	jmp drawSpriteGetAddr			; draw the diamond/blank image and return
+
+	rts
 
 
 
@@ -2296,7 +2287,7 @@ defaultDifficulty	= 1
 
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; drawBcd					draw A as 2 digits of BCD characters
+; drawHex					draw A as 2 digits of BCD characters
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	A			bcd value to display
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -2308,7 +2299,7 @@ defaultDifficulty	= 1
 ; workspace		stack			1 byte stack space
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-.drawBcd
+.drawHex
 
 	pha					; save value
 
@@ -2350,7 +2341,7 @@ defaultDifficulty	= 1
 	lda #_ppuCtrlNmiDisabled		; setup ppu ctrl with nmi disabled
 	sta ppuCtrl
 
-	cld					; disable bcd mode (not used on real nes hardware, might be needed in an emulator ?)
+	cld					; disable bcd mode (not used on nes but might be needed in an emulator ?)
 
 	ldx #&ff				; setup stack
 	txs
@@ -2398,9 +2389,9 @@ defaultDifficulty	= 1
 	sta level
 
 	lda #centerCucumber			; start with a cucumber at 1000 points
-	sta vegetableImg
+	sta centerImage
 	lda #&10
-	sta vegetableScore
+	sta centerScore
 
 	lda #0					; no shield at start, ladybug is vulnerable to skulls
 	sta shield
@@ -2550,7 +2541,7 @@ defaultDifficulty	= 1
 
 	sta bonusItemActive			; disable center bonus item
 
-	sta vegetableScoreActive		; disable center vegetable score display
+	sta centerScoreActive		; disable center vegetable score display
 
 	sta objectScoreImg			; disable object score display
 
@@ -2593,7 +2584,7 @@ defaultDifficulty	= 1
 	jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
 	bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed
 
-	jsr drawVegetableScore			; draw the vegetable bonus score in center (if enabled)
+	jsr drawcenterScore			; draw the vegetable bonus score in center (if enabled)
 
 	jsr drawObjectScore			; draw object score (if enabled)
 
@@ -2629,7 +2620,7 @@ defaultDifficulty	= 1
 	jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
 	bcs gameLevelContinue			; continue current level if ladbug death animation has just completed
 
-	jsr drawVegetableScore			; draw the vegetable bonus score in center (if enabled)
+	jsr drawcenterScore			; draw the vegetable bonus score in center (if enabled)
 
 	jsr drawObjectScore			; draw object score (if enabled)
 
@@ -3605,11 +3596,11 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	equw screenAddr + 2 + 16 + 5 * chrColumn + 24 * chrRow
 	equb colorGreen, end
 
-	lda vegetableScore			; draw 2 digit vegetable score in green
-	jsr drawBcd
+	lda centerScore			; draw 2 digit vegetable score in green
+	jsr drawHex
 
 	lda #&00				; draw 2 digit 00 in green
-	jsr drawBcd
+	jsr drawHex
 
 	;---------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -3618,7 +3609,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	equs colorBlue, "L", colorMagenta, end
 
 	lda level				; draw 2 digits level number in magenta
-	jsr drawBcd
+	jsr drawHex
 
 	;---------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -3696,7 +3687,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	;~ equb colorYellow, end
 
 	;~ lda lives				; draw 2 digit lives value and return
-	;~ jmp drawBcd
+	;~ jmp drawHex
 
 	lda #>screenAddr
 	sta ppuAddr
@@ -3704,7 +3695,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	sta ppuAddr
 	
 	lda lives
-	jmp drawBcd
+	jmp drawHex
 
 
 
@@ -3810,7 +3801,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 .drawBonusItemVegetable
 
-	lda vegetableImg			; else get the vegetable img
+	lda centerImage			; else get the vegetable img
 
 	; continue down to drawSprite10x10 to draw the vegetable
 
@@ -4138,14 +4129,14 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 .addScoreVegetable
 
-	lda vegetableScore			; shift vegetable tens to hundreds
+	lda centerScore			; shift vegetable tens to hundreds
 	asl a
 	asl a
 	asl a
 	asl a
 	jsr addScore				; and add to score
 
-	lda vegetableScore			; shift vegetable hundreds to thousands
+	lda centerScore			; shift vegetable hundreds to thousands
 	lsr a
 	lsr a
 	lsr a
@@ -4233,7 +4224,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; drawBcdMini					draw 2 digits of BCD mini chr tiles
+; drawHexMini					draw 2 digits of BCD mini chr tiles
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	A			value to display
 ;			drawChrMiniAddr		screen address to draw
@@ -4246,7 +4237,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 ; workspace		stack			1 byte stack space
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-.drawBcdMini
+.drawHexMini
 
 	pha					; save value
 
@@ -4359,7 +4350,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 ; levelAdvance					note: !!! all values are BCD except vegetableImage and mazeMap
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ;						if level < &99 then level = level + &01
-;						if vegetableScore < &9500 then vegetableScore = vegetableScore + &0500
+;						if centerScore < &9500 then centerScore = centerScore + &0500
 ;						vegetableImage = vegetableImage + 1
 ;						if vegetableImage >= horseradish + 1 then vegetableImage = cucumber
 ;						mazeMap = mazeMap + 1
@@ -4378,31 +4369,31 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 	lda level				; if level < &99
 	cmp #&99
-	bcs levelAdvanceVegetableScore
+	bcs levelAdvancecenterScore
 
 	adc #&01				; add &01 to level (carry already clear from previous cmp result)
 	sta level
 
-.levelAdvanceVegetableScore
+.levelAdvancecenterScore
 
-	lda vegetableScore			; if vegetableScore < &9500
+	lda centerScore			; if centerScore < &9500
 	cmp #&95
 	bcs levelAdvanceVegetableImage
-	adc #&05				; then add &0500 to vegetableScore
-	sta vegetableScore
+	adc #&05				; then add &0500 to centerScore
+	sta centerScore
 
 .levelAdvanceVegetableImage
 
 	cld					; binary mode
 
-	inc vegetableImg			; add 1 to vegetable image
+	inc centerImage			; add 1 to vegetable image
 
-	lda vegetableImg			; if vegetableImg >= horseRadish + 1 (last vegetable horse radish)
+	lda centerImage			; if centerImage >= horseRadish + 1 (last vegetable horse radish)
 	cmp #centerHorseradish + 1
 	bcc levelAdvanceMazeMap
 
-	lda #centerCucumber			; then vegetableImg = cucumber (back to first vegetable cucumber)
-	sta vegetableImg
+	lda #centerCucumber			; then centerImage = cucumber (back to first vegetable cucumber)
+	sta centerImage
 
 .levelAdvanceMazeMap
 
@@ -4445,7 +4436,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	sta spritesDir + 0
 
 	lda objectScoreImg			; if there is currently an object score being displayed
-	beq pauseTimersUpdateVegetableScore
+	beq pauseTimersUpdatecenterScore
 
 	lda #0					; then disable it
 	sta objectScoreImg
@@ -4460,19 +4451,19 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 	;---------------------------------------------------------------------------------------------------------------------------------------------
 
-.pauseTimersUpdateVegetableScore
+.pauseTimersUpdatecenterScore
 
-	lda vegetableScoreActive		; if vegetable score was also active then
+	lda centerScoreActive		; if vegetable score was also active then
 	beq pauseTimersUpdateEnemy
 
 	lda #0					; deactive vegetable score display
-	sta vegetableScoreActive
+	sta centerScoreActive
 
 						; position to 1 tile left of center box
 
-	lda #lo(screenAddr + vegetableScoreX * chrColumn + vegetableScoreY * chrRow)
+	lda #lo(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
 	sta drawMapTileAddr
-	lda #hi(screenAddr + vegetableScoreX * chrColumn + vegetableScoreY * chrRow)
+	lda #hi(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
 	sta drawMapTileAddr + 1
 
 	lda tileMap + centerBoxLeft		; redraw the 3 tiles that were over written by vegetable bonus score
@@ -7978,7 +7969,7 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	equs colorGreen, "LEVEL ", colorMagenta, end
 
 	lda level				; draw 2 digit level number
-	jsr drawBcd
+	jsr drawHex
 
 	;---------------------------------------------------------------------------------------------------------------------------------------------
 	; draw the vegetable image and value
@@ -7994,11 +7985,11 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	equw screenAddr + 2 + 8 + 10 * chrColumn + 6 * chrRow
 	equb colorWhite, end
 
-	lda vegetableScore			; draw top 2 digits vegetable score
-	jsr drawBcd
+	lda centerScore			; draw top 2 digits vegetable score
+	jsr drawHex
 
 	lda #&00				; draw 00
-	jsr drawBcd
+	jsr drawHex
 
 	;---------------------------------------------------------------------------------------------------------------------------------------------
 	; draw vegetable name centered
@@ -8007,7 +7998,7 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	lda #pixelsYellow			; set text color to yellow
 	sta drawChrColor
 
-	lda vegetableImg			; index = vegetableImg * 4
+	lda centerImage			; index = centerImage * 4
 	asl a
 	asl a
 	tax
@@ -8118,7 +8109,7 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	equs colorRed, "SHIELD ", colorWhite, end
 
 	lda shield
-	jsr drawBcd
+	jsr drawHex
 
 	jmp drawLevelIntroWait
 
@@ -8282,9 +8273,9 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	lda #(bonusSpecialScore and 15) + '0'
 	jsr drawChr
 	lda #&00
-	jsr drawBcd
+	jsr drawHex
 	lda #&00
-	jsr drawBcd
+	jsr drawHex
 	lda #'0'
 	jsr drawChr
 
@@ -8525,11 +8516,11 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	equs colorMagenta, "YOU WIN ", colorWhite, end
 
 	lda #bonusDiamondScore
-	jsr drawBcd
+	jsr drawHex
 	lda #&00
-	jsr drawBcd
+	jsr drawHex
 	lda #&00
-	jsr drawBcd
+	jsr drawHex
 	lda #'0'
 	jsr drawChr
 
@@ -9470,11 +9461,11 @@ animateLadybugInstructions	= 6		; instructions animation index
 	sta bonusItemActive
 
 	lda bonusDiamondEnable			; if diamond is enabled then
-	beq checkForObjectVegetableScore
+	beq checkForObjectcenterScore
 
 	lda level				; if level >= bonusDiamondLevel
 	cmp #bonusDiamondLevel
-	bcc checkForObjectVegetableScore
+	bcc checkForObjectcenterScore
 
 	lda #&ff				; enable diamond bonus
 	sta bonusDiamondActive
@@ -9492,10 +9483,10 @@ animateLadybugInstructions	= 6		; instructions animation index
 	; vegetable score
 	;-------------------------------------------------------------------------------------------------------------------------------------------------
 
-.checkForObjectVegetableScore			; we got here so diamond is not active, its a vegetable so we
+.checkForObjectcenterScore			; we got here so diamond is not active, its a vegetable so we
 
-	lda #&ff				; activate the vegetable score display
-	sta vegetableScoreActive
+	lda #&ff				; activate the center score display
+	sta centerScoreActive
 
 	lda spritesDir + 0			; blank ladybug sprite
 	ora #spriteBlanking
@@ -9515,7 +9506,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 
 	;-------------------------------------------------------------------------------------------------------------------------------------------------
-	; check for object tiles (dots, hearts, letters, skulls)
+	; check for object tiles (dots, skulls, hearts, letters
 	;-------------------------------------------------------------------------------------------------------------------------------------------------
 
 .checkForObjectTile				; we got here so ladybug is not in the center box so we

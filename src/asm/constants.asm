@@ -16,19 +16,19 @@
 ; special game characters
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-chrZero			= 0			; digits
-chrSpace		= 36			; space
-chrCopyright		= 40			; copyright
-chrUp			= '<'			; arrow up
-chrDown			= '='			; arrow down
-chrLeft			= '>'			; arrow left
-chrRight		= '?'			; arrow right
-chrMultiplierX		= '&'			; top box multiplier X
-chrMultiplier2		= '''			; top box multiplier 2
-chrMultiplier3		= '('			; top box multiplier 3
-chrMultiplier5		= ')'			; top box multiplier 5
-chrHeart		= 39			; heart
-end			= &ff			; string terminator
+	chrZero			= 0		; digits
+	chrSpace		= 36		; space
+	chrCopyright		= 40		; copyright
+	chrUp			= '<'		; arrow up
+	chrDown			= '='		; arrow down
+	chrLeft			= '>'		; arrow left
+	chrRight		= '?'		; arrow right
+	chrMultiplierX		= '&'		; top box multiplier X
+	chrMultiplier2		= '''		; top box multiplier 2
+	chrMultiplier3		= '('		; top box multiplier 3
+	chrMultiplier5		= ')'		; top box multiplier 5
+	chrHeart		= 39		; heart
+	end			= &ff		; string terminator
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 ; remap ascii to ladybugs custom font
@@ -46,13 +46,13 @@ end			= &ff			; string terminator
 ; bonus constants (bcd)
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
-bonusSpecialScore	= 2			; special bonus score 2 * 100,000
-bonusSpecialShield	= 6			; special bonus skull shield lasts 6 levels
+	bonusSpecialScore	= 2		; special bonus score 2 * 100,000
+	bonusSpecialShield	= 6		; special bonus skull shield lasts 6 levels
 
-bonusExtraLives		= 2			; extra bonus 2 extra lives
+	bonusExtraLives		= 2		; extra bonus 2 extra lives
 
-bonusDiamondLevel	= 6			; level for releasing the diamond (if diamond bonus is enabled)
-bonusDiamondScore	= &10			; diamond bonus score value 10 * 100,000
+	bonusDiamondLevel	= 6		; level for releasing the diamond (if diamond bonus is enabled)
+	bonusDiamondScore	= &10		; diamond bonus score value 10 * 100,000
 
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -123,8 +123,8 @@ ladybugStartY		= 136
 lowerDiamondX		= 20			; sprite coordinates for diamond available indicator
 lowerDiamondY		= 197
 
-vegetableScoreX		= 10			; tile coordinates for vegetable score
-vegetableScoreY		= 12
+centerScoreX		= 10			; tile coordinates for vegetable score
+centerScoreY		= 12
 
 centerBoxX		= 88			; sprite coordinates for center box
 centerBoxY		= 88
@@ -135,27 +135,7 @@ centerBoxLeft		= 11 * 23 + 10		; map coordinate for left of box center
 centerBoxRight		= 11 * 23 + 12		; map coordinate for right of box center
 centerBoxCenter		= 11 * 23 + 11		; map coordinate for box center
 
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-; analogue and digital joystick
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
-
-adcControlB		= &fec0			; model b/b+ udp 7002 control register
-adcHighB		= &fec1			; model b/b+ udp 7002 high byte of analogue data
-
-adcControlM		= &fe18			; master 128 udp 7002 control register
-adcHighM		= &fe19			; master 128 udp 7002 high byte of analogue data
-
-joystickFireAnalogue	= %00010000		; analogue joystick fire bit mask
-
-joystickFire		= %00000001		; digital joystick fire bit mask
-joystickLeft		= %00000010		; digital joystick left bit mask
-joystickDown		= %00000100		; digital joystick down bit mask
-joystickUp		= %00001000		; digital joystick up bit mask
-joystickRight		= %00010000		; digital joystick right bit mask
-
-
-
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
+;-----------------------------------------------	------------------------------------------------------------------------------------------------------
 ; playerInput bit assignments
 ;-----------------------------------------------------------------------------------------------------------------------------------------------------
 
