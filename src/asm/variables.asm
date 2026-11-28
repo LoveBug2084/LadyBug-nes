@@ -1,20 +1,22 @@
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
+;-------------------------------------------------------------------------------------------------------------------------------
 ; pageZero game variables, flags, counters etc
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
+;-------------------------------------------------------------------------------------------------------------------------------
 
 	print "----------------------------------------------------"
 	print " variables.asm "
 	print "----------------------------------------------------"
 	print
 
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
+;-------------------------------------------------------------------------------------------------------------------------------
 
 	org pageZero
 
+.randomSeed		equw 0			; random number generator seed = 0 at start
 .bonusBits		equw 0			; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
+.lives			equb defaultLives	; number of lives
+.level			equb 1			; game level (BCD), initialize here for main menu first run
 .centerImage		equb centerCucumber	; center object image number for current level, initialize here for main menu first run
 .centerScore		equb &10		; vegetable score value (bcd), initialize here for main menu first run
-.level			equb 1			; game level (BCD), initialize here for main menu first run
 .enemyReleaseDir				; 4 directions to test in tile map for releasing an enemy
 
 			equw tileMap + centerBoxUp
@@ -22,7 +24,6 @@
 			equw tileMap + centerBoxLeft
 			equw tileMap + centerBoxRight
 
-.randomSeed		equw 0			; random number generator seed = 0 at start
 .drawScoreBlanking	equb 0			; leading zero blanking for score/high score display
 .drawScoreIndex		equb 0			; current digit being printed
 .spritesImgFrameCounter	equb 1			; timer for sprite animation (spritesAnimationSpeed)
@@ -54,8 +55,6 @@
 .score			skip 3			; player score (BCD) last digit always 0 and not stored
 .highScore		skip 3			; highest score (BCD) last digit always 0 and not stored
 .highScorePtr		skip 2			; pointer to high score position check
-
-.lives			skip 1			; number of lives
 
 .ladybugEntryEnable	skip 1			; enable ladybug entry movement animation
 .ladybugDeathEnable	skip 1			; enable ladybug death movement animation
@@ -243,15 +242,15 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 
 .stardotMode		skip 1			; bit(7) = 1 stardot mode, = 0 arcade mode
 
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
+;-------------------------------------------------------------------------------------------------------------------------------
 ; end of pageZero
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
+;-------------------------------------------------------------------------------------------------------------------------------
 .pageZeroEnd
 	skip 0					; show this address in listing
 
 
 
-;-----------------------------------------------------------------------------------------------------------------------------------------------------
+;-------------------------------------------------------------------------------------------------------------------------------
 
 	print
 	print

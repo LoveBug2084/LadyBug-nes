@@ -11,15 +11,6 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
-// palette lookup table: palette[index] = {R, G, B}
-// NES 4-color grayscale: #000, #555, #AAA, #FFF
-unsigned char palette[4][3] = {
-	{0x00, 0x00, 0x00},  // 0: #000 black
-	{0x55, 0x55, 0x55},  // 1: #555 dark gray
-	{0xAA, 0xAA, 0xAA},  // 2: #AAA light gray
-	{0xFF, 0xFF, 0xFF},  // 3: #FFF white
-};
-
 // convert RGB to palette index (0-3) using luminance
 int rgb_to_palette(unsigned char r, unsigned char g, unsigned char b)
 {
