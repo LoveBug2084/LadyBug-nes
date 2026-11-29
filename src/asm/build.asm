@@ -10,12 +10,28 @@
 	print "----------------------------------------------------"
 	print
 
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
 	include "asm/memoryUsage.asm"		; show memory usage details
 	include "asm/hardware.asm"		; memory mapped registers
 	include "asm/constants.asm"		; game constants
 	include "asm/variables.asm"		; zero page variables, counters, flags etc
+
 	include "asm/inesHeader.asm"		; ines header
 	include "asm/ladybug.asm"		; game code
+	include "asm/draw.asm"			; graphic functions
+	include "asm/sound.asm"			; sound/music functions
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.programEnd					; end of program
+	skip 0					; show this address in listing
+
+
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; check for memory overrun
@@ -26,17 +42,25 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; shift everything down 8K to make room for the chr rom
+; add the final cpu vectors to the rom image
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	include "asm/vectors.asm"		; nmi, reset, irq/brk vectors
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; shift everything down 8K to make room for the graphics data
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	copyblock inesHeader, romEnd, inesHeader - 8192
 	clear programEnd - 8192, cpuVectors - 8192
 	clear romEnd - 8192, romEnd
-	
-	
-	
+
+
+
 ;-------------------------------------------------------------------------------------------------------------------------------
-; load the chr rom
+; append the graphics data
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	org romEnd - 8192

@@ -14,7 +14,7 @@
 	print "ram details"
 	print "----------------------------------------------------"
 	print "variables     ", ~pageZero, "- ", ~pageZeroEnd - 1, ", ", pageZeroEnd - pageZero, "bytes"
-	print "free        ", ~pageZeroEnd, "- ", ~pageZero + &100 - 1, ", ", pageZero + &100 - pageZeroEnd, "bytes"
+	print "free          ", ~pageZeroEnd, "- ", ~pageZero + &100 - 1, ", ", pageZero + &100 - pageZeroEnd, "bytes"
 	print "----------------------------------------------------"
 	print "rom details"
 	print "----------------------------------------------------"
