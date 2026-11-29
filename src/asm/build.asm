@@ -24,6 +24,7 @@
 	include "asm/draw.asm"			; graphic functions
 	include "asm/sound.asm"			; sound/music functions
 
+	include "asm/initialize.asm"		; first run initialization
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
