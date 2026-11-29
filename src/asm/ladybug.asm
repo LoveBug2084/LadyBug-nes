@@ -104,48 +104,35 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
+; initialize					initialize variables to sensible values
+;						initialize high score table to defaults
+;-------------------------------------------------------------------------------------------------------------------------------
+
+;-------------------------------------------------------------------------------------------------------------------------------
 ; initial variable values
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.initVariables
+.initVar
 
 	equw 0					; randomSeed = 0
-	equw 0					; bonusBits = 0 (all active for first main menu)
+	equw 0					; bonusBits = 0 (all active for the first title screen)
 	equb defaultLives			; lives = default
 	equb 1					; level = 1
-	equb centerCucumber			; .centerImage = centerCucumber
-	equb &10				; .centerScore
+	equb centerCucumber			; centerImage = centerCucumber
+	equb &10				; centerScore = 1000
+	equb 0					; leading zero blanking = 0
+	equb 1					; spritesImgFrameCounter = 1
+	equb 0					; spritesImgFrame = 0
+	equb 0					; demoMode = 0 (normal game mode)
+	equb 0					; demoScoreTable = 0
 
-	;~ equw &0					; .bonusBits special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
-	;~ equb centerCucumber			; .centerImage vegetable image number for current level, initialize here for main menu first run
-	;~ equb &10				; .centerScore vegetable score value (bcd), initialize here for main menu first run
-	;~ equb 1					; .level game level (BCD), initialize here for main menu first run
-	;~ equw tileMap + centerBoxUp		; .enemyReleaseDir 4 directions to test in tile map for releasing an enemy
-	;~ equw tileMap + centerBoxDown
-	;~ equw tileMap + centerBoxLeft
-	;~ equw tileMap + centerBoxRight
-	;~ equw 0					; .randomSeed random number generator seed = 0 at start
-	;~ equb 0					; .drawScoreBlanking leading zero blanking for score/high score display
-	;~ equb 0					; .drawScoreIndex current digit being printed
-	;~ equb 1					; .spritesImgFrameCounter timer for sprite animation (spritesAnimationSpeed)
-	;~ equb 0					; .spritesImgFrame current sprite animation frame (3,2,1,0)
-	;~ equb 1					; .redrawSpritesIndexUpper index to current sprite in list for screen upper half
-	;~ equb 1					; .redrawSpritesIndexLower index to current sprite in list for screen lower half
-	;~ equb 0					; .redrawSpritesImgDir	image offset for up
-	;~ equb 255				;			image offset for down special marker for draw vflipped
-	;~ equb 3					;			image offset for left
-	;~ equb 9					;			image offset for right
-	;~ equb 0					; .demoMode = 0 normal game mode, != 0 demo game mode
-	;~ equb 0					; .demoScoreTable if demoMode !=0 then if demoScoreTable = 0 then start a demo, != 0 show score table
-	;~ equb 0					; .demoDir ladybug direction 0-3 for demo
-
-;~ .initialVariablesEnd
+.initVarEnd
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; default high score table
+; initial high score table
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.initialConfigData
+.initHighScoreTable
 
 	equb &00,&45,&00			; 45000
 	equs "UNIVERSAL",chrHeart,&FF
@@ -171,6 +158,8 @@
 	equb &00,&10,&00			; 10000
 	equs "GAUNTLET  ",&FF
 
+.initHighScoreTableEnd
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; default settings
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -180,39 +169,41 @@ defaultDifficulty	= 1
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	equb defaultLives			; lady bug lives	1-9
-	equb defaultDifficulty			; enemy speed		0-3 (0=easy, 1=normal, 2=hard, 3=max)
-	equb defaultDifficulty			; enemy skill		0-3 (0=easy, 1=normal, 2=hard, 3=max)
-	equb 1					; timer volume		0-3 (0=off, 1=low, 2=medium, 3=high)
-	equb 1					; sound enable		0-2 (0=off, 1=game sound on, 2=game and demo sound on)
-
-	equb keyX				; right 'X'
-	equb keyZ				; left 'Z'
-	equb keySlash				; down '/'
-	equb keyColon				; up ':'
-
-	equs "XZ/:"				; ascii text for keys
-
-	equb &00				; validation code, no need to calculate it here
-						; it is calculated in game and by menu.bas, reset.bas
-.initialConfigDataEnd
+	;~ equb defaultLives			; lady bug lives	1-9
+	;~ equb defaultDifficulty			; enemy speed		0-3 (0=easy, 1=normal, 2=hard, 3=max)
+	;~ equb defaultDifficulty			; enemy skill		0-3 (0=easy, 1=normal, 2=hard, 3=max)
+	;~ equb 1					; timer volume		0-3 (0=off, 1=low, 2=medium, 3=high)
+	;~ equb 1					; sound enable		0-2 (0=off, 1=game sound on, 2=game and demo sound on)
+						;~ ; it is calculated in game and by menu.bas, reset.bas
+;~ .initialConfigDataEnd
 
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; initialize					initialize variables to sensible values
+; initialize
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .initialize
 
-	lda #0					; demo mode off
-	sta demo
+	ldx #initVarEnd - initVar - 1		; copy the initial values to page zero veriables
 	
-	sta randomSeed + 0			; random seed = 0
-	sta randomSeed + 1
+.initializeVariables
 
-	lda #1					; level = 1
-	sta level
+	lda initVar, x
+	sta pageZero, x
+
+	dex
+	bne initializeVariables
+
+	ldx #initHighScoreTableEnd - initHighScoreTable - 1
+
+.initializeHighScoreTable
+
+	lda initHighScoreTable, x
+	sta highScoreTable, x
+	
+	dex
+	bne initializeHighScoreTable
 	
 	rts
 
@@ -304,7 +295,7 @@ defaultDifficulty	= 1
 
 .screenFullErasePaletteTable
 
-	equb &3f, &12, &14, &31, &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20
+	equb &3f, &12, &14, &28, &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20
 	equb &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20, &3f, &00, &10, &20
 
 ;-------------------------------------------------------------------------------------------------------------------------------
