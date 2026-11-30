@@ -19,7 +19,7 @@
 	equb centerCucumber			; centerImage = centerCucumber
 	equb &10				; centerScore = 1000
 	equb 0					; leading zero blanking = 0
-	equb 1					; spritesImgFrameCounter = 1
+	equb 1					; spritesImgFrameCounter = 120
 	equb 0					; spritesImgFrame = 0
 	equb 0					; demoMode = 0 (normal game mode)
 	equb 0					; demoScoreTable = 0
@@ -177,17 +177,17 @@ defaultDifficulty	= 1
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; screenFullErase				fill palette with initial colors
-;						hide all sprites
-;						fill name table with blank chr (space)
+; screenFullErase					fill palette with initial colors
+;									hide all sprites
+;									fill name table with blank chr (space)
 ;						fill attribute table with 0 (first background palette)
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .screenFullErasePaletteTable
 
 	equb &3f, &12, &24, &2a			; background 0 black,blue,purple,green
-	equb &3f, &21, &14, &1a			; background 1 black,hearts/letters (light-blue/red/light-yellow),purple, green
-	equb &3f, &30, &14, &1a			; background 2 black,skull (flashing),purple,green
+	equb &3f, &21, &24, &2a			; background 1 black,hearts/letters (light-blue/red/light-yellow),purple, green
+	equb &3f, &30, &24, &2a			; background 2 black,skull (flashing),purple,green
 	equb &3f, &26, &39, &21			; background 3 black,red,light-yellow,light-blue
 	
 	equb &3f, &0c, &1c, &2c			; sprite 0 ladybug
@@ -265,10 +265,11 @@ defaultDifficulty	= 1
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-;	lda #%11111111				; fill the attribute table
-	lda #%00000000				; fill the attribute table
-	ldy #64
+
+	ldy #64	; fill the attribute table
 	
+	lda #%000000
+
 .screenFullEraseAttribute
 
 	sta ppuData
@@ -281,7 +282,7 @@ defaultDifficulty	= 1
 
 
 ;~ ;-------------------------------------------------------------------------------------------------------------------------------
-;~ ; randomColor
+;~ ; randomColor20
 ;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
 ;~ .randomColor

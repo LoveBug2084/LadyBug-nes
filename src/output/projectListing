@@ -7817,12 +7817,12 @@ free          &B424 - &FFF9 , 19414 bytes
      B3B9   2A
      B3BA   3F
      B3BB   21
-     B3BC   14
-     B3BD   1A
+     B3BC   24
+     B3BD   2A
      B3BE   3F
      B3BF   30
-     B3C0   14
-     B3C1   1A
+     B3C0   24
+     B3C1   2A
      B3C2   3F
      B3C3   26
      B3C4   39
@@ -7881,8 +7881,8 @@ free          &B424 - &FFF9 , 19414 bytes
      B414   D0 FA      BNE &B410
      B416   88         DEY
      B417   D0 F5      BNE &B40E
-     B419   A9 00      LDA #&00
-     B41B   A0 40      LDY #&40
+     B419   A0 40      LDY #&40
+     B41B   A9 00      LDA #&00
 .screenFullEraseAttribute
      B41D   8D 07 20   STA &2007
      B420   88         DEY
