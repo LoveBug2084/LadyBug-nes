@@ -1559,9 +1559,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawScoreTableFunctions
 
-	jsr waitIntLower			; wait for timer1 interrupt and read analogue joystick (if enabled)
-
-	jsr waitIntUpper			; wait for vsync interrupt and read analogue joystick (if enabled)
+	jsr waitNmi				; wait for nmi vblank interrupt
 
 	jsr processSound			; process sound effects and music
 
@@ -1765,8 +1763,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawLevelIntroWait				; repeat
 
-	jsr waitIntUpper			; wait for vsync interrupt and read analogue joystick (if enabled)
-	jsr waitIntLower			; wait for timer1 interrupt and read analogue joystick (if enabled)
+	jsr waitNmi				; wait for nmi vblank interrupt
 
 	jsr processSound			; process sound effects and music
 
@@ -2187,7 +2184,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawBonusScreenWaitVsync			; repeat
 
-	jsr waitIntUpper			; wait for vsync interrupt and read analogue joystick (if enabled)
+	jsr waitNmi				; wait for nmi vblank interrupt
 
 	jsr animateLadybug			; update ladybug direction and frame counter
 
@@ -2198,8 +2195,6 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; wait for timer1 interrupt and process
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-	jsr waitIntLower			; wait for timer1 interrupt and read analogue joystick (if enabled)
 
 	jsr processSound			; process sound effects and music
 
@@ -2537,10 +2532,12 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	lsr a
 	lsr a
 	lsr a
+	ora #tile0
 	sta ppuData
 
 	pla					; get value
 	and #%00001111				; draw low nybble bcd digit
+	ora #tile0
 	sta ppuData
 
 	rts					; return

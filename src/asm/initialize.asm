@@ -114,6 +114,10 @@ defaultDifficulty	= 1
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .initTest
+
+	lda #0
+	sta mazeMap
+
 	lda #>screenAddr			; display the first 32 bytes of data
 	sta ppuAddr
 	lda #<screenAddr
@@ -181,7 +185,7 @@ defaultDifficulty	= 1
 
 .screenFullErasePaletteTable
 
-	equb &3f, &12, &14, &1a			; background 0 black,blue,purple,green
+	equb &3f, &12, &24, &2a			; background 0 black,blue,purple,green
 	equb &3f, &21, &14, &1a			; background 1 black,hearts/letters (light-blue/red/light-yellow),purple, green
 	equb &3f, &30, &14, &1a			; background 2 black,skull (flashing),purple,green
 	equb &3f, &26, &39, &21			; background 3 black,red,light-yellow,light-blue
@@ -261,7 +265,8 @@ defaultDifficulty	= 1
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda #%11111111				; fill the attribute table
+;	lda #%11111111				; fill the attribute table
+	lda #%00000000				; fill the attribute table
 	ldy #64
 	
 .screenFullEraseAttribute

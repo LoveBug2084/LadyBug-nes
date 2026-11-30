@@ -547,53 +547,25 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; waitIntUpper					wait for interrupt for upper raster lines 0-155
-;						read analogue joystick (if enabled)
+; waitNmi					wait for nmi interrupt
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; exit			A			destroyed
-;			X			destroyed (.joytickAnalogue function)
+;			X			preserved
 ;			Y			preserved
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.waitIntUpper					; repeat
+.waitNmi					; repeat
 
 	lda vsyncCounter
 	
-.waitIntUpperLoop
+.waitNmiLoop
 
 	cmp vsyncCounter
-	beq waitIntUpperLoop
+	beq waitNmiLoop
 	
 	rts
-
-
-;	bit screenHalf				; until raster is in upper area lines 0-155
-;	bmi waitIntUpper
-
-;	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; waitIntLower					wait for interrupt for lower raster lines 156-311
-;						read analogue joystick (if enabled)
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed (.joystickAnalog function)
-;			Y			preserved
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.waitIntLower					; repeat
-
-;	bit screenHalf				; until raster is in lower area lines 156-311
-;	bpl waitIntLower
-
-	rts					; return
-
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -1927,7 +1899,7 @@
 
 .gameLoopWaitIntUpper
 
-	jsr waitIntUpper			; wait for vsync interrupt and read analogue joystick (if enabled)
+	jsr waitNmi				; wait for nmi vblank interrupt
 
 	jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
 
@@ -1970,8 +1942,6 @@
 
 
 .gameLoopWaitIntLower
-
-	jsr waitIntLower			; wait for timer1 interrupt and read analogue joystick (if enabled)
 
 	jsr processSound			; process sound effects and music
 
@@ -2106,8 +2076,7 @@
 
 .gameOverLoop					; repeat
 
-	jsr waitIntUpper			; wait for vsync interrupt and read analogue joystick (if enabled)
-	jsr waitIntLower			; wait for timer1 interrupt and read analogue joystick (if enabled)
+	jsr waitNmi				; wait for nmi vblank interrupt
 
 	jsr bonusColorUpdate			; update the bonus letters palette colors
 
@@ -3361,7 +3330,7 @@
 
 
 
-	jsr waitIntLower			; wait for timer1 interrupt and read analogue joystick (if enabled)
+	jsr waitNmi				; wait for nmi vblank interrupt
 
 	jsr instructionsLadybugAnimation	; do the ladybug walking animation
 
@@ -3379,7 +3348,7 @@
 
 
 
-	jsr waitIntUpper			; wait for vsync interrupt and read analogue joystick (if enabled)
+	jsr waitNmi				; wait for nmi vblank interrupt
 
 	jsr processSound			; process sound effects and music
 
@@ -4015,10 +3984,6 @@
 	; wait for timer1 interrupt and process functions
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
-	jsr waitIntLower			; wait for timer1 interrupt and read analogue joystick (if enabled)
-
 	jsr mainMenuLadybugAnimation		; check and initialize ladybug animation if needed
 
 	jsr animateLadybug			; update ladybug direction and frame counter
@@ -4027,15 +3992,16 @@
 
 	jsr moveSprites				; move sprites
 
+
+
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 
 	; wait for vsync interrupt and process functions
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
-	jsr waitIntUpper			; wait for vsync interrupt and read analogue joystick (if enabled)
+	jsr waitNmi				; wait for nmi vblank interrupt
 
 	jsr processSound			; process sound effects and music
 
@@ -5081,15 +5047,13 @@
 
 .nameRegFunctions
 
-	jsr waitIntLower			; wait for timer1 interrupt and read analogue joystick (if enabled)
-
 	jsr animateLadybug			; update ladybug direction and frame counter
 
 	jsr moveSprites				; move ladybug
 
 	jsr redrawSprites			; draw ladybug
 
-	jsr waitIntUpper			; wait for vsync interrupt and read analogue joystick (if enabled)
+	jsr waitNmi				; wait for nmi vblank interrupt
 
 	jsr processSound			; process sound effects and music
 
