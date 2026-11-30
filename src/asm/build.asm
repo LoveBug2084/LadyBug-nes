@@ -66,7 +66,7 @@
 
 	org romEnd - 8192
 	incbin "img/sprite.bin"			; load test sprite pattern table
-	incbin "img/background.bin"			; load test background pattern table
+	incbin "img/background.bin"		; load test background pattern table
 
 
 
