@@ -3155,7 +3155,7 @@
 	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
 
 	lda #palObject + palRed			; set object color to red so that "SPECIAL" tiles are red
-	sta ulaPalette
+;	sta ulaPalette
 
 	lda #2					; draw two random flowers at screen row 2
 	jsr drawFlowers
@@ -5888,7 +5888,7 @@
 .skullColorUpdatePalette
 
 	lda skullColorUpdateTable, x		; set skull palette to color from table using index
-	sta ulaPalette
+;	sta ulaPalette
 
 	rts					; return
 
@@ -6807,19 +6807,19 @@ animateLadybugInstructions	= 6		; instructions animation index
 .bonusColorUpdateSet0
 
 	lda #palSpecial0 + palRed		; set special colors to red/magenta
-	sta ulaPalette
+;	sta ulaPalette
 	lda #palSpecial1 + palMagenta
-	sta ulaPalette
+;	sta ulaPalette
 
 	lda #palExtra0 + palYellow		; set extra colors to yellow/green
-	sta ulaPalette
+;	sta ulaPalette
 	lda #palExtra1 + palGreen
-	sta ulaPalette
+;	sta ulaPalette
 
 	lda #palMultiplier0 + palCyan		; set multiplier colors to cyan/blue
-	sta ulaPalette
+;	sta ulaPalette
 	lda #palMultiplier1 + palBlue
-	sta ulaPalette
+;	sta ulaPalette
 
 	rts					; return
 
@@ -6834,19 +6834,19 @@ animateLadybugInstructions	= 6		; instructions animation index
 .bonusColorUpdateSet1
 
 	lda #palSpecial0 + palMagenta		; set special colors to magenta/red
-	sta ulaPalette
+;	sta ulaPalette
 	lda #palSpecial1 + palRed
-	sta ulaPalette
+;	sta ulaPalette
 
 	lda #palExtra0 + palGreen		; set extra colors to green/yellow
-	sta ulaPalette
+;	sta ulaPalette
 	lda #palExtra1 + palYellow
-	sta ulaPalette
+;	sta ulaPalette
 
 	lda #palMultiplier0 + palBlue		; set multiplier colors to blue/cyan
-	sta ulaPalette
+;	sta ulaPalette
 	lda #palMultiplier1 + palCyan
-	sta ulaPalette
+;	sta ulaPalette
 
 	rts					; return
 

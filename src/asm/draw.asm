@@ -1590,7 +1590,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
 
 	lda #palObject + palCyan		; set letters and hearts to cyan
-	sta ulaPalette
+;	sta ulaPalette
 
 	jsr skullColorUpdate			; update the skull palette color (make sure skull is show as red when shield is enabled)
 
@@ -1813,7 +1813,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	beq drawBonusGraphicsFlowers
 
 	lda #palSkull + palRed			; set skull palette to red
-	sta ulaPalette
+;	sta ulaPalette
 
 	lda #lo(screenAddr + 9 * chrRow + 9 * chrColumn)
 	sta drawMapTileAddr

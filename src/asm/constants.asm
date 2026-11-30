@@ -16,11 +16,11 @@
 ; special game characters
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	chrZero			= 0		; digits
+	chrZero			= &22		; digits
 	chrHeart		= 38		; heart
 	chrCopyright		= 39		; copyright
-	chrSpace		= 40		; space
-	chrDot			= 41		; dot
+	chrSpace		= 0		; space
+	chrDot			= 1		; dot
 	chrUp			= '<'		; arrow up
 	chrDown			= '='		; arrow down
 	chrLeft			= '>'		; arrow left
@@ -289,8 +289,8 @@ centerDiamond		= 18
 ; printing tile codes
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-tile0			= &50
-tileA			= &5a
+tile0			= &22
+tileA			= &2c
 
 
 
@@ -616,27 +616,6 @@ pixelsObject		= &ff
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; os vectors and functions
-;-------------------------------------------------------------------------------------------------------------------------------
-
-irqA			= &00fc			; bbc os irq1 interrupt stores accumilator here
-irqVector		= &0204			; bbc os irq1 interrupt vector
-fx200			= &0258			; bbc os reads the *fx 200 value from here
-breakVector		= &0287			; bbc os jumps here on break key reset
-resetVector		= &fffc			; bbc os reset vector
-bankSelectCopy		= &00f4			; bbc os stores current sideways bank copy here
-bankSelect		= &fe30			; bank select register for acorn/other
-bankSelectSolidisk	= &fe32			; bank select register for solidisk
-bankSelectWatford	= &ff30			; bank select register (&ff30 - &ff3f) for write operations with watford electronics sideways ram
-
-acccon			= &fe34			; access control register
-osbyte			= &fff4			; os function
-oscli			= &fff7			; os function
-oswrch			= &ffee			; os function
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
 ; define important program areas
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -676,29 +655,6 @@ via2PortDdrB		= &fe62			; via port B io control
 
 via2Ifr			= &fe6d			; via interrupt flags
 via2Ier			= &fe6e			; via interrupt enable
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; video control
-;-------------------------------------------------------------------------------------------------------------------------------
-
-crtcAddr		= &fe00			; crtc address
-crtcData		= &fe01			; crtc data
-ulaMode			= &fe20			; ula video mode
-ulaPalette		= &fe21			; ula color palette
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; psg and keyboard connected to slow bus
-;-------------------------------------------------------------------------------------------------------------------------------
-
-sbPsg			= 0			; output line 0 connected to psg
-sbKeyboard		= 3			; output line 3 connected to keyboard
-
-sbHigh			= 8			; high low values for output lines
-sbLow			= 0
 
 
 

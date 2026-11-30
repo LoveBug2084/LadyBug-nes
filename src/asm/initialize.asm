@@ -19,7 +19,7 @@
 	equb centerCucumber			; centerImage = centerCucumber
 	equb &10				; centerScore = 1000
 	equb 0					; leading zero blanking = 0
-	equb 1					; spritesImgFrameCounter = 120
+	equb 1					; spritesImgFrameCounter = 1
 	equb 0					; spritesImgFrame = 0
 	equb 0					; demoMode = 0 (normal game mode)
 	equb 0					; demoScoreTable = 0
@@ -282,7 +282,7 @@ defaultDifficulty	= 1
 
 
 ;~ ;-------------------------------------------------------------------------------------------------------------------------------
-;~ ; randomColor20
+;~ ; randomColor
 ;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
 ;~ .randomColor
