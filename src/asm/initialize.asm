@@ -116,49 +116,6 @@ defaultDifficulty	= 1
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; initTest					display some data
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.initTest
-
-	lda #&20				; display a random block of 23 x 23 tiles
-	sta ppuAddr
-	lda #&40
-	sta ppuAddr
-	
-.initTestRow
-
-	ldy #23
-
-.initTestColumn
-
-	ldx #23
-	
-.initTestRandom
-
-	jsr random
-	sta ppuData
-
-	dex
-	bne initTestRandom
-	
-	ldx #9
-
-.initTestSkip
-
-	lda ppuData
-
-	dex
-	bne initTestSkip
-	
-	dey
-	bne initTestColumn
-
-	rts
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
 ; screenFullErase				fill palette with initial colors
 ;						hide all sprites
 ;						fill name table with blank chr (space)

@@ -95,11 +95,11 @@
 
 	bonusTime		= pause * 7.00	; 7.00 seconds special/extra/diamond bonus screen time
 
-	objectModeCyanTime	= pause * 7.00	; 7.00 second cyan objects
+	objectModeBlueTime	= pause * 7.00	; 7.00 second blue objects
 	objectModeRedTime	= pause * 0.60	; 0.60 second red objects
 	objectModeYellowTime	= pause * 2.50	; 2.50 second yellow objects
 
-	objectModeCyan		= 0		; object modes
+	objectModeBlue		= 0		; object modes
 	objectModeRed		= 1
 	objectModeYellow	= 2
 
@@ -264,7 +264,7 @@
 ; heart and letters with fixed color (used on level intro screen)
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	mapTileCyanHeart= objectTileIndex + 12	; cyan heart
+	mapTileBlueHeart= objectTileIndex + 12	; blue heart
 	mapTileYellowE	= objectTileIndex + 13	; yellow E
 	mapTileYellowX	= objectTileIndex + 14	; yellow X
 	mapTileYellowT	= objectTileIndex + 15	; yellow T

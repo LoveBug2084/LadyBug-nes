@@ -443,9 +443,6 @@
 	lda #>spriteTable
 	sta ppuOamDma
 
-	lda #_ppuMaskEnable			; enable rendering
-	sta ppuMask
-		
 	inc vsyncCounter			; vsyncCounter += 1
 
 	lda vsyncCounter			; if vsyncCounter & 7 == 0
@@ -507,27 +504,23 @@
 
 .objectTimerUpdatePalette			; palette colors for letters and hearts
 
-	equb palObject + palCyan
-	equb palObject + palRed
-	equb palObject + palYellow
+	equb &21				; light-blue
+	equb &26				; red
+	equb &39				; light-yellow
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .objectTimerUpdateDuration			; duration of the colors for letters and hearts
 
-	equb objectModeCyanTime
+	equb objectModeBlueTime
 	equb objectModeRedTime
 	equb objectModeYellowTime
 
+
+
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; decrement timer and if = 0 then change object mode/object color and reset timer for new mode
+; decrement timer and if = 0 then change object mode/object color and reset timer for new mode
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .objectTimerUpdate
 
@@ -543,16 +536,21 @@
 	ldx objectMode				; get current objectMode
 
 	inx					; add 1
-	cpx #objectModeYellow + 1		; if objectMode > objectModeYellow then objectMode = objectModeCyan
+	cpx #objectModeYellow + 1		; if objectMode > objectModeYellow then objectMode = objectModeblue
 	bne objectTimerUpdateColor
-	ldx #objectModeCyan
+	ldx #objectModeBlue
 
 .objectTimerUpdateColor
 
 	stx objectMode				; update new objectMode
 
+	lda #>(paletteAddr + 5)
+	sta ppuAddr
+	lda #<(paletteAddr + 5)
+	sta ppuAddr
+
 	lda objectTimerUpdatePalette, x		; update new object color palette
-;	sta ulaPalette
+	sta ppuData
 
 	lda objectTimerUpdateDuration, x	; set objectModeTimer for new mode duration
 	sta objectModeTimer
@@ -1574,28 +1572,19 @@
 
 	jsr screenFullErase			; clear the screen and attributes, setup initial color palette
 
-.mainLoop
-
 	jsr initialize				; initialize variables to sensible values
 	
-	jsr initTest				; test code, display data
+	jsr testCode				; test code, display data
 
 	jsr waitPpuVblank			; wait for ppu vblank
 
 	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
 	sta ppuCtrl
 
-	lda #- 36 and 255			; set x,y scroll to -36,-8
-	sta ppuScroll
-	lda #- 8 and 255
-	sta ppuScroll
-
 	lda #_ppuMaskEnable			; enable display
 	sta ppuMask
 
-.infLoop jmp infLoop
-
-	jsr drawPlayfieldUpper			; display the upper playfield bonus letters and multipliers
+	;~ jsr drawPlayfieldUpper			; display the upper playfield bonus letters and multipliers
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; display the main screen with player options, wait for start to be pressed or idle timeout
@@ -1603,21 +1592,21 @@
 
 .gameIntroScreen
 
-	jsr highScoreFirstPlaceUpdate		; copy first place high score from table to lower panel and display it
+	;~ jsr highScoreFirstPlaceUpdate		; copy first place high score from table to lower panel and display it
 
-	jsr mainMenu				; display the main menu screen, handle game setting adjustments and return when start game is selected
+	;~ jsr mainMenu				; display the main menu screen, handle game setting adjustments and return when start game is selected
 
-	lda demoMode				; if not demo mode then setup game
-	beq gameNew
+	;~ lda demoMode				; if not demo mode then setup game
+	;~ beq gameNew
 
-	lda demoScoreTable			; flip the demo / score table flag
-	eor #&ff
-	sta demoScoreTable
+	;~ lda demoScoreTable			; flip the demo / score table flag
+	;~ eor #&ff
+	;~ sta demoScoreTable
 
-	beq gameNew				; if not score table mode then setup demo game
+	;~ beq gameNew				; if not score table mode then setup demo game
 
-	jsr drawScoreTable			; else draw high score table#
-	jmp gameIntroScreen			; and return back to intro screen
+	;~ jsr drawScoreTable			; else draw high score table#
+	;~ jmp gameIntroScreen			; and return back to intro screen
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; gameLevel					choose level 1 for regular game or random level for demo game
@@ -1625,33 +1614,33 @@
 
 .gameLevel
 
-	lda #&01				; start with level 1
-	sta level
+	;~ lda #&01				; start with level 1
+	;~ sta level
 
-	lda #centerCucumber			; start with a cucumber at 1000 points
-	sta centerImage
-	lda #&10
-	sta centerScore
+	;~ lda #centerCucumber			; start with a cucumber at 1000 points
+	;~ sta centerImage
+	;~ lda #&10
+	;~ sta centerScore
 
-	lda #0					; no shield at start, ladybug is vulnerable to skulls
-	sta shield
+	;~ lda #0					; no shield at start, ladybug is vulnerable to skulls
+	;~ sta shield
 
-	sta score				; zero the player score
-	sta score + 1
-	sta score + 2
+	;~ sta score				; zero the player score
+	;~ sta score + 1
+	;~ sta score + 2
 
-	sta mazeMap				; start with mazeMap 0
+	;~ sta mazeMap				; start with mazeMap 0
 
-	sta demoScoreTable			; make sure that after a game (player or demo) that the main menu idle first shows score table
+	;~ sta demoScoreTable			; make sure that after a game (player or demo) that the main menu idle first shows score table
 
-	lda optionLadybugLives			; initialize player lives
-	sta lives
+	;~ lda optionLadybugLives			; initialize player lives
+	;~ sta lives
 
-	lda #&ff				; clear the special, extra and multiplier bonus flag bits
-	sta bonusBits + 0
-	sta bonusBits + 1
+	;~ lda #&ff				; clear the special, extra and multiplier bonus flag bits
+	;~ sta bonusBits + 0
+	;~ sta bonusBits + 1
 
-	sta ladybugEntryEnable			; enable ladybug entry movement animation
+	;~ sta ladybugEntryEnable			; enable ladybug entry movement animation
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -1661,9 +1650,9 @@
 
 
 
-	lda stardotMode
-	eor #&ff
-	sta bonusDiamondEnable
+	;~ lda stardotMode
+	;~ eor #&ff
+	;~ sta bonusDiamondEnable
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -1673,30 +1662,30 @@
 
 
 
-	lda demoMode				; if demo mode is active then
-	beq gameLevelExit
+	;~ lda demoMode				; if demo mode is active then
+	;~ beq gameLevelExit
 
-	lda #defaultLives			; override the menu lives and use the default lives for the demo
-	sta lives
+	;~ lda #defaultLives			; override the menu lives and use the default lives for the demo
+	;~ sta lives
 
-.gameLevelLoHi
+;~ .gameLevelLoHi
 
-	lda #8					; 50% chance of picking level 1-8
-	sta gameLevelChooseMaxValue + 1
-	jsr random
-	bpl gameLevelChoose	
-	lda #24					; 50% chance of picking level 1-24
-	sta gameLevelChooseMaxValue + 1
+	;~ lda #8					; 50% chance of picking level 1-8
+	;~ sta gameLevelChooseMaxValue + 1
+	;~ jsr random
+	;~ bpl gameLevelChoose	
+	;~ lda #24					; 50% chance of picking level 1-24
+	;~ sta gameLevelChooseMaxValue + 1
 
-.gameLevelChoose
+;~ .gameLevelChoose
 
-	jsr random				; pick random number 0 - 255
-	beq gameLevelExit			; if = 0 then exit (no need to advance level)
+	;~ jsr random				; pick random number 0 - 255
+	;~ beq gameLevelExit			; if = 0 then exit (no need to advance level)
 
-.gameLevelChooseMaxValue
+;~ .gameLevelChooseMaxValue
 
-	cmp #0					; <- max value stored here from 50/50 code above, if chosen number >= this value then choose another
-	bcs gameLevelChoose
+	;~ cmp #0					; <- max value stored here from 50/50 code above, if chosen number >= this value then choose another
+	;~ bcs gameLevelChoose
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -1706,18 +1695,18 @@
 
 
 
-	tay					; set the number of loops to advance the level
+	;~ tay					; set the number of loops to advance the level
 
-.gameLevelAdvance
+;~ .gameLevelAdvance
 
-	jsr levelAdvance			; advance game level
+	;~ jsr levelAdvance			; advance game level
 
-	dey					; and repeat until done
-	bne gameLevelAdvance
+	;~ dey					; and repeat until done
+	;~ bne gameLevelAdvance
 
-.gameLevelExit
+;~ .gameLevelExit
 
-	rts					; return
+	;~ rts					; return
 
 
 
@@ -1727,19 +1716,19 @@
 
 .gameNew
 
-	jsr gameLevel				; choose the game level (see loader.asm)
+	;~ jsr gameLevel				; choose the game level (see loader.asm)
 
-	jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
+	;~ jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
 
-	jsr drawPlayfieldUpperBonus		; update the upper bonus top panel
+	;~ jsr drawPlayfieldUpperBonus		; update the upper bonus top panel
 
-	jsr drawPlayfieldLower			; draw playfield lower section (info panel)
+	;~ jsr drawPlayfieldLower			; draw playfield lower section (info panel)
 
-	jsr instructions			; display the game instructions and wait for return or esc to be pressed (if demo mode it returns carry set)
-	bcc gameIntroScreen			; if esc was pressed then return to intro
+	;~ jsr instructions			; display the game instructions and wait for return or esc to be pressed (if demo mode it returns carry set)
+	;~ bcc gameIntroScreen			; if esc was pressed then return to intro
 
-	lda #sfxTwinkle				; play twinkle sound effect for first level
-	jsr playSound
+	;~ lda #sfxTwinkle				; play twinkle sound effect for first level
+	;~ jsr playSound
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; start current game level, setup level settings and initialize the tileMap with mazeMap layout
@@ -1747,22 +1736,22 @@
 
 .gameLevelStart
 
-	jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
+	;~ jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
 
-	jsr drawPlayfieldUpperBonus		; update the upper bonus top panel (multipliers are cleared for new round)
+	;~ jsr drawPlayfieldUpperBonus		; update the upper bonus top panel (multipliers are cleared for new round)
 
-	jsr drawPlayfieldLower			; draw playfield lower section (info panel)
+	;~ jsr drawPlayfieldLower			; draw playfield lower section (info panel)
 
-	jsr drawLevelIntro			; draw the level intro screen showing information about current level
+	;~ jsr drawLevelIntro			; draw the level intro screen showing information about current level
 
-	jsr initPlayfieldMiddle			; copy current maze map to the background tileMap and count number of edible items (dots/hearts/letters)
+	;~ jsr initPlayfieldMiddle			; copy current maze map to the background tileMap and count number of edible items (dots/hearts/letters)
 
-	ldx #objectModeRed			; red object mode
-	jsr objectTimerUpdateColor
+	;~ ldx #objectModeRed			; red object mode
+	;~ jsr objectTimerUpdateColor
 
-	lda levelEdibles			; if there are no edible objects (bad maze design)
-	bne gameLevelContinue
-	jmp gameOver				; then end the game
+	;~ lda levelEdibles			; if there are no edible objects (bad maze design)
+	;~ bne gameLevelContinue
+	;~ jmp gameOver				; then end the game
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; continue current level			for start of level and to continue level after ladybug dies
@@ -1770,127 +1759,117 @@
 
 .gameLevelContinue
 
-	jsr drawPlayfieldLowerLives		; update the lives value on screen
+	;~ jsr drawPlayfieldLowerLives		; update the lives value on screen
 
-	jsr initSprites				; disable all sprites and mark all erased
+	;~ jsr initSprites				; disable all sprites and mark all erased
 
-	lda lives				; if lives = 0 then its game over
-	bne gameLevelContinueDrawMiddle
-	jmp gameOver
+	;~ lda lives				; if lives = 0 then its game over
+	;~ bne gameLevelContinueDrawMiddle
+	;~ jmp gameOver
 
-.gameLevelContinueDrawMiddle
+;~ .gameLevelContinueDrawMiddle
 
-	jsr initTimerTiles			; fill tileMap edges with timer tiles and initialize timer to starting point center top
-						; and clear enemyReleaseEnable and enemyTimerZero flags
+	;~ jsr initTimerTiles			; fill tileMap edges with timer tiles and initialize timer to starting point center top
+						;~ ; and clear enemyReleaseEnable and enemyTimerZero flags
 
-	jsr drawPlayfieldMiddle			; draw playfield middle section from tileMap
+	;~ jsr drawPlayfieldMiddle			; draw playfield middle section from tileMap
 
-	jsr enemySpawn				; spawn 1st enemy in center box ready to be active on release timer
+	;~ jsr enemySpawn				; spawn 1st enemy in center box ready to be active on release timer
 
-	jsr ladybugSpawn			; spawn ladybug
+	;~ jsr ladybugSpawn			; spawn ladybug
 
-	lda #0
+	;~ lda #0
 
-	sta bonusItemActive			; disable center bonus item
+	;~ sta bonusItemActive			; disable center bonus item
 
-	sta centerScoreActive		; disable center vegetable score display
+	;~ sta centerScoreActive		; disable center vegetable score display
 
-	sta objectScoreImg			; disable object score display
+	;~ sta objectScoreImg			; disable object score display
 
-	sta playerInput				; clear any previous pending player control inputs
+	;~ sta playerInput				; clear any previous pending player control inputs
 
-	sta demoDir				; set demo direction to up to match the direction of ladybug at the entry position
+	;~ sta demoDir				; set demo direction to up to match the direction of ladybug at the entry position
 
-	sta pauseLadybug			; unpause ladybug
+	;~ sta pauseLadybug			; unpause ladybug
 
-	sta enemySpeedCounter			; reset enemy speed fraction counter
-	sta enemyMoveCounter			; reset enemy move counter used by enemy release delay
+	;~ sta enemySpeedCounter			; reset enemy speed fraction counter
+	;~ sta enemyMoveCounter			; reset enemy move counter used by enemy release delay
 
-	lda #escTime				; reset esc key timer
-	sta escCounter
+	;~ lda #escTime				; reset esc key timer
+	;~ sta escCounter
 
 ;*****************************************************************************************************************************************************
 ;
-; game main loop
+; game loop
 ;
 ;*****************************************************************************************************************************************************
 
-;-------------------------------------------------------------------------------------------------------------------------------
+.gameLoop
 
+	lda #- 36 and 255			; set x,y scroll to -36,-8
+	sta ppuScroll
+	lda #- 8 and 255
+	sta ppuScroll
 
-	; gameLoopWaitIntUpper			wait for upper interrupt (raster lines 0-155) then process game functions
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
-.gameLoopWaitIntUpper
+	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
+	sta ppuCtrl
 
 	jsr waitNmi				; wait for nmi vblank interrupt
 
-	jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
+	;~ jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
 
-	jsr checkBonus				; check if special, extra or diamond bonus screens are required
-	bcs gameLevelStart			; if bonus was awarded then start a new level (level was advanced by checkBonus)
+	;~ jsr checkBonus				; check if special, extra or diamond bonus screens are required
+	;~ bcs gameLevelStart			; if bonus was awarded then start a new level (level was advanced by checkBonus)
 
-	jsr checkLevelEnd			; check if current level has ended
-	bcs gameLevelStart			; if level has ended then start new level (level was advanced by checkLevelEnd)
+	;~ jsr checkLevelEnd			; check if current level has ended
+	;~ bcs gameLevelStart			; if level has ended then start new level (level was advanced by checkLevelEnd)
 
-	jsr redrawSprites			; erase and redraw sprites (below the center line split lines 156-311)
+	;~ jsr redrawSprites			; erase and redraw sprites (below the center line split lines 156-311)
 
-	jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
-	bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed
+	;~ jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
+	;~ bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed
 
-	jsr drawcenterScore			; draw the vegetable bonus score in center (if enabled)
+	;~ jsr drawcenterScore			; draw the vegetable bonus score in center (if enabled)
 
-	jsr drawObjectScore			; draw object score (if enabled)
+	;~ jsr drawObjectScore			; draw object score (if enabled)
 
-	jsr drawTurnstile			; (if enabled) draw new turnstile position and move ladybug forward 2 extra steps (faster escape from enemies)
+	;~ jsr drawTurnstile			; (if enabled) draw new turnstile position and move ladybug forward 2 extra steps (faster escape from enemies)
 
 	jsr skullColorUpdate			; update the skull palette color
 
-	jsr bonusColorUpdate			; update the bonus letters and object points palette colors
+	;~ jsr bonusColorUpdate			; update the bonus letters and object points palette colors
 
-	jsr checkPauseGame			; if game is paused then skip sprite movement and timer stuff
-	bcs gameLoopWaitIntLower
+	;~ jsr checkPauseGame			; if game is paused then skip sprite movement and timer stuff
+	;~ bcs gameLoopWaitIntLower
 
-	jsr ladybugUpdate			; update ladybug direction, handle turnstile and object detection
+	;~ jsr ladybugUpdate			; update ladybug direction, handle turnstile and object detection
 
-	jsr moveSprites				; move all sprites, handle enemy collision with skulls and ladybug
+	;~ jsr moveSprites				; move all sprites, handle enemy collision with skulls and ladybug
 
 	jsr objectTimerUpdate			; update object timer, object mode and palette
 
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ jsr processSound			; process sound effects and music
 
+	;~ jsr drawBonusItemCenter			; draw the vegetable/diamond in the center bug box (if enabled)
 
-	; gameLoopWaitIntLower			wait for lower interrupt (raster lines 156-311) then process game functions
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ jsr redrawSprites			; erase and redraw sprites (above the center line split lines 0-155)
 
+	;~ jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
+	;~ bcs gameLevelContinue			; continue current level if ladbug death animation has just completed
 
+	;~ jsr drawcenterScore			; draw the vegetable bonus score in center (if enabled)
 
-.gameLoopWaitIntLower
+	;~ jsr drawObjectScore			; draw object score (if enabled)
 
-	jsr processSound			; process sound effects and music
+	;~ jsr animationFrameUpdate		; update the sprite animation frame number
 
-	jsr drawBonusItemCenter			; draw the vegetable/diamond in the center bug box (if enabled)
+	;~ jsr drawScore				; draw a single score digit, move to next score digit ready for next time around
 
-	jsr redrawSprites			; erase and redraw sprites (above the center line split lines 0-155)
+	;~ jsr inputScan				; read keyboard input and joystick (if enabled)
 
-	jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
-	bcs gameLevelContinue			; continue current level if ladbug death animation has just completed
-
-	jsr drawcenterScore			; draw the vegetable bonus score in center (if enabled)
-
-	jsr drawObjectScore			; draw object score (if enabled)
-
-	jsr animationFrameUpdate		; update the sprite animation frame number
-
-	jsr drawScore				; draw a single score digit, move to next score digit ready for next time around
-
-	jsr inputScan				; read keyboard input and joystick (if enabled)
-
-	jsr checkEsc				; if we need to quit the game (esc held)
-	bcc gameLoopCheckPause
-	jmp gameIntroScreen			; then jump back to the game intro screen
+	;~ jsr checkEsc				; if we need to quit the game (esc held)
+	;~ bcc gameLoopCheckPause
+	;~ jmp gameIntroScreen			; then jump back to the game intro screen
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -1900,22 +1879,25 @@
 
 
 
-.gameLoopCheckPause
+;~ .gameLoopCheckPause
 
-	jsr checkPauseGame			; if game is paused then skip enemy timer, enemy release, enemy/ladybug pause timers
-	bcs gameLoopWaitIntUpper
+	;~ jsr checkPauseGame			; if game is paused then skip enemy timer, enemy release, enemy/ladybug pause timers
+	;~ bcs gameLoopWaitIntUpper
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 
 
-	jsr enemyTimerUpdate			; update the enemy timer and draw the new timer tile when needed
+	;~ jsr enemyTimerUpdate			; update the enemy timer and draw the new timer tile when needed
 
-	jsr enemyRelease			; release an enemy (if enabled)
+	;~ jsr enemyRelease			; release an enemy (if enabled)
 
-	jsr pauseTimersUpdate			; update ladybug and enemy pause timers (also handles erasure of object score and bonus item score)
+	;~ jsr pauseTimersUpdate			; update ladybug and enemy pause timers (also handles erasure of object score and bonus item score)
 
-	jmp gameLoopWaitIntUpper		; loop back to game main loop
+	lda #_ppuMaskEnable			; enable rendering
+	sta ppuMask
+
+	jmp gameLoop				; loop back to game main loop
 
 
 
@@ -3090,18 +3072,18 @@
 	equw screenAddr + 2 + 8 + 5 * chrColumn + 4 * chrRow
 	equs colorRed, "INSTRUCTIONS", end
 
-						; position ready for the 3 cyan hearts objects
+						; position ready for the 3 blue hearts objects
 
 	lda #lo(screenAddr + 8 + 2 * chrColumn + 7 * chrRow)
 	sta drawMapTileAddr
 	lda #hi(screenAddr + 8 + 2 * chrColumn + 7 * chrRow)
 	sta drawMapTileAddr + 1
 
-	ldx #3					; draw 3 cyan hearts
+	ldx #3					; draw 3 blue hearts
 
 .instructionsHeartsLoop
 
-	lda #mapTileCyanHeart			; draw cyan heart
+	lda #mapTileBlueHeart			; draw blue heart
 	jsr drawMapTile
 
 	lda #column				; advance 1 column
@@ -5778,26 +5760,18 @@
 
 .skullColorUpdateTable
 
-	equb palSkull + palRed
-	equb palSkull + palMagenta
-	equb palSkull + palGreen
-	equb palSkull + palCyan
-	equb palSkull + palYellow
-	equb palSkull + palWhite
-	equb palSkull + palWhite
-	equb palSkull + palWhite
-	equb palSkull + palWhite
-	equb palSkull + palYellow
-	equb palSkull + palCyan
-	equb palSkull + palGreen
-	equb palSkull + palMagenta
-	equb palSkull + palRed
-	equb palSkull + palBlue
-	equb palSkull + palBlue
+	equb &05				; flashing skull colors
+	equb &15
+	equb &25
+	equb &35
+	equb &30
+	equb &35
+	equb &25
+	equb &15
+
+
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .skullColorUpdate
 
@@ -5805,16 +5779,22 @@
 	lda shield
 	bne skullColorUpdatePalette
 
-	lda vsyncCounter			; else use index = (vsyncCounter / 4) & 15 for the flashing color sequence from table
+	lda vsyncCounter			; else use index = (vsyncCounter / 8) & 7 for the flashing color sequence from table
 	lsr a
 	lsr a
-	and #15
+	lsr a
+	and #7
 	tax
 
 .skullColorUpdatePalette
 
+	lda #>(paletteAddr + 9)
+	sta ppuAddr
+	lda #<(paletteAddr + 9)
+	sta ppuAddr
+
 	lda skullColorUpdateTable, x		; set skull palette to color from table using index
-;	sta ulaPalette
+	sta ppuData
 
 	rts					; return
 
@@ -6725,26 +6705,26 @@ animateLadybugInstructions	= 6		; instructions animation index
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 
-	; color set 0 = red/magenta, yellow/green, cyan/blue
+	; color set 0 = red/magenta, yellow/green, blue/blue
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 
 
 .bonusColorUpdateSet0
 
-	lda #palSpecial0 + palRed		; set special colors to red/magenta
+;	lda #palSpecial0 + palRed		; set special colors to red/magenta
 ;	sta ulaPalette
-	lda #palSpecial1 + palMagenta
-;	sta ulaPalette
-
-	lda #palExtra0 + palYellow		; set extra colors to yellow/green
-;	sta ulaPalette
-	lda #palExtra1 + palGreen
+;	lda #palSpecial1 + palMagenta
 ;	sta ulaPalette
 
-	lda #palMultiplier0 + palCyan		; set multiplier colors to cyan/blue
+;	lda #palExtra0 + palYellow		; set extra colors to yellow/green
 ;	sta ulaPalette
-	lda #palMultiplier1 + palBlue
+;	lda #palExtra1 + palGreen
+;	sta ulaPalette
+
+;	lda #palMultiplier0 + palblue		; set multiplier colors to blue/blue
+;	sta ulaPalette
+;	lda #palMultiplier1 + palBlue
 ;	sta ulaPalette
 
 	rts					; return
@@ -6752,26 +6732,26 @@ animateLadybugInstructions	= 6		; instructions animation index
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 
-	; color set 1 = magenta/red, green/yellow, blue/cyan
+	; color set 1 = magenta/red, green/yellow, blue/blue
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 
 
 .bonusColorUpdateSet1
 
-	lda #palSpecial0 + palMagenta		; set special colors to magenta/red
+;	lda #palSpecial0 + palMagenta		; set special colors to magenta/red
 ;	sta ulaPalette
-	lda #palSpecial1 + palRed
-;	sta ulaPalette
-
-	lda #palExtra0 + palGreen		; set extra colors to green/yellow
-;	sta ulaPalette
-	lda #palExtra1 + palYellow
+;	lda #palSpecial1 + palRed
 ;	sta ulaPalette
 
-	lda #palMultiplier0 + palBlue		; set multiplier colors to blue/cyan
+;	lda #palExtra0 + palGreen		; set extra colors to green/yellow
 ;	sta ulaPalette
-	lda #palMultiplier1 + palCyan
+;	lda #palExtra1 + palYellow
+;	sta ulaPalette
+
+;	lda #palMultiplier0 + palBlue		; set multiplier colors to blue/blue
+;	sta ulaPalette
+;	lda #palMultiplier1 + palblue
 ;	sta ulaPalette
 
 	rts					; return
@@ -6829,7 +6809,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .objectScore
 
-	equb &10, &80, &30			; object multiplier score cyan 100, red 800, yellow 300
+	equb &10, &80, &30			; object multiplier score blue 100, red 800, yellow 300
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -6981,7 +6961,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	stx checkForObjectSaveX			; preserve X register
 
-	lda objectMode				; if object mode is cyan then update the multiplier
+	lda objectMode				; if object mode is blue then update the multiplier
 	bne checkForObjectScore
 
 	ldx scoreMultiplier			; get the current score multiplier
@@ -7004,15 +6984,15 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .checkForObjectScore
 
-	ldx objectMode				; add score value for object * multiplier (cyan = 100, red = 800, yellow = 300)
+	ldx objectMode				; add score value for object * multiplier (blue = 100, red = 800, yellow = 300)
 	lda objectScore, x
 	jsr addScoreMultiply
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; if object was not cyan then disable the the possibility of getting a diamond bonus
+; if object was not blue then disable the the possibility of getting a diamond bonus
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	cpx #objectModeCyan			; if the object was not cyan
+	cpx #objectModeBlue			; if the object was not blue
 	beq checkForObjectScoreDisplay
 
 	lda bonusDiamondEnable			; and if the diamond bonus was enabled
