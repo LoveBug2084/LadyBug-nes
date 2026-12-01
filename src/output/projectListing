@@ -7526,7 +7526,7 @@ free          &F1EB - &FFF9 , 3599 bytes
      F145   BD D6 F0   LDA &F0D6,X
      F148   95 00      STA &00,X
      F14A   CA         DEX
-     F14B   D0 F8      BNE &F145
+     F14B   10 F8      BPL &F145
      F14D   A2 5F      LDX #&5F
 .initializeHighScoreTable
      F14F   BD E3 F0   LDA &F0E3,X

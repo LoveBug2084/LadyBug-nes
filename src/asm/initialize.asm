@@ -97,7 +97,7 @@ defaultDifficulty	= 1
 	sta pageZero, x
 
 	dex
-	bne initializeVariables
+	bpl initializeVariables
 
 						; copy initial high score table to memory
 

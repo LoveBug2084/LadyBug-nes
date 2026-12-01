@@ -1816,6 +1816,21 @@
 
 	jsr waitNmi				; wait for nmi vblank interrupt
 
+;-------------------------------------------------------------------------------------------------------------------------------
+; we now update ppu and screen contents during vlank period (around 20 raster lines)
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	jsr skullColorUpdate			; update the skull palette color
+
+	jsr objectTimerUpdate			; update object timer, object mode and palette
+
+	lda #_ppuMaskEnable			; enable rendering
+	sta ppuMask
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; now process game logic
+;-------------------------------------------------------------------------------------------------------------------------------
+
 	;~ jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
 
 	;~ jsr checkBonus				; check if special, extra or diamond bonus screens are required
@@ -1835,8 +1850,6 @@
 
 	;~ jsr drawTurnstile			; (if enabled) draw new turnstile position and move ladybug forward 2 extra steps (faster escape from enemies)
 
-	jsr skullColorUpdate			; update the skull palette color
-
 	;~ jsr bonusColorUpdate			; update the bonus letters and object points palette colors
 
 	;~ jsr checkPauseGame			; if game is paused then skip sprite movement and timer stuff
@@ -1845,8 +1858,6 @@
 	;~ jsr ladybugUpdate			; update ladybug direction, handle turnstile and object detection
 
 	;~ jsr moveSprites				; move all sprites, handle enemy collision with skulls and ladybug
-
-	jsr objectTimerUpdate			; update object timer, object mode and palette
 
 	;~ jsr processSound			; process sound effects and music
 
@@ -1893,9 +1904,6 @@
 	;~ jsr enemyRelease			; release an enemy (if enabled)
 
 	;~ jsr pauseTimersUpdate			; update ladybug and enemy pause timers (also handles erasure of object score and bonus item score)
-
-	lda #_ppuMaskEnable			; enable rendering
-	sta ppuMask
 
 	jmp gameLoop				; loop back to game main loop
 
