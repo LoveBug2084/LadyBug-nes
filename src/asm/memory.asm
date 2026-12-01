@@ -2,11 +2,11 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; pageZero game variables, flags, counters etc
+; pageZero game variables, flags, counters, storage etc
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	print "----------------------------------------------------"
-	print " variables.asm "
+	print " memory.asm "
 	print "----------------------------------------------------"
 	print
 
@@ -251,6 +251,86 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 ; end of pageZero
 ;-------------------------------------------------------------------------------------------------------------------------------
 .pageZeroEnd
+	skip 0					; show this address in listing
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; high score table and user adjustable game settings in ram
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	org pageStorage
+
+.configData
+	skip 0					; show this address in listing
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; high score table
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.highScoreTable
+	skip 0					; show this address in listing
+	
+	for i,1,8				; 8 entrys in table 1st to 8th
+	
+	skip 3					; reserve space for score 3 bytes
+	skip 9					; reserve space for name 8 characters + string terminator
+
+	next
+
+.highScoreTableEnd
+	skip 0					; show this address in listing
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; game settings
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.gameSettings					; start of game settings
+	skip 0					; show this address in listing
+
+.optionLadybugLives
+
+	skip 1					; reserve space for ladybug lives
+	
+.optionEnemySpeed
+
+	skip 1					; reserve space for enemy speed
+	
+.optionEnemySkill
+
+	skip 1					; reserve space for enemy skill
+	
+.optionTimerVolume
+
+	skip 1					; reserve space for timer volume
+	
+.optionSound
+
+	skip 1					; reserve space for sound mode off/on/demo
+	
+.optionKeys
+
+	skip 4					; reserve space for control keys scan codes
+	
+.optionKeysAscii
+
+	skip 4					; reserve space for control keys ascii codes
+
+.validationCode
+
+	skip 1					; reserve space for validation code for high score table and settings
+	
+.configDataEnd
+	skip 0					; show this address in listing
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; end of pageStorage
+;-------------------------------------------------------------------------------------------------------------------------------
+.pageStorageEnd
 	skip 0					; show this address in listing
 
 

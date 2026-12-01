@@ -2,7 +2,7 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; LadyBug for nes - build everything
+; build - build everything needed for the nes version of LadyBug
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	print "----------------------------------------------------"
@@ -14,15 +14,19 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	include "asm/memoryUsage.asm"		; show memory usage details
+	include "asm/stats.asm"			; show memory usage details
 	include "asm/hardware.asm"		; memory mapped registers
 	include "asm/constants.asm"		; game constants
-	include "asm/variables.asm"		; zero page variables, counters, flags etc
+	include "asm/memory.asm"		; zero page variables, counters, flags, storage etc
 
 	include "asm/inesHeader.asm"		; ines header
 	include "asm/ladybug.asm"		; game code
 	include "asm/draw.asm"			; graphic functions
 	include "asm/sound.asm"			; sound/music functions
+	include "asm/soundTables.asm"		; sound effects and music data
+
+
+
 
 	include "asm/initialize.asm"		; first run initialization
 

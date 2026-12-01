@@ -39,7 +39,7 @@ XXXXXXXXXX = high score name
 timer tiles are limited to using the purple and green because the 3rd color connot be used
 
 0: black,blue,purple,green: standard palette used for maze and blue dots
-1: black,(light blue,red,yellow),purple,green: used for areas containing letters and hearts
+1: black,(light blue,red,light-yellow),purple,green: used for areas containing letters and hearts
 2: black,(flashing),purple,green: used for areas containing skulls
 3: black,red,light-yellow,light-blue: used for bonus top and lower info
 

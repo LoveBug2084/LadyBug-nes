@@ -2,87 +2,13 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; ladybug main program
+; ladybug - main game logic
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	print "----------------------------------------------------"
 	print " ladybug.asm "
 	print "----------------------------------------------------"
 	print
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; high score table and user adjustable game settings in ram
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	org &300
-
-.configData
-	skip 0					; show this address in listing
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; high score table
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.highScoreTable
-	skip 0					; show this address in listing
-	
-	for i,1,8				; 8 entrys in table 1st to 8th
-	
-	skip 3					; reserve space for score 3 bytes
-	skip 9					; reserve space for name 8 characters + string terminator
-
-	next
-
-.highScoreTableEnd
-	skip 0					; show this address in listing
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; game settings
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.gameSettings					; start of game settings
-	skip 0					; show this address in listing
-
-.optionLadybugLives
-
-	skip 1					; reserve space for ladybug lives
-	
-.optionEnemySpeed
-
-	skip 1					; reserve space for enemy speed
-	
-.optionEnemySkill
-
-	skip 1					; reserve space for enemy skill
-	
-.optionTimerVolume
-
-	skip 1					; reserve space for timer volume
-	
-.optionSound
-
-	skip 1					; reserve space for sound mode off/on/demo
-	
-.optionKeys
-
-	skip 4					; reserve space for control keys scan codes
-	
-.optionKeysAscii
-
-	skip 4					; reserve space for control keys ascii codes
-
-.validationCode
-
-	skip 1					; reserve space for validation code for high score table and settings
-	
-.configDataEnd
-	skip 0					; show this address in listing
-
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -129,88 +55,88 @@
 
 
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; keyboardScan			scan all keys (used when redefining input keys)
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			C		set if key pressed, clear if no key pressed
-;			A		key index if key was pressed, &ff if no key pressed
-;			X		preserved
-;			Y		preserved
-;-------------------------------------------------------------------------------------------------------------------------------
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; keyboardScan			scan all keys (used when redefining input keys)
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; entry parameters	none
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; exit			C		set if key pressed, clear if no key pressed
+;~ ;			A		key index if key was pressed, &ff if no key pressed
+;~ ;			X		preserved
+;~ ;			Y		preserved
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-.keyScanAscii
+;~ .keyScanAscii
 
-	equs "0123456789-^\", chrLeft, chrRight
-	equs "QWERTYUIOP@[_", chrUp, chrDown
-	equs "ASDFGHJKL;:]"
-	equs "ZXCVBNM,./"
+	;~ equs "0123456789-^\", chrLeft, chrRight
+	;~ equs "QWERTYUIOP@[_", chrUp, chrDown
+	;~ equs "ASDFGHJKL;:]"
+	;~ equs "ZXCVBNM,./"
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-.keyScanCodes
-
-	equb key0, key1, key2, key3, key4, key5, key6, key7, key8, key9, keyMinus, keyRaise, keyBackslash, keyLeft, keyRight
-	equb keyQ, keyW, keyE, keyR, keyT, keyY, keyU, keyI, keyO, keyP, keyAt, keyBracketOpen, keyUnderscore, keyUp, keyDown
-	equb keyA, keyS, keyD, keyF, keyG, keyH, keyJ, keyK, keyL, keySemicolon, keyColon, keyBracketClosed
-	equb keyZ, keyX, keyC, keyV, keyB, keyN, keyM, keyComma, keyPeriod, keySlash
-
-.keyScanCodesEnd
-
-;-------------------------------------------------------------------------------------------------------------------------------
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
 
-.keyboardScan
+;~ .keyScanCodes
 
-	clc
-	rts
+	;~ equb key0, key1, key2, key3, key4, key5, key6, key7, key8, key9, keyMinus, keyRaise, keyBackslash, keyLeft, keyRight
+	;~ equb keyQ, keyW, keyE, keyR, keyT, keyY, keyU, keyI, keyO, keyP, keyAt, keyBracketOpen, keyUnderscore, keyUp, keyDown
+	;~ equb keyA, keyS, keyD, keyF, keyG, keyH, keyJ, keyK, keyL, keySemicolon, keyColon, keyBracketClosed
+	;~ equb keyZ, keyX, keyC, keyV, keyB, keyN, keyM, keyComma, keyPeriod, keySlash
 
-;	stx keyboardScanSaveX			; save register
+;~ .keyScanCodesEnd
 
-;	lda #%01111111				; set port A bit 7 as input ( from keyboard output )
-;	sta via1PortDdrA
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+
+
+;~ .keyboardScan
+
+	;~ clc
+	;~ rts
+
+;~ ;	stx keyboardScanSaveX			; save register
+
+;~ ;	lda #%01111111				; set port A bit 7 as input ( from keyboard output )
+;~ ;	sta via1PortDdrA
 	
-;	lda #sbKeyboard + sbLow			; keyboard -enable low (enable keyboard output to port a bit 7 input)
-;	sta via1PortB
+;~ ;	lda #sbKeyboard + sbLow			; keyboard -enable low (enable keyboard output to port a bit 7 input)
+;~ ;	sta via1PortB
 	
-;	ldx #(keyScanCodesEnd - keyScanCodes) - 1; start at end of table
+;~ ;	ldx #(keyScanCodesEnd - keyScanCodes) - 1; start at end of table
 	
-.keyboardScanLoop				; repeat
+;~ .keyboardScanLoop				; repeat
 
-;	lda keyScanCodes, x			; get key scan code from table
+;~ ;	lda keyScanCodes, x			; get key scan code from table
 
-;	sta via1PortA				; select key in keyboard matrix
+;~ ;	sta via1PortA				; select key in keyboard matrix
 
-;	lda via1PortA				; read key pressed status from bit 7
+;~ ;	lda via1PortA				; read key pressed status from bit 7
 
-;	bmi keyboardScanPressed			; if pressed then return with scancode
+;~ ;	bmi keyboardScanPressed			; if pressed then return with scancode
 
-;	dex					; until all tested
-;	bpl keyboardScanLoop
+;~ ;	dex					; until all tested
+;~ ;	bpl keyboardScanLoop
 
-;	clc					; no key pressed so return with false
+;~ ;	clc					; no key pressed so return with false
 
-.keyboardScanExit
+;~ .keyboardScanExit
 
-;	lda #sbKeyboard + sbHigh		; keyboard -enable high (disable keyboard output)
-;	sta via1PortB
+;~ ;	lda #sbKeyboard + sbHigh		; keyboard -enable high (disable keyboard output)
+;~ ;	sta via1PortB
 	
-;	lda #%11111111				; set port A all bits output
-;	sta via1PortDdrA
+;~ ;	lda #%11111111				; set port A all bits output
+;~ ;	sta via1PortDdrA
 
-;	txa					; A = scan index or ff (no key pressed)
+;~ ;	txa					; A = scan index or ff (no key pressed)
 
-;	ldx keyboardScanSaveX			; restore register
+;~ ;	ldx keyboardScanSaveX			; restore register
 
-;	rts					; return
+;~ ;	rts					; return
 
-.keyboardScanPressed
+;~ .keyboardScanPressed
 
-;	sec					; key pressed so set true status
+;~ ;	sec					; key pressed so set true status
 	
-;	bcs keyboardScanExit			; return with keyboard scan code
+;~ ;	bcs keyboardScanExit			; return with keyboard scan code
 
 
 
@@ -953,7 +879,7 @@
 
 .initPlayfieldMiddleRead			; repeat
 
-	ldx dummy16, y				; get byte from maze (address previously setup)
+;	ldx dummy16, y				; get byte from maze (address previously setup)
 
 	lda initPlayfieldMiddleTilesLeft, x	; convert to tile left side (normal)
 
@@ -963,7 +889,7 @@
 
 .initPlayfieldMiddleWriteLeft
 
-	sta dummy16, y				; store tile in map (address previously setup)
+;	sta dummy16, y				; store tile in map (address previously setup)
 
 	cmp #mapTileDot				; if its a dot
 	bne initPlayfieldMiddleRight
@@ -989,7 +915,7 @@
 
 .initPlayfieldMiddleWriteRight
 
-	sta dummy16				; store tile in map (address previously setup)
+;	sta dummy16				; store tile in map (address previously setup)
 
 	sec					; decrement right side address as we are filling from right most column to center
 	lda initPlayfieldMiddleWriteRight + 1
@@ -1561,7 +1487,7 @@
 
 .eraseBlockWrite				; repeat
 
-	sta dummy16				; write to screen (address previously setup)
+;	sta dummy16				; write to screen (address previously setup)
 
 	dec eraseBlockBytes			; if all bytes written then return
 	beq eraseBlockExit
@@ -1659,9 +1585,9 @@
 	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
 	sta ppuCtrl
 
-	lda #0					; set x,y scroll to 0,-8
+	lda #- 36 and 255			; set x,y scroll to -36,-8
 	sta ppuScroll
-	lda #256 - 8
+	lda #- 8 and 255
 	sta ppuScroll
 
 	lda #_ppuMaskEnable			; enable display
@@ -4445,7 +4371,7 @@
 
 	jsr mainMenuFunctions			; update colors animation movement etc
 
-	jsr keyboardScan			; wait for key release
+;	jsr keyboardScan			; wait for key release
 	bcs mainMenuProcessKeyboardKey
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -4456,7 +4382,7 @@
 
 	jsr mainMenuFunctions			; update colors animation movement etc
 
-	jsr keyboardScan			; wait for key press
+;	jsr keyboardScan			; wait for key press
 	bcc mainMenuProcessKeyboardKeyWaitPress
 
 	rts					; return with key press index in A
@@ -4502,7 +4428,7 @@
 
 .mainMenuDrawLogoX				; repeat
 
-	lda dummy16				; get byte from logo tile data (address previously setup)
+;	lda dummy16				; get byte from logo tile data (address previously setup)
 
 	bpl mainMenuDrawLogoTile		; if tile = -1
 
@@ -5723,8 +5649,8 @@
 
 .changeTimerTileFlip
 
-	eor dummy16				; (tilemap address previously setup)
-	sta dummy16
+;	eor dummy16				; (tilemap address previously setup)
+;	sta dummy16
 
 	sta changeTimerTileDraw + 1		; store tile number for drawing
 
@@ -5738,7 +5664,7 @@
 
 .changeTimerTileDraw
 
-	lda #dummy8				; (tile number previously setup)
+;	lda #dummy8				; (tile number previously setup)
 
 	cpx #0					; if tile is column 0
 	bne changeTimerTileDraw6
@@ -6263,7 +6189,7 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 
 .redrawSpritesLower
 
-	lda #opcodeBCC				; BCC instruction for lower threshold test
+;	lda #opcodeBCC				; BCC instruction for lower threshold test
 	sta redrawSpritesEraseThreshold
 	sta redrawSpritesDrawThreshold
 
@@ -6283,7 +6209,7 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 
 .redrawSpritesUpper
 
-	lda #opcodeBCS				; BCS instruction for upper threshold test
+;	lda #opcodeBCS				; BCS instruction for upper threshold test
 	sta redrawSpritesEraseThreshold
 	sta redrawSpritesDrawThreshold
 
@@ -6318,7 +6244,7 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	; the following address is modified to point to either the upper or lower sprite index
 	; --------------------------------------------------------------------------------------------------------------------------------------------
 
-	ldx dummy8				; get sprite index so we can continue (address previously setup)
+;	ldx dummy8				; get sprite index so we can continue (address previously setup)
 
 .redrawSpritesEraseLoop				; repeat
 
@@ -6492,7 +6418,7 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 
 
 
-	stx dummy8				; save current sprite index for continuation next frame
+;	stx dummy8				; save current sprite index for continuation next frame
 
 	rts					; return
 
@@ -8017,12 +7943,12 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 
 .readKey
 
-	sta via1PortA				; select key
+	;~ sta via1PortA				; select key
 
-	lda via1PortA				; read key status (bit 7)
+	;~ lda via1PortA				; read key status (bit 7)
 
-	asl a					; shift bit 7 into carry
-	rol playerInput				; and shift carry into playerInput bits
+	;~ asl a					; shift bit 7 into carry
+	;~ rol playerInput				; and shift carry into playerInput bits
 
 	rts					; return
 
@@ -8382,14 +8308,6 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 	for y,0,22
 	equb hi(tileMap + y * 23)
 	next
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; sound effects and music tables
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	include "asm/soundTables.asm"
 
 
 

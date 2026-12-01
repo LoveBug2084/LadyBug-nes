@@ -2,6 +2,17 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
+; draw - drawing fuctions
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	print "----------------------------------------------------"
+	print " draw.asm "
+	print "----------------------------------------------------"
+	print
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
 ; temporary code to be removed
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -184,7 +195,7 @@
 
 .drawScoreDigitRead
 
-	lda dummy8, x				; get byte from score  (address previously setup)
+;	lda dummy8, x				; get byte from score  (address previously setup)
 
 	bcc drawScoreDigitPrint			; if carry is set shift bits to get the 10's bcd digit
 
@@ -362,15 +373,15 @@
 
 .drawMapTileTransfer
 
-	ldy #dummy8				; bytes to transfer (previously setup)
+;	ldy #dummy8				; bytes to transfer (previously setup)
 
 .drawMapTileRead				; repeat
 
-	lda dummy16, y				; read byte from tile (address previously setup)
+;	lda dummy16, y				; read byte from tile (address previously setup)
 
 .drawMapTileWrite
 
-	sta dummy16, y				; write byte to screen (address previously setup)
+;	sta dummy16, y				; write byte to screen (address previously setup)
 
 .drawMapTileContinue
 
@@ -901,7 +912,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	sta drawSpriteColumnVtest + 1
 	sta drawSpriteColumnTileHeight + 1
 
-	lda #opcodeINX				; drawing normal so use INX instruction
+;	lda #opcodeINX				; drawing normal so use INX instruction
 	sta drawSpriteNextLineInstruction
 
 	lda #sprite10x10Bytes			; store number of bytes for sprite in counter
@@ -942,7 +953,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 	sta drawSpriteColumnTileHeight + 1	; set tile height to spriteTileHeight
 
-	lda #opcodeINX				; drawing normal so use INX instruction
+;	lda #opcodeINX				; drawing normal so use INX instruction
 	sta drawSpriteNextLineInstruction
 
 	lda #spriteTileBytes			; store number of bytes in sprite in counter
@@ -968,7 +979,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	lda #spriteTileHeight			; set tile height to spriteTileHeight
 	sta drawSpriteColumnTileHeight + 1
 
-	lda #opcodeDEX				; drawing mirrored so use DEX instruction
+;	lda #opcodeDEX				; drawing mirrored so use DEX instruction
 	sta drawSpriteNextLineInstruction
 
 	lda #spriteTileBytes			; store number of bytes in sprite in counter
@@ -1015,7 +1026,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 ; data value of following instruction modified by drawSprite/drawSpriteVflip/drawBonusItemCenter etc
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	ldx #dummy8				; get initial vertical value
+;	ldx #dummy8				; get initial vertical value
 
 .drawSpriteRead
 
@@ -1023,7 +1034,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 ; sprite source address value of following intruction is setup by previous code
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda dummy16, x				; read byte from sprite (address previously setup)
+;	lda dummy16, x				; read byte from sprite (address previously setup)
 
 .drawSpriteWrite
 
@@ -1031,7 +1042,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 ; screen destination address value of following intruction is setup by previous code
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	sta dummy16, y				; write byte to screen (address previously setup)
+;	sta dummy16, y				; write byte to screen (address previously setup)
 
 .drawSpriteNextLine
 
@@ -1070,7 +1081,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 .drawSpriteColumnVtest
 
-	cpx #dummy8
+;	cpx #dummy8
 	bne drawSpriteRead			; if still processing column then continue reading and writing sprite data
 
 	clc					; adjust sprite address for next column
@@ -1082,7 +1093,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 .drawSpriteColumnTileHeight
 
-	adc #dummy8				; adjust sprite data address for next column
+;	adc #dummy8				; adjust sprite data address for next column
 	sta drawSpriteRead + 1
 	bcc drawSpriteColumnTileHeightNext
 	inc drawSpriteRead + 2
@@ -1171,11 +1182,11 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 .drawChrMiniLoop				; repeat
 
-	lda dummy16, y				; get byte from minifont (address previously setup)
+;	lda dummy16, y				; get byte from minifont (address previously setup)
 
 .drawChrMiniWrite
 
-	sta dummy16, y				; store it on screen (address previously setup)
+;	sta dummy16, y				; store it on screen (address previously setup)
 
 	dey
 	bpl drawChrMiniLoop			; until all bytes transferred
@@ -2235,7 +2246,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawCongratulationsText
 
-	equw dummy16
+;	equw dummy16
 	equs colorRed, "CONGRATULATIONS!", end
 
 	rts
@@ -2544,3 +2555,8 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 
 
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	print
+	print
+	print

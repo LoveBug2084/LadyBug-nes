@@ -2,9 +2,15 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; initialize					initialize variables to sensible values
-;						initialize high score table to defaults
+; initialize -  run once at nes reset, setup hardware and initial variables, setup default high score table
 ;-------------------------------------------------------------------------------------------------------------------------------
+
+	print "----------------------------------------------------"
+	print " initialize.asm "
+	print "----------------------------------------------------"
+	print
+
+
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; initial variable values
@@ -93,7 +99,7 @@ defaultDifficulty	= 1
 	dex
 	bne initializeVariables
 
-						; copy initil high score table to memory
+						; copy initial high score table to memory
 
 	ldx #initHighScoreTableEnd - initHighScoreTable - 1
 
@@ -115,32 +121,9 @@ defaultDifficulty	= 1
 
 .initTest
 
-	lda #0
-	sta mazeMap
-
-	lda #>screenAddr			; display the first 32 bytes of data
-	sta ppuAddr
-	lda #<screenAddr
-	sta ppuAddr
-	
-	ldx #0
-	
-.initTestLoop
-
-	lda 0, x
-	jsr drawHex
-	
-	inx
-
-	cpx #32
-	bne initTestLoop
-	
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
 	lda #&20				; display a random block of 23 x 23 tiles
 	sta ppuAddr
-	lda #&64
+	lda #&40
 	sta ppuAddr
 	
 .initTestRow
@@ -154,7 +137,6 @@ defaultDifficulty	= 1
 .initTestRandom
 
 	jsr random
-	and #63
 	sta ppuData
 
 	dex
@@ -177,9 +159,9 @@ defaultDifficulty	= 1
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; screenFullErase					fill palette with initial colors
-;									hide all sprites
-;									fill name table with blank chr (space)
+; screenFullErase				fill palette with initial colors
+;						hide all sprites
+;						fill name table with blank chr (space)
 ;						fill attribute table with 0 (first background palette)
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -268,10 +250,9 @@ defaultDifficulty	= 1
 
 	ldy #64	; fill the attribute table
 	
-	lda #%000000
-
 .screenFullEraseAttribute
 
+	jsr random
 	sta ppuData
 
 	dey
@@ -306,3 +287,12 @@ defaultDifficulty	= 1
 
 	;~ pla
 	;~ rts
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	print
+	print
+	print
+	
