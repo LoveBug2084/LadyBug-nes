@@ -5769,9 +5769,17 @@
 .skullColorUpdateTable
 
 	equb &05				; flashing skull colors
+	equb &05
 	equb &15
 	equb &25
 	equb &35
+	equb &30
+	equb &30
+	equb &30
+	equb &30
+	equb &30
+	equb &30
+	equb &30
 	equb &30
 	equb &35
 	equb &25
@@ -5787,11 +5795,10 @@
 	lda shield
 	bne skullColorUpdatePalette
 
-	lda vsyncCounter			; else use index = (vsyncCounter / 8) & 7 for the flashing color sequence from table
+	lda vsyncCounter			; else use index = (vsyncCounter / 4) & 15 for the flashing color sequence from table
 	lsr a
 	lsr a
-	lsr a
-	and #7
+	and #15
 	tax
 
 .skullColorUpdatePalette
