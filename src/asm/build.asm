@@ -25,7 +25,8 @@
 	include "asm/sound.asm"			; sound/music functions
 	include "asm/soundTables.asm"		; sound effects and music data
 
-	include "asm/initialize.asm"		; first run initialization
+	include "asm/initMemory.asm"		; first run initialize memory to sensible values
+	include "asm/initScreen.asm"		; initialize palette, hide all sprites, clear the name table
 	include "asm/test.asm"			; test code
 
 ;-------------------------------------------------------------------------------------------------------------------------------

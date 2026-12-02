@@ -853,6 +853,8 @@
 ;			X			destroyed
 ;			Y			destroyed
 ;-------------------------------------------------------------------------------------------------------------------------------
+; workspace		tileMapAddr		destroyed
+;-------------------------------------------------------------------------------------------------------------------------------
 
 .initTimerTiles
 
@@ -1451,12 +1453,14 @@
 	ldx #&ff				; setup stack
 	txs
 
-	jsr screenFullErase			; clear the screen and attributes, setup initial color palette
+	jsr initScreen				; setup initial color palette, hide all sprites, clear the pattern table
 
-	jsr initialize				; initialize variables to sensible values
+	jsr initMemory				; initialize memory to sensible values
 	
 	lda #0					; test code
 	sta mazeMap
+
+	jsr initTimerTiles			; test code
 
 	jsr initPlayfieldMiddle			; test code
 

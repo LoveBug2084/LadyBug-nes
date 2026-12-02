@@ -202,20 +202,6 @@ defaultDifficulty	= 1
 	dey
 	bne screenFullEraseNameRow
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	ldy #64					; fill the attribute table with background palette 0
-	
-	lda #%00000000
-
-.screenFullEraseAttribute
-
-	sta ppuData
-
-	dey
-	bne screenFullEraseAttribute
-
 	rts					; return
 
 
