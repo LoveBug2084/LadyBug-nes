@@ -14,10 +14,8 @@ mapTileHorizontalR    = 26
 mapTileHorizontalL    = 27
 mapTileTurnstileCV    = 28
 mapTileTurnstileCH    = 29
-mapTileTurnstileD     = 30
-mapTileTurnstileU     = 31
-mapTileTurnstileR     = 32
-mapTileTurnstileL     = 33
+mapTileTurnstileV     = 30
+mapTileTurnstileH     = 31
 
 wallSolid     = 192   # 0xC0 (includes 0x80)
 wallTurnstile = 128   # 0x80
@@ -27,10 +25,10 @@ LEFT = [
     mapTileDot,
     mapTileTurnstileCV + wallSolid,
     mapTileTurnstileCH + wallSolid,
-    mapTileTurnstileD  + wallTurnstile,
-    mapTileTurnstileU  + wallTurnstile,
-    mapTileTurnstileR  + wallTurnstile,
-    mapTileTurnstileL  + wallTurnstile,
+    mapTileTurnstileV  + wallTurnstile,
+    mapTileTurnstileV  + wallTurnstile,
+    mapTileTurnstileH  + wallTurnstile,
+    mapTileTurnstileH  + wallTurnstile,
     mapTileTopLeft     + wallSolid,
     mapTileTopRight    + wallSolid,
     mapTileBottomLeft  + wallSolid,
@@ -48,10 +46,10 @@ RIGHT = [
     mapTileDot,
     mapTileTurnstileCV + wallSolid,
     mapTileTurnstileCH + wallSolid,
-    mapTileTurnstileD  + wallTurnstile,
-    mapTileTurnstileU  + wallTurnstile,
-    mapTileTurnstileL  + wallTurnstile,   # swapped
-    mapTileTurnstileR  + wallTurnstile,
+    mapTileTurnstileV  + wallTurnstile,
+    mapTileTurnstileV  + wallTurnstile,
+    mapTileTurnstileH  + wallTurnstile,   # swapped
+    mapTileTurnstileH  + wallTurnstile,
     mapTileTopRight    + wallSolid,
     mapTileTopLeft     + wallSolid,
     mapTileBottomRight + wallSolid,

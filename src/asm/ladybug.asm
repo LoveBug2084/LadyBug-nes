@@ -775,56 +775,6 @@
 ;			Y			destroyed
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-;~ .initPlayfieldMiddleTilesLeft			; left side tile translation table (left/right order normal)
-
-	;~ equb mapTileBlank
-	;~ equb mapTileDot
-	;~ equb mapTileTurnstileCV + wallSolid
-	;~ equb mapTileTurnstileCH + wallSolid
-	;~ equb mapTileTurnstileD + wallTurnstile
-	;~ equb mapTileTurnstileU + wallTurnstile
-	;~ equb mapTileTurnstileR + wallTurnstile	; right
-	;~ equb mapTileTurnstileL + wallTurnstile	; left
-	;~ equb mapTileTopLeft + wallSolid		; left
-	;~ equb mapTileTopRight + wallSolid	; right
-	;~ equb mapTileBottomLeft + wallSolid	; left
-	;~ equb mapTileBottomRight + wallSolid	; right
-	;~ equb mapTileVertical + wallSolid
-	;~ equb mapTileHorizontal + wallSolid
-	;~ equb mapTileVerticalD + wallSolid
-	;~ equb mapTileVerticalU + wallSolid
-	;~ equb mapTileHorizontalR + wallSolid	; right
-	;~ equb mapTileHorizontalL + wallSolid	; left
-
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
-;~ .initPlayfieldMiddleTilesRight			; right side tile translation table (left/right order switched)
-
-	;~ equb mapTileBlank
-	;~ equb mapTileDot
-	;~ equb mapTileTurnstileCV + wallSolid
-	;~ equb mapTileTurnstileCH + wallSolid
-	;~ equb mapTileTurnstileD + wallTurnstile
-	;~ equb mapTileTurnstileU + wallTurnstile
-	;~ equb mapTileTurnstileL + wallTurnstile	; left
-	;~ equb mapTileTurnstileR + wallTurnstile	; right
-	;~ equb mapTileTopRight + wallSolid	; right
-	;~ equb mapTileTopLeft + wallSolid		; left
-	;~ equb mapTileBottomRight + wallSolid	; right
-	;~ equb mapTileBottomLeft + wallSolid	; left
-	;~ equb mapTileVertical + wallSolid
-	;~ equb mapTileHorizontal + wallSolid
-	;~ equb mapTileVerticalD + wallSolid
-	;~ equb mapTileVerticalU + wallSolid
-	;~ equb mapTileHorizontalL + wallSolid	; left
-	;~ equb mapTileHorizontalR + wallSolid	; right
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
 .initPlayfieldMiddleMazeTable
 
 	equw map1, map2, map3			; address locations of the three maze maps
@@ -835,101 +785,55 @@
 
 .initPlayfieldMiddle
 
-	;~ lda #0					; initialize edibles to 0
-	;~ sta levelEdibles
+	lda #0					; initialize edibles to 0
+	sta levelEdibles
 
-	;~ lda mazeMap				; get maze map number (0 to 5)
-	;~ and #%0110				; remove bit 0 so that 0,1,2,3,4,5 becomes 0,0,2,2,4,4 (index into the 3 word maze list above)
+	lda mazeMap				; get maze map number (0 to 5)
+	and #%0110				; remove bit 0 so that 0,1,2,3,4,5 becomes 0,0,2,2,4,4 (index into the 3 word maze list above)
 
-	;~ tay					; set start address of maze data using masked map number as index
-	;~ lda initPlayfieldMiddleMazeTable, y
-	;~ sta initPlayfieldMiddleRead + 0
-	;~ lda initPlayfieldMiddleMazeTable + 1, y
-	;~ sta initPlayfieldMiddleRead + 1
+	tay					; set start address of maze data using masked map number as index
+	lda initPlayfieldMiddleMazeTable + 0, y
+	sta initPlayfieldMiddleRead + 0
+	lda initPlayfieldMiddleMazeTable + 1, y
+	sta initPlayfieldMiddleRead + 1
 
-	;~ lda #lo(tileMap + 24)			; set start address of tile map to row 1 column 1 (inside the timer tiles)
-	;~ sta initPlayfieldMiddleWriteLeft + 0
-	;~ lda #hi(tileMap + 24)
-	;~ sta initPlayfieldMiddleWriteLeft + 1
+	lda #<(tileMap + 24)			; set start address of tile map to row 1 column 1 (inside the timer tiles)
+	sta initPlayfieldMiddleWrite + 0
+	lda #>(tileMap + 24)
+	sta initPlayfieldMiddleWrite + 1
 
-	;~ lda #21					; 21 rows to copy
-	;~ sta initPlayfieldMiddleRows
+	ldx #20					; 21 rows to copy
 
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
+.initPlayfieldMiddleRow
 
+	ldy #20					; 21 columns to copy
 
+.initPlayfieldMiddleColumn
 
-;~ .initPlayfieldMiddleLoop			; repeat
+	lda (initPlayfieldMiddleRead), y	; copy tile from map data to tileMap
+	sta (initPlayfieldMiddleWrite), y
+	
+	dey					; until all columns done
+	bpl initPlayfieldMiddleColumn
 
-	;~ ldy #0
-
-	;~ lda initPlayfieldMiddleWriteLeft + 0	; calculate end of row address
-	;~ clc
-	;~ adc #20
-	;~ sta initPlayfieldMiddleWriteRight + 0
-	;~ lda initPlayfieldMiddleWriteLeft + 1
-	;~ adc #0
-	;~ sta initPlayfieldMiddleWriteRight + 1
-
-	;~ lda (initPlayfieldMiddleRead), y	; get byte from maze (address previously setup)
-	;~ tax
-
-	;~ lda initPlayfieldMiddleTilesLeft, x	; convert to tile left side (normal)
-
-	;~ sta (initPlayfieldMiddleWriteLeft), y
-
-	;~ cmp #mapTileDot				; if its a dot
-	;~ bne initPlayfieldMiddleRightNext
-
-	;~ inc levelEdibles			; then increment levelEdibles (count the dots)
-
-	;~ cpy #10					; if not middle column (we dont want to count the middle column dot twice)
-	;~ beq initPlayfieldMiddleRightNext
-
-	;~ inc levelEdibles			; then increment levelEdibles again (we count the left side twice to include mirrored right side)
-
-;~ .initPlayfieldMiddleReadRightNext
-
-	;~ lda initPlayfieldMiddleTilesRight, x	; convert to tile id for right side (mirrored)
-
-;~ ;	sta (initPlayfieldMiddleWriteRight), y	; this will not work
-
-	;~ sec					; decrement right side address as we are filling from right most column to center
-	;~ lda initPlayfieldMiddleWriteRight + 1
-	;~ sbc #1
-	;~ sta initPlayfieldMiddleWriteRight + 1
-	;~ lda initPlayfieldMiddleWriteRight + 2
-	;~ sbc #0
-	;~ sta initPlayfieldMiddleWriteRight + 2
-
-	;~ iny					; until row transferred
-	;~ cpy #11
-	;~ bne initPlayfieldMiddleRead
-
-	;~ tya					; move maze address forward 11 bytes to next row
-	;~ clc
-	;~ adc initPlayfieldMiddleRead + 1
-	;~ sta initPlayfieldMiddleRead + 1
-	;~ bcc initPlayfieldMiddleWriteNextRow
-	;~ inc initPlayfieldMiddleRead + 2
-
-;~ .initPlayfieldMiddleWriteNextRow
-
-	;~ clc					; move map address forward 23 bytes to next row
-	;~ lda initPlayfieldMiddleWriteLeft + 1
-	;~ adc #23
-	;~ sta initPlayfieldMiddleWriteLeft + 1
-	;~ bcc initPlayfieldMiddleRightNext
-	;~ inc initPlayfieldMiddleWriteLeft + 2
-
-;~ .initPlayfieldMiddleRightNext
-
-	;~ dec initPlayfieldMiddleRows		; until all rows done
-	;~ bne initPlayfieldMiddleLoop
-
-
-
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
+	lda #21					; add 21 to map data address
+	clc
+	adc initPlayfieldMiddleRead + 0
+	sta initPlayfieldMiddleRead + 0
+	lda #0
+	adc initPlayfieldMiddleRead + 1
+	sta initPlayfieldMiddleRead + 1
+	
+	lda #23					; add 23 to tileMap address
+	clc
+	adc initPlayfieldMiddleWrite + 0
+	sta initPlayfieldMiddleWrite + 0
+	lda #0
+	adc initPlayfieldMiddleWrite + 1
+	sta initPlayfieldMiddleWrite + 1
+	
+	dex					; until all rows done
+	bpl initPlayfieldMiddleRow
 
 	;~ jsr placeTileMapHearts			; place 3 hearts at random positions in the tileMap (replacing dots)
 
@@ -937,7 +841,7 @@
 
 	;~ jmp placeTileMapSkulls			; place the correct number of skulls at random positions in the tileMap (replacing dots) and exit
 
-	rts ; test code
+	rts ; rts here only until the code above is working
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; initTimerTiles				fill the outer edges of tileMap with timer tiles and initialize enemyTimer to 0
@@ -1551,7 +1455,10 @@
 
 	jsr initialize				; initialize variables to sensible values
 	
-	jsr testCode				; test code - copy map to screen
+	lda #0					; test code
+	sta mazeMap
+
+	jsr initPlayfieldMiddle			; test code
 
 	jsr drawPlayfieldMiddle			; test code
 	
