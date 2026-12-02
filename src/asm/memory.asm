@@ -125,6 +125,12 @@
 .drawPlayfieldUpperBonusSaveX
 			skip 1			; preserve register
 
+.drawPlayfieldMiddleRead
+			skip 2			; map address to read from
+
+.drawPlayfieldMiddleWrite
+			skip 2			; screen address to write to
+
 .drawStringSaveY	skip 1			; preserve register
 
 .drawTextSaveX		skip 1			; preserve register
@@ -226,6 +232,18 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 
 			skip 1			; row counter for maze initialization
 
+.initPlayfieldMiddleRead
+
+			skip 2			; maze data source address
+			
+.initPlayfieldMiddleWriteLeft
+
+			skip 2			; map data destination address
+
+.initPlayfieldMiddleWriteRight
+
+			skip 2			; map data destination address
+
 .playerInput		skip 1			; player input bits (see constants.asm)
 .joystickInput		skip 1			; joystick input bits (see constants.asm)
 .joystickAnalogueSave	skip 1			; preserve analogue joystick value
@@ -326,6 +344,16 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 	
 .configDataEnd
 	skip 0					; show this address in listing
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; storage for the tileMap virtual screen (use as background buffer for background redraw behind sprites and game logic)
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.tileMap
+
+	skip 23 * 23				; storage for tile id's for the middle screen
+
+
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; end of pageStorage

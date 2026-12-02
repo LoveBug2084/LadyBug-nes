@@ -429,7 +429,7 @@
 
 	column			= 8			; 8 bytes to next column
 	chrColumn		= 3 * column		; 24 bytes to next chr column
-	chrRow			= screenWidth * column	; 552 bytes to next chr row
+	chrRow			= 32			; 32 bytes to next chr row
 
 
 

@@ -799,49 +799,59 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 ;			Y			destroyed
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-; tileMap		= 23 * 23 tiles = &211 bytes so draw 2 pages + &11 bytes
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
 .drawPlayfieldMiddle
 
-	lda #lo(screenAddr + 1 * chrRow)	; start at screen column 0 row 1
-	sta drawMapTileAddr
-	lda #hi(screenAddr + 1 * chrRow)
-	sta drawMapTileAddr + 1
+	lda #<tileMap				; point to maze in tileMap
+	sta drawPlayfieldMiddleRead + 0
+	lda #>tileMap
+	sta drawPlayfieldMiddleRead + 1
 
-	ldx #0					; initialize index
+	lda #<(screenAddr + 2 * chrRow)		; start at screen column 0 row 2
+	sta drawPlayfieldMiddleWrite + 0
+	lda #>(screenAddr + 2 * chrRow)
+	sta drawPlayfieldMiddleWrite + 1
 
-;-------------------------------------------------------------------------------------------------------------------------------
+	ldx #23					; 23 rows to copy
 
-.drawPlayfieldMiddleLoop0
+.drawPlayfieldMiddleRowLoop
 
-	lda tileMap, x				; draw 1st &100 of &211 map tiles
-	jsr drawMapTile
+	lda drawPlayfieldMiddleWrite + 1	; set row screen address
+	sta ppuAddr
+	lda drawPlayfieldMiddleWrite + 0
+	sta ppuAddr
 
-	inx
-	bne drawPlayfieldMiddleLoop0
+	ldy #0					; initialize column index
 
-;-------------------------------------------------------------------------------------------------------------------------------
+.drawPlayfieldMiddleColumnLoop
 
-.drawPlayfieldMiddleLoop1			; draw 2nd &100 of &211 map tiles
+	lda (drawPlayfieldMiddleRead), y 	; transfer byte from tileMap to screen (remove bits 6 and 7)
+	and #%00111111
+	sta ppuData
+	
+	iny					; repeat until column done
+	cpy #23
+	bne drawPlayfieldMiddleColumnLoop
 
-	lda tileMap + &100, x
-	jsr drawMapTile
+	tya					; move to next row in tileMap
+	clc
+	adc drawPlayfieldMiddleRead + 0
+	sta drawPlayfieldMiddleRead + 0
+	bcc drawPlayfieldMiddleNext
+	inc drawPlayfieldMiddleRead + 1
 
-	inx
-	bne drawPlayfieldMiddleLoop1
+.drawPlayfieldMiddleNext
 
-;-------------------------------------------------------------------------------------------------------------------------------
+	lda #chrRow				; move to next row on screen
+	clc
+	adc drawPlayfieldMiddleWrite + 0
+	sta drawPlayfieldMiddleWrite + 0
+	bcc drawPlayfieldMiddleNextRow
+	inc drawPlayfieldMiddleWrite + 1
 
-.drawPlayfieldMiddleLoop2
+.drawPlayfieldMiddleNextRow
 
-	lda tileMap + &200, x			; draw last &11 of &211 map tiles
-	jsr drawMapTile
-
-	inx
-	cpx #&11
-	bne drawPlayfieldMiddleLoop2
+	dex					; until all rows done
+	bne drawPlayfieldMiddleRowLoop
 
 	rts					; return
 

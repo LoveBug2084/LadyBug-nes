@@ -205,11 +205,12 @@ defaultDifficulty	= 1
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 
-	ldy #64	; fill the attribute table
+	ldy #64					; fill the attribute table with background palette 0
 	
+	lda #%00000000
+
 .screenFullEraseAttribute
 
-	jsr random
 	sta ppuData
 
 	dey

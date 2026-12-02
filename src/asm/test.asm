@@ -2,45 +2,35 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; test code - temporary code
+; test code - temporary code - fill tileMap with random numbers
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .testCode
 
-	lda #&20				; display a random block of 23 x 23 tiles
-	sta ppuAddr
-	lda #&40
-	sta ppuAddr
+	ldx #0
 	
-.testCodeRow
+.testCodeLoop
 
-	ldy #23
-
-.testCodeColumn
-
-	ldx #23
+	;~ jsr random
+	;~ sta tileMap, x
+	;~ jsr random
+	;~ sta tileMap + &100, x
+	;~ jsr random
+	;~ sta tileMap + &111, x
 	
-.testCodeRandom
+	;~ inx
+	;~ bne testCodeLoop
 
-	jsr random
-	sta ppuData
+	;~ rts
 
-	dex
-	bne testCodeRandom
+	lda map1, x
+	sta tileMap, x
+	lda map1 + &100, x
+	sta tileMap + &100, x
+	lda map1 + &111, x
+	sta tileMap + &111, x
 	
-	ldx #9
-
-.testCodeSkip
-
-	lda ppuData
-
-	dex
-	bne testCodeSkip
+	inx
+	bne testCodeLoop
 	
-	dey
-	bne testCodeColumn
-
 	rts
-
-
-
