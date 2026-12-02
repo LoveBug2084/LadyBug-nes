@@ -1466,6 +1466,10 @@
 
 	jsr drawPlayfieldMiddle			; test code
 	
+	jsr drawScore				; test code
+
+	jsr drawHighScore			; test code
+
 	jsr waitPpuVblank			; wait for ppu vblank
 
 	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
@@ -1764,7 +1768,7 @@
 
 	;~ jsr drawObjectScore			; draw object score (if enabled)
 
-	;~ jsr animationFrameUpdate		; update the sprite animation frame number
+	jsr animationFrameUpdate		; update the sprite animation frame number
 
 	;~ jsr drawScore				; draw a single score digit, move to next score digit ready for next time around
 
@@ -6080,7 +6084,7 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	sta redrawSpritesEraseThreshold
 	sta redrawSpritesDrawThreshold
 
-	lda #redrawSpritesIndexLower		; use the lower index pointer
+;	lda #redrawSpritesIndexLower		; use the lower index pointer
 	sta redrawSpritesErase + 1
 	sta redrawSpritesUpdateIndex + 1
 
@@ -6100,7 +6104,7 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	sta redrawSpritesEraseThreshold
 	sta redrawSpritesDrawThreshold
 
-	lda #redrawSpritesIndexUpper		; use the upper index pointer
+	;lda #redrawSpritesIndexUpper		; use the upper index pointer
 	sta redrawSpritesErase + 1
 	sta redrawSpritesUpdateIndex + 1
 

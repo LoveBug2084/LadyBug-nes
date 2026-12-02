@@ -18,19 +18,8 @@
 
 .initMemoryVar
 
-	equw 0					; randomSeed = 0
-	equw 0					; bonusBits = 0 (all active for the first title screen)
-	equb defaultLives			; lives = default
-	equb 1					; level = 1
-	equb centerCucumber			; centerImage = centerCucumber
-	equb &10				; centerScore = 1000
-	equb 0					; leading zero blanking = 0
-	equb 1					; spritesImgFrameCounter = 1
-	equb 0					; spritesImgFrame = 0
-	equb 0					; demoMode = 0 (normal game mode)
-	equb 0					; demoScoreTable = 0
-
-.initMemoryVarEnd
+	copyblock pageZero, endOfInitializedVariables, initMemoryVar
+	org initMemoryVar + endOfInitializedVariables
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; initial high score table
@@ -89,7 +78,7 @@ defaultDifficulty	= 1
 
 .initMemory					; copy the initial values to page zero veriables
 
-	ldx #initMemoryVarEnd - initMemoryVar - 1
+	ldx #endOfInitializedVariables - 1
 	
 .initMemoryCopyVar
 

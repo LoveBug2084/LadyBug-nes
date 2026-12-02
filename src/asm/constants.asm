@@ -16,7 +16,8 @@
 ; special game characters
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	chrZero			= &22		; digits
+	chrZero			= &22		; digits 0-9
+	chrA			= chrZero + 10	; letters A-Z
 	chrHeart		= 38		; heart
 	chrCopyright		= 39		; copyright
 	chrSpace		= 0		; space
@@ -35,8 +36,8 @@
 ; remap ascii to ladybugs custom font
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	mapchar '0', '9', tile0
-	mapchar 'A', 'Z', tileA
+	mapchar '0', '9', chrZero
+	mapchar 'A', 'Z', chrA
 	mapchar '.', 36
 	mapchar '!', 37
 	mapchar 'h', 38

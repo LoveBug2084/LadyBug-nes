@@ -16,12 +16,18 @@
 
 	org pageZero
 
-.randomSeed		equw 0			; random number generator seed = 0 at start
-.bonusBits		equw 0			; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
+;-------------------------------------------------------------------------------------------------------------------------------
+; initialized variables - see initMemory.asm
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.score			skip 3			; player score (BCD) last digit always 0 and not stored
+.highScore		skip 3			; highest score (BCD) last digit always 0 and not stored
 .lives			equb defaultLives	; number of lives
 .level			equb 1			; game level (BCD), initialize here for main menu first run
 .centerImage		equb centerCucumber	; center object image number for current level, initialize here for main menu first run
 .centerScore		equb &10		; vegetable score value (bcd), initialize here for main menu first run
+.randomSeed		equw 0			; random number generator seed = 0 at start
+.bonusBits		equw 0			; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
 .enemyReleaseDir				; 4 directions to test in tile map for releasing an enemy
 
 			equw tileMap + centerBoxUp
@@ -30,21 +36,26 @@
 			equw tileMap + centerBoxRight
 
 .drawScoreBlanking	equb 0			; leading zero blanking for score/high score display
-.drawScoreIndex		equb 0			; current digit being printed
 .spritesImgFrameCounter	equb 1			; timer for sprite animation (spritesAnimationSpeed)
 .spritesImgFrame	equb 0			; current sprite animation frame (3,2,1,0)
-.redrawSpritesIndexUpper			; index to current sprite in list for screen upper half
-			equb 1
+.demoMode		equb 0			; = 0 normal game mode, != 0 demo game mode
+.demoScoreTable		equb 0			; if demoMode !=0 then if demoScoreTable = 0 then start a demo, != 0 show score table
 
-.redrawSpritesIndexLower			; index to current sprite in list for screen lower half
-			equb 1
+.drawScoreAddr		equw 0			; pointer for drawing score and highscore
+
+.endOfInitializedVariables
+			skip 0
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; end of initialized variables
+;-------------------------------------------------------------------------------------------------------------------------------
+
+
 
 .redrawSpritesImgDir	equb 0			; up	image offset
 			equb 255		; down	special marker for draw vflipped
 			equb 3			; left	image offset
 			equb 9			; right	image offset
-.demoMode		equb 0			; = 0 normal game mode, != 0 demo game mode
-.demoScoreTable		equb 0			; if demoMode !=0 then if demoScoreTable = 0 then start a demo, != 0 show score table
 .demoDir		equb 0			; contains chosen direction 0-3
 
 
@@ -57,8 +68,6 @@
 
 .mazeMap		skip 1			; current maze map value 0-5   0,1=map1 2,3=map2 4,5=map3
 
-.score			skip 3			; player score (BCD) last digit always 0 and not stored
-.highScore		skip 3			; highest score (BCD) last digit always 0 and not stored
 .highScorePtr		skip 2			; pointer to high score position check
 
 .ladybugEntryEnable	skip 1			; enable ladybug entry movement animation
@@ -141,8 +150,6 @@
 .drawChrColor		skip 1			; chr color bit mask
 .drawChrSaveX		skip 1			; preserve register
 .drawChrSaveY		skip 1			; preserve register
-
-.drawScoreAddr		skip 2			; screen address for current digit
 
 .drawByteCount		skip 1			; byte transfer counter used in sprite and tile functions
 

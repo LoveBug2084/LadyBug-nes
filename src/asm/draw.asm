@@ -149,124 +149,67 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawScore					draw a single score digit allowing for leading zero blanking
+; drawScore					draw player score on screen
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; exit			A			destroyed
-;			X			destroyed
+;			X			preserved
 ;			Y			destroyed
-;			drawScoreAddr		points to next tile position on screen
-;			drawScoreIndex		points to the next score digit
-;-------------------------------------------------------------------------------------------------------------------------------
-; workspace		drawDigitsEnable	flag for leading zero blanking
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .drawScore
 
 	lda #score				; set address to score location
-	sta drawScoreDigitRead + 1
-
-	dec drawScoreIndex			; move to next digit
-	bpl drawScoreDigit			; if index < 0 (all digits drawn)
-
-	lda #5					; then index = 5 (first digit again)
-	sta drawScoreIndex
-	lda #0					; and also enable leading zero blanking
-	sta drawScoreBlanking
-
-						; set screen address to lower panel for score
-
-	lda #lo(screenAddr + 16 * chrColumn + 24 * chrRow)
 	sta drawScoreAddr
-	lda #hi(screenAddr + 16 * chrColumn + 24 * chrRow)
-	sta drawScoreAddr + 1
 
-.drawScoreDigit
+	lda #>(screenAddr + 16 + 25 * chrRow)	; set screen address to lower panel for score
+	sta ppuAddr
+	lda #<(screenAddr + 16 + 25 * chrRow)
+	sta ppuAddr
 
-	lda drawScoreAddr			; copy digit address to tile draw address
-	sta drawMapTileAddr
-	lda drawScoreAddr + 1
-	sta drawMapTileAddr + 1
+.drawScoreDigits
 
-	lda drawScoreIndex			; get digit index and divide by two to create byte index in x (2 digits per byte)
-	lsr a					; carry now = 1 (10's digit) or 0 = (units digit)
-	tax
+	ldy #2					; draw top digits
+	lda (drawScoreAddr), y
+	jsr drawHex
 
-.drawScoreDigitRead
+	dey					; draw middle digits
+	lda (drawScoreAddr), y
+	jsr drawHex
 
-;	lda dummy8, x				; get byte from score  (address previously setup)
+	dey					; draw lower digits
+	lda (drawScoreAddr), y
+	jsr drawHex
 
-	bcc drawScoreDigitPrint			; if carry is set shift bits to get the 10's bcd digit
-
-	lsr a
-	lsr a
-	lsr a
-	lsr a
-
-.drawScoreDigitPrint
-
-	and #%00001111				; use lowest 4 bits of bcd digit
-
-	beq drawScoreDigitCheckBlanking		; if digit != 0 then disable leading zero blanking
-	dec drawScoreBlanking
-
-.drawScoreDigitCheckBlanking
-
-	bit drawScoreBlanking			; if leading zero blanking enabled
-	bmi drawScoreNext
-
-	lda #extraTileBlank			; then print a blank tile instead of digit 0
-
-.drawScoreNext
-
-	jsr drawExtraTile			; print digit or blank tile
-
-	lda drawMapTileAddr			; save screen address for next digit
-	sta drawScoreAddr
-	lda drawMapTileAddr + 1
-	sta drawScoreAddr + 1
-
+	lda #chrZero				; draw the final 0 digit
+	sta ppuData
+	
 	rts					; return
 
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawHighScore					draw highScore using 6 calls to drawscore
+; drawHighScore					draw highScore on screen
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; exit			A			destroyed
-;			X			destroyed
+;			X			preserved
 ;			Y			destroyed
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .drawHighScore
 
 	lda #highScore				; set address to highScore location
-	sta drawScoreDigitRead + 1
-
-	lda #5					; index = 5 (first digit of high score)
-	sta drawScoreIndex
-	lda #0					; enable leading zero blanking
-	sta drawScoreBlanking
-
-						; set screen address to lower panel for high score
-
-	lda #lo(screenAddr + 16 * chrColumn + 25 * chrRow)
 	sta drawScoreAddr
-	lda #hi(screenAddr + 16 * chrColumn + 25 * chrRow)
-	sta drawScoreAddr + 1
 
-.drawHighScoreLoop				; repeat
+	lda #>(screenAddr + 16 + 26 * chrRow)	; set screen address to lower panel for high score
+	sta ppuAddr
+	lda #<(screenAddr + 16 + 26 * chrRow)
+	sta ppuAddr
 
-	jsr drawScoreDigit			; print a digit of high score
-
-	dec drawScoreIndex			; move to next digit
-	bpl drawHighScoreLoop			; until all 6 digits done
-
-	lda #0					; draw final 0 digit and return
-	jmp drawExtraTile
+	jmp drawScoreDigits
 
 
 
