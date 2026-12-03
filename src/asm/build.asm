@@ -27,7 +27,6 @@
 
 	include "asm/initMemory.asm"		; first run initialize memory to sensible values
 	include "asm/initScreen.asm"		; initialize palette, hide all sprites, clear the name table
-	include "asm/test.asm"			; test code
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 

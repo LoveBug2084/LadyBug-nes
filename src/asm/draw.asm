@@ -185,7 +185,7 @@
 	lda (drawScoreAddr), y
 	jsr drawHex
 
-	lda #chrZero				; draw the final 0 digit
+	lda #chr0				; draw the final 0 digit
 	sta ppuData
 	
 	rts					; return
@@ -544,7 +544,7 @@
 
 	;~ ldx drawPlayfieldUpperBonusSaveX	; restore register
 
-	;~ rts					; return
+	rts					; return
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -572,8 +572,6 @@
 	;~ equb pixelsCyan, pixelsCyan, pixelsCyan
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-	rts
 
 bonusBitsSpecial	= %01111111		; bit mask for special bits on bonusBits + 1
 bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
@@ -614,56 +612,47 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr drawPlayfieldLowerDiamond			; draw a diamond if enabled else draw a space (see loader.asm)
+;	jsr drawPlayfieldLowerDiamond			; draw a diamond if enabled else draw a space (see loader.asm)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda #34						; draw vegetable image to the right of ladybug
-	sta drawSpriteX
-	lda #23 * 8 + 6
-	sta drawSpriteY
+	;~ lda #34						; draw vegetable image to the right of ladybug
+	;~ sta drawSpriteX
+	;~ lda #23 * 8 + 6
+	;~ sta drawSpriteY
 
-	jsr drawBonusItemVegetable
+	;~ jsr drawBonusItemVegetable
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr drawString				; set screen address for vegetable score and color to green
-	equw screenAddr + 2 + 16 + 5 * chrColumn + 24 * chrRow
-	equb colorGreen, end
+	lda #>(screenAddr + 6 + 25 * chrRow)
+	sta ppuAddr
+	lda #<(screenAddr + 6 + 25 * chrRow)
+	sta ppuAddr
 
-	lda centerScore			; draw 2 digit vegetable score in green
+	lda centerScore				; draw 2 digit vegetable score
 	jsr drawHex
 
-	lda #&00				; draw 2 digit 00 in green
+	lda #&00				; draw 2 digit 00
 	jsr drawHex
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr drawString				; draw "L" in blue then set color to magenta
-	equw screenAddr + 2 + 8 + 10 * chrColumn + 24 * chrRow
-	equs colorBlue, "L", colorMagenta, end
+	lda #>(screenAddr + 11 + 25 * chrRow)
+	sta ppuAddr
+	lda #<(screenAddr + 11 + 25 * chrRow)
+	sta ppuAddr
+
+	lda #chrL				; draw 'L'
+	sta ppuData
 
 	lda level				; draw 2 digits level number in magenta
 	jsr drawHex
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr drawString				; set screen position and draw "1P" in yellow
-	equw screenAddr + 2 + 16 + 13 * chrColumn + 24 * chrRow
-	equs colorYellow, "1P", end
-
-						; set screen position to last digit of score and draw a "0" tile
-	lda #lo(screenAddr + 22 * chrColumn + 24 * chrRow)
-	sta drawMapTileAddr
-	lda #hi(screenAddr + 22 * chrColumn + 24 * chrRow)
-	sta drawMapTileAddr + 1
-
-	lda #0
-	jsr drawExtraTile
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	jsr drawHighScore			; draw high score points
+	jsr drawScore				; draw score
+	jsr drawHighScore			; draw high score
 
 	; continue down to draw demo mode or highscore name
 
@@ -685,16 +674,16 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	beq drawHighScoreName
 
 	jsr drawString
-	equw screenAddr + 2 + 16 + 5 * chrColumn + 25 * chrRow
-	equs colorMultiplier0, " GAME OVER", end
+	equw screenAddr + 6 + 25 * chrRow
+	equs " GAME OVER", end
 
 	rts
 
 .drawHighScoreName
 
 	jsr drawString				; else draw high score name
-	equw screenAddr + 2 + 16 + 5 * chrColumn + 25 * chrRow
-	equb colorRed, end
+	equw screenAddr + 6 + 25 * chrRow
+	equb end
 
 	lda #lo(highScoreTable + 3)
 	sta drawTextAddr + 0
@@ -717,23 +706,16 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 .drawPlayfieldLowerLives
 
-	;~ jsr drawString				; set screen position to right of ladybug, set color to yellow
-	;~ equw screenAddr + 2 + 16 + 1 * chrColumn + 24 * chrRow
-	;~ equb colorYellow, end
-
-	;~ lda lives				; draw 2 digit lives value and return
-	;~ jmp drawHex
-
-	lda #>screenAddr
+	lda #>(screenAddr + 2 + 25 * chrRow)
 	sta ppuAddr
-	lda #<screenAddr
+	lda #<(screenAddr + 2 + 25 * chrRow)
 	sta ppuAddr
 	
+	lda #255				; disable leading zero blanking
+	sta drawDigitBlanking
+
 	lda lives
 	jmp drawHex
-
-
-
 
 
 
@@ -1323,7 +1305,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	sta idleCounter
 
 	lda #&ff				; make sure the next idle from the main menu is a demo game
-	sta demoScoreTable
+	sta idleMode
 
 	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
 
@@ -1348,24 +1330,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 	jsr drawScoreTableBlanking		; draw score with leading zero blanking
 
-	lda #pixelsBlue				; set draw color to blue
-	sta drawChrColor
-
-	ldy #3					; if bit 7 of 1st character of name is 1 then draw a heart instead of a space
-	lda (highScorePtr), y
-	bpl drawScoreTableArcadeMode
-
-.drawScoreTableStardotMode
-
-	lda #chrHeart				; heart for stardot mode
-	bpl drawScoreTableSpacer
-
-.drawScoreTableArcadeMode
-
-	lda #' '				; space for arcade mode
-
-.drawScoreTableSpacer
-
+	lda #' '				; space
 	jsr drawChr
 
 .drawScoreTableName
@@ -1863,11 +1828,6 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawBonusScreenSpecialActive
 
-	bit stardotMode				; if arcade game mode
-	bmi drawBonusScreenSpecialActiveStardot
-
-.drawBonusScreenSpecialActiveArcade
-
 	jsr drawString
 	equw screenAddr + 2 + 8 + 2 * chrColumn + 18 * chrRow
 	equs colorMagenta, "YOU WIN ", colorWhite, end
@@ -1888,24 +1848,6 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	jsr drawString
 	equw screenAddr + 2 + 8 + 4 * chrColumn + 20 * chrRow
 	equs colorYellow, "AND", end
-
-	jmp drawBonusScreenSpecialActiveShields
-
-.drawBonusScreenSpecialActiveStardot
-
-	jsr drawString
-	equw screenAddr + 2 + 8 * chrColumn + 18 * chrRow
-	equs colorMagenta, "YOU WIN ", end
-
-.drawBonusScreenSpecialActiveShields
-
-	bit stardotMode				; if stardot game mode then draw alternate shield position
-	bpl drawBonusScreenSpecialActiveShieldsArcade
-
-	jsr drawBonusScreenSpecialActiveShieldsStardot
-	jmp drawBonusScreenSpecialActiveExit
-
-.drawBonusScreenSpecialActiveShieldsArcade
 
 	if (bonusSpecialShield and 15) = 1
 
@@ -1958,62 +1900,6 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 	lda #animateLadybugBonusSpecial		; setup ladybug animation
 	jmp drawBonusScreenAnimationSetup
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; draw stardot mode number of shields on special bonus screen
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.drawBonusScreenSpecialActiveShieldsStardot
-
-	if (bonusSpecialShield and 15) = 1
-	{
-
-	jsr drawString
-	equw screenAddr + 2 + 8 + 6 * chrColumn + 20 * chrRow
-	equb colorWhite, &ff
-
-	lda #(bonusSpecialShield and 15) + '0'
-	jsr drawChr
-	
-	jsr drawString
-	equw screenAddr + 2 + 8 + 8 * chrColumn + 20 * chrRow
-	equs colorYellow, "SHIELD", &ff
-
-	lda #lo(screenAddr + 8 + 15 * chrColumn + 20 * chrRow)
-	sta drawMapTileAddr
-	lda #hi(screenAddr + 8 + 15 * chrColumn + 20 * chrRow)
-	sta drawMapTileAddr + 1
-
-	lda #mapTileSkull
-	jsr drawMapTile
-
-	}
-	else
-	{	
-
-	jsr drawString
-	equw screenAddr + 2 + 6 * chrColumn + 20 * chrRow
-	equb colorWhite, &ff
-
-	lda #(bonusSpecialShield and 15) + '0'
-	jsr drawChr
-	
-	jsr drawString
-	equw screenAddr + 2 + 8 * chrColumn + 20 * chrRow
-	equs colorYellow, "SHIELDS", &ff
-
-	lda #lo(screenAddr + 16 * chrColumn + 20 * chrRow)
-	sta drawMapTileAddr
-	lda #hi(screenAddr + 16 * chrColumn + 20 * chrRow)
-	sta drawMapTileAddr + 1
-
-	lda #mapTileSkull
-	jsr drawMapTile
-
-	}
-	endif
-
-	rts
 
 
 
@@ -2217,7 +2103,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 ; entry parameters	addr, data		addr is read from memory following the jsr
 ;						format is
 ;						2 bytes screen address
-;						text string terminated with a byte with bit 7 set (not printed)
+;						text string terminated with end constant "HELLO",end
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; exit			PC			returns to address following string terminator
 ;			drawChrAddr		points to next chr position on screen
@@ -2233,22 +2119,22 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	pla					; pop return address and add 1 (6502 quirk) to get address of text
 	clc
 	adc #1
-	sta drawTextAddr
+	sta drawTextAddr + 0
 	pla
 	adc #0
 	sta drawTextAddr + 1
 
 	ldy #0					; get screen address
 	lda (drawTextAddr), y
-	sta drawChrAddr
+	sta ppuAddr
 	iny
 	lda (drawTextAddr), y
-	sta drawChrAddr + 1
+	sta ppuAddr
 
 	tya					; point drawTextAddr to the text
 	sec
-	adc drawTextAddr
-	sta drawTextAddr
+	adc drawTextAddr + 0
+	sta drawTextAddr + 0
 	bcc drawStringText
 	inc drawTextAddr + 1
 
@@ -2260,7 +2146,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 	lda drawTextAddr + 1			; push string terminator address (return address - 1 as the 6502 adds 1 to the popped address)
 	pha
-	lda drawTextAddr
+	lda drawTextAddr + 0
 	pha
 
 	rts					; return terminator address + 1 to continue
@@ -2269,7 +2155,6 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; drawText					draw text string terminanated by byte with bit 7 set (not drawn)
-;						if text contains value 0-15 then select draw color
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	drawTextAddr		points to first character of string
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -2290,26 +2175,10 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 	lda (drawTextAddr), y			; get chr from text string
 
-	cmp #&ff				; if string terminator found
+	cmp #end				; if string terminator (end) found
 	beq drawTextAdjustAddr			; then exit
 
-	and #%01111111				; remove bit 7
-
-	cmp #16					; if chr value is 0-15 then select chr color
-	bcs drawTextChr
-
-.drawTextColor
-
-	tax
-	lda drawTextChrColor, x
-	sta drawChrColor
-	jmp drawTextNext
-
-.drawTextChr
-
-	jsr drawChr				; else draw chr
-
-.drawTextNext
+	sta ppuData				; else draw chr
 
 	iny					; point to next chr and repeat
 	bne drawTextLoop
@@ -2530,7 +2399,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawDigitNext
 
-	ora #chrZero
+	ora #chr0
 
 .drawDigitPrint
 

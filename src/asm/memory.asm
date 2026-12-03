@@ -20,21 +20,23 @@
 ; initialized variables - see initMemory.asm
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.score			skip 3			; player score (BCD) last digit always 0 and not stored
-.highScore		skip 3			; highest score (BCD) last digit always 0 and not stored
-.lives			equb defaultLives	; number of lives
-.level			equb 1			; game level (BCD), initialize here for main menu first run
-.centerImage		equb centerCucumber	; center object image number for current level, initialize here for main menu first run
-.centerScore		equb &10		; vegetable score value (bcd), initialize here for main menu first run
 .randomSeed		equw 0			; random number generator seed = 0 at start
 .bonusBits		equw 0			; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
 .drawDigitBlanking	equb 0			; leading zero blanking flag when = 0
 .spritesImgFrameCounter	equb 1			; timer for sprite animation (spritesAnimationSpeed)
 .spritesImgFrame	equb 0			; current sprite animation frame (3,2,1,0)
 .demoMode		equb 0			; = 0 normal game mode, != 0 demo game mode
-.demoScoreTable		equb 0			; if demoMode !=0 then if demoScoreTable = 0 then start a demo, != 0 show score table
+.idleMode		equb 0			; = 0 show high score table, != 0 start demo game
 
 .drawScoreAddr		equw 0			; pointer for drawing score and highscore
+
+.gameSettings					; start of game settings
+
+.optionLives		equb defaultLives	; user option setting
+.optionSpeed		equb defaultDifficulty	; user option setting
+.optionSkill		equb defaultDifficulty	; user option setting
+
+.gameSettingsEnd
 
 .endOfInitializedVariables
 			skip 0
@@ -44,6 +46,13 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 
+
+.score			equb &00,&00,&00	; player score (BCD) last digit always 0 and not stored
+.highScore		equb &00,&00,&00	; highest score (BCD) last digit always 0 and not stored
+.lives			equb defaultLives	; number of lives
+.level			equb 1			; game level (BCD), initialize here for main menu first run
+.centerImage		equb centerCucumber	; center object image number for current level, initialize here for main menu first run
+.centerScore		equb &10		; vegetable score value (bcd), initialize here for main menu first run
 
 .redrawSpritesImgDir	equb 0			; up	image offset
 			equb 255		; down	special marker for draw vflipped
@@ -253,8 +262,6 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 
 .demoMapAddr		skip 2			; used to search map for dots and skulls (2 tiles away on next grid position)
 
-.stardotMode		skip 1			; bit(7) = 1 stardot mode, = 0 arcade mode
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; end of pageZero
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -292,48 +299,6 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 	skip 0					; show this address in listing
 
 
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; game settings
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.gameSettings					; start of game settings
-	skip 0					; show this address in listing
-
-.optionLadybugLives
-
-	skip 1					; reserve space for ladybug lives
-	
-.optionEnemySpeed
-
-	skip 1					; reserve space for enemy speed
-	
-.optionEnemySkill
-
-	skip 1					; reserve space for enemy skill
-	
-.optionTimerVolume
-
-	skip 1					; reserve space for timer volume
-	
-.optionSound
-
-	skip 1					; reserve space for sound mode off/on/demo
-	
-.optionKeys
-
-	skip 4					; reserve space for control keys scan codes
-	
-.optionKeysAscii
-
-	skip 4					; reserve space for control keys ascii codes
-
-.validationCode
-
-	skip 1					; reserve space for validation code for high score table and settings
-	
-.configDataEnd
-	skip 0					; show this address in listing
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; storage for the tileMap virtual screen (use as background buffer for background redraw behind sprites and game logic)

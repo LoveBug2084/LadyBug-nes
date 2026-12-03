@@ -1417,6 +1417,90 @@
 
 
 
+;-------------------------------------------------------------------------------------------------------------------------------
+; gameLevel					choose level 1 for regular game or random level for demo game
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.gameLevel
+
+	lda #&01				; start with level 1
+	sta level
+
+	lda #centerCucumber			; start with a cucumber at 1000 points
+	sta centerImage
+	lda #&10
+	sta centerScore
+
+	lda #0					; no shield at start, ladybug is vulnerable to skulls
+	sta shield
+
+	sta score + 0				; zero the player score
+	sta score + 1
+	sta score + 2
+
+	sta mazeMap				; start with mazeMap 0
+
+	sta idleMode				; make sure that after a game (player or demo) that the main menu idle first shows score table
+
+	lda optionLives				; initialize player lives
+	sta lives
+
+	lda #&ff				; clear the special, extra and multiplier bonus flag bits
+	sta bonusBits + 0
+	sta bonusBits + 1
+
+	sta ladybugEntryEnable			; enable ladybug entry movement animation
+
+	sta bonusDiamondEnable			; enable the possibility of getting a diamond bonus
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; if demo mode then use default number of lives and choose a random level (50% chance level 1-8 or 50% change level 1-24)
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	lda demoMode				; if demo mode is active then
+	beq gameLevelExit
+
+	lda #defaultLives			; override the menu lives and use the default lives for the demo
+	sta lives
+
+.gameLevelLoHi
+
+	lda #8					; 50% chance of picking level 1-8
+	sta gameLevelChooseMaxValue + 1
+	jsr random
+	bpl gameLevelChoose	
+	lda #24					; 50% chance of picking level 1-24
+	sta gameLevelChooseMaxValue + 1
+
+.gameLevelChoose
+
+	jsr random				; pick random number 0 - 255
+	beq gameLevelExit			; if = 0 then exit (no need to advance level)
+
+.gameLevelChooseMaxValue
+
+	cmp #0					; <- max value stored here from 50/50 code above, if chosen number >= this value then choose another
+	bcs gameLevelChoose
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; advance the level 1 to 23 times (from chosen random number)
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	tay					; set the number of loops to advance the level
+
+.gameLevelAdvance
+
+	jsr levelAdvance			; advance game level
+
+	dey					; and repeat until done
+	bne gameLevelAdvance
+
+.gameLevelExit
+
+	rts					; return
+
+
+
 ;*******************************************************************************************************************************
 ;
 ;
@@ -1457,8 +1541,15 @@
 
 	jsr initMemory				; initialize memory to sensible values
 	
-	lda #0					; select the first maze map
-	sta mazeMap
+	jsr waitPpuVblank			; wait for ppu vblank
+
+	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
+	sta ppuCtrl
+
+; test code
+
+;	lda #0					; select the first maze map
+;	sta mazeMap
 
 	jsr initTimerTiles			; initialize the enemy timer and draw the timer tiles into the back buffer
 
@@ -1466,18 +1557,13 @@
 
 	jsr drawPlayfieldMiddle			; copy the contents of the backbuffer to the screen
 
-	jsr drawScore				; draw the player score on screen
+	;~ jsr drawScore				; draw the player score on screen
 
-	jsr drawHighScore			; draw the highscore on screen
+	;~ jsr drawHighScore			; draw the highscore on screen
 
-	jsr waitPpuVblank			; wait for ppu vblank
+; test code end
 
-	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
-	sta ppuCtrl
-
-	jmp gameLoop ; test code
-	
-	;~ jsr drawPlayfieldUpper			; display the upper playfield bonus letters and multipliers
+	jsr drawPlayfieldUpper			; display the upper playfield bonus letters and multipliers
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; display the main screen with player options, wait for start to be pressed or idle timeout
@@ -1485,121 +1571,21 @@
 
 .gameIntroScreen
 
-	;~ jsr highScoreFirstPlaceUpdate		; copy first place high score from table to lower panel and display it
+	jsr highScoreFirstPlaceUpdate		; copy first place high score from table to lower panel and display it
 
 	;~ jsr mainMenu				; display the main menu screen, handle game setting adjustments and return when start game is selected
 
 	;~ lda demoMode				; if not demo mode then setup game
 	;~ beq gameNew
 
-	;~ lda demoScoreTable			; flip the demo / score table flag
+	;~ lda idleMode			; flip the demo / score table flag
 	;~ eor #&ff
-	;~ sta demoScoreTable
+	;~ sta idleMode
 
 	;~ beq gameNew				; if not score table mode then setup demo game
 
 	;~ jsr drawScoreTable			; else draw high score table#
 	;~ jmp gameIntroScreen			; and return back to intro screen
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; gameLevel					choose level 1 for regular game or random level for demo game
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.gameLevel
-
-	;~ lda #&01				; start with level 1
-	;~ sta level
-
-	;~ lda #centerCucumber			; start with a cucumber at 1000 points
-	;~ sta centerImage
-	;~ lda #&10
-	;~ sta centerScore
-
-	;~ lda #0					; no shield at start, ladybug is vulnerable to skulls
-	;~ sta shield
-
-	;~ sta score				; zero the player score
-	;~ sta score + 1
-	;~ sta score + 2
-
-	;~ sta mazeMap				; start with mazeMap 0
-
-	;~ sta demoScoreTable			; make sure that after a game (player or demo) that the main menu idle first shows score table
-
-	;~ lda optionLadybugLives			; initialize player lives
-	;~ sta lives
-
-	;~ lda #&ff				; clear the special, extra and multiplier bonus flag bits
-	;~ sta bonusBits + 0
-	;~ sta bonusBits + 1
-
-	;~ sta ladybugEntryEnable			; enable ladybug entry movement animation
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; enable the possibility of getting a diamond bonus (arcade mode) or disable diamond bonus completely (stardot mode)
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
-	;~ lda stardotMode
-	;~ eor #&ff
-	;~ sta bonusDiamondEnable
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; if demo mode then use default number of lives and choose a random level (50% chance level 1-8 or 50% change level 1-24)
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
-	;~ lda demoMode				; if demo mode is active then
-	;~ beq gameLevelExit
-
-	;~ lda #defaultLives			; override the menu lives and use the default lives for the demo
-	;~ sta lives
-
-;~ .gameLevelLoHi
-
-	;~ lda #8					; 50% chance of picking level 1-8
-	;~ sta gameLevelChooseMaxValue + 1
-	;~ jsr random
-	;~ bpl gameLevelChoose	
-	;~ lda #24					; 50% chance of picking level 1-24
-	;~ sta gameLevelChooseMaxValue + 1
-
-;~ .gameLevelChoose
-
-	;~ jsr random				; pick random number 0 - 255
-	;~ beq gameLevelExit			; if = 0 then exit (no need to advance level)
-
-;~ .gameLevelChooseMaxValue
-
-	;~ cmp #0					; <- max value stored here from 50/50 code above, if chosen number >= this value then choose another
-	;~ bcs gameLevelChoose
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; advance the level 1 to 23 times (from chosen random number)
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
-	;~ tay					; set the number of loops to advance the level
-
-;~ .gameLevelAdvance
-
-	;~ jsr levelAdvance			; advance game level
-
-	;~ dey					; and repeat until done
-	;~ bne gameLevelAdvance
-
-;~ .gameLevelExit
-
-	;~ rts					; return
 
 
 
@@ -1609,13 +1595,19 @@
 
 .gameNew
 
-	; jsr gameLevel				; choose the game level (see loader.asm)
+	jsr gameLevel				; choose the game level
 
-	;~ jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
+	jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
 
 	;~ jsr drawPlayfieldUpperBonus		; update the upper bonus top panel
 
-	;~ jsr drawPlayfieldLower			; draw playfield lower section (info panel)
+;	jsr drawPlayfieldLower			; draw playfield lower section (info panel)
+
+	jsr drawString
+	equw screenAddr
+	equb "HELLO", end
+
+	jmp gameLoop ; test code
 
 	;~ jsr instructions			; display the game instructions and wait for return or esc to be pressed (if demo mode it returns carry set)
 	;~ bcc gameIntroScreen			; if esc was pressed then return to intro
@@ -1939,7 +1931,7 @@
 	sbc score + 2
 	bcc checkHighScoreEntry			; if there was a borrow then score > current score we are checking so do the name registration and return
 
-	lda #12 - 1				; else move to the next score in the table (12 bytes to next highscore but carry is set so use 11 instead)
+	lda #14 - 1				; else move to the next score in the table (14 bytes to next highscore but carry is set so use 11 instead)
 	adc highScorePtr			; (cannot cross page boundry so no need to adjust high byte address)
 	sta highScorePtr
 
@@ -1959,19 +1951,19 @@
 	cpx #0					; if the entry is last in the table then no need to shift scores, go directly to registration
 	beq checkHighScoreRegister
 
-	ldy #lo(highScoreTableEnd - 13)		; else we need to shift high score data down to make room for high score entry
+	ldy #lo(highScoreTableEnd - 15)		; else we need to shift high score data down to make room for high score entry
 
 .checkHighScoreShift
 
 	lda hi(highScoreTable) * 256, y		; shift memory
-	sta hi(highScoreTable) * 256 + 12, y
+	sta hi(highScoreTable) * 256 + 14, y
 
 	dey
 	cpy highScorePtr
 	bne checkHighScoreShift
 
 	lda hi(highScoreTable) * 256, y		; shift last byte
-	sta hi(highScoreTable) * 256 + 12, y
+	sta hi(highScoreTable) * 256 + 14, y
 
 	; continue down to registration
 
@@ -1984,8 +1976,6 @@
 .checkHighScoreRegister
 
 	jsr nameReg				; get name registration from player
-
-	jsr generateValidation			; update the validation code
 
 	lda #sfxMusicLetters			; play high score music
 	jsr playSound
@@ -2723,45 +2713,11 @@
 
 .addScoreSpecial
 
-	bit stardotMode				; if stardot game mode
-	bmi addScoreExit			; then exit without adding special bonus score
-
 	sed					; bcd mode
 
 	clc					; add the special bonus score to score
 	lda #bonusSpecialScore and 15
 	bcc addScoreTop				; (bcc used as branch always)
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; generateValidation				generate a validation code for the high score table and game settings
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed
-;			Y			preserved
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.generateValidation
-
-	ldx #0					; validationCode = 0
-	stx validationCode
-
-.generateValidationLoop				; repeat
-
-	lda configData, x			; validationCode += configData[x] eor #magicNumber
-	eor #magicNumber
-	clc
-	adc validationCode
-	sta validationCode
-
-	inx
-	cpx #validationCode - configData
-	bne generateValidationLoop		; until end of configData
-
-	rts					; return
 
 
 
@@ -3466,7 +3422,7 @@
 
 
 
-	ldx optionEnemySkill			; for regular game use skill option
+	ldx optionSkill			; for regular game use skill option
 	lda demoMode
 	beq initLevelSettingsSkill
 	ldx #defaultDifficulty			; for demo game use default difficulty
@@ -3483,7 +3439,7 @@
 
 
 
-	ldx optionEnemySpeed			; for regular game use speed option
+	ldx optionSpeed			; for regular game use speed option
 	lda demoMode
 	beq initLevelSettingsSpeed
 	ldx #defaultDifficulty			; for demo game use default difficulty
@@ -3640,8 +3596,6 @@
 
 	jsr mainMenuDrawCursor			; draw updated cursor
 
-	jsr generateValidation			; update the validation code
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -3693,7 +3647,7 @@
 
 .mainMenuExit
 
-	jmp generateValidation			; update the validation code and return
+	rts					; return
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -3887,7 +3841,7 @@
 	cmp #1					; if mainMenuCursor = 1 then we need to decrement again
 	beq mainMenuProcessUp			; (skip over blank line between "HIGH SCORES" and "START GAME"")
 
-	bit stardotMode				; if stardot game mode
+;	bit stardotMode				; if stardot game mode
 	bpl mainMenuProcessUpWrapAround
 
 	sec					; if mainMenuCursor >=3 and mainMenuCursor <=5
@@ -3927,7 +3881,7 @@
 	cmp #1					; if mainMenuCursor = 1 then increment again
 	beq mainMenuProcessDown			; (skip over the blank line between "START GAME" and "HIGH SCORES")
 
-	bit stardotMode				; if stardot game mode
+;	bit stardotMode				; if stardot game mode
 	bpl mainMenuProcessDownWrapAround
 
 	sec					; if mainMenuCursor >=3 and mainMenuCursor <=5
@@ -4018,7 +3972,7 @@
 	cmp #3					; if cursor == 3 (ladybugLives) then
 	bne mainMenuProcessStartEnemySpeed
 
-	lda optionLadybugLives			; lives = optionLadybugLives (update the game lives value from the new optionLives value)
+	lda optionLives			; lives = optionLadybugLives (update the game lives value from the new optionLives value)
 	sta lives
 
 	jsr drawPlayfieldLowerLives		; draw the updated lives value in the lower playfield
@@ -4113,7 +4067,7 @@
 	tay					; get key scan code
 ;	lda keyScanCodes, y
 
-	sta optionKeys + 3			; store up key scan code
+;	sta optionKeys + 3			; store up key scan code
 
 	jsr drawString				; position for printing and set color to white
 	equw screenAddr + 2 + 15 * chrColumn + 20 * chrRow
@@ -4121,7 +4075,7 @@
 
 ;	lda keyScanAscii, y			; get ascii chr of key
 
-	sta optionKeysAscii + 3			; store in list
+;	sta optionKeysAscii + 3			; store in list
 
 	jsr drawChr				; draw it on screen
 
@@ -4143,10 +4097,10 @@
 	tay					; get key scan code
 ;	lda keyScanCodes, y
 
-	cmp optionKeys + 3			; if key is same as up then try again
+;	cmp optionKeys + 3			; if key is same as up then try again
 	beq mainMenuProcessKeyboardDown
 
-	sta optionKeys + 2			; store down key scan code
+;	sta optionKeys + 2			; store down key scan code
 
 	jsr drawString				; position for printing
 	equw screenAddr + 2 + 16 * chrColumn + 20 * chrRow
@@ -4154,7 +4108,7 @@
 
 ;	lda keyScanAscii, y			; get ascii chr of key
 
-	sta optionKeysAscii + 2			; store in list
+;	sta optionKeysAscii + 2			; store in list
 
 	jsr drawChr				; draw it on screen
 
@@ -4176,12 +4130,12 @@
 	tay					; get key scan code
 ;	lda keyScanCodes, y
 
-	cmp optionKeys + 3			; if key is same as up then try again
+;	cmp optionKeys + 3			; if key is same as up then try again
 	beq mainMenuProcessKeyboardLeft
-	cmp optionKeys + 2			; if key is same as down then try again
+;	cmp optionKeys + 2			; if key is same as down then try again
 	beq mainMenuProcessKeyboardLeft
 
-	sta optionKeys + 1			; store left key scan code
+;	sta optionKeys + 1			; store left key scan code
 
 	jsr drawString				; position for printing
 	equw screenAddr + 2 + 17 * chrColumn + 20 * chrRow
@@ -4189,7 +4143,7 @@
 
 ;	lda keyScanAscii, y			; get ascii chr of key
 
-	sta optionKeysAscii + 1			; store in list
+;	sta optionKeysAscii + 1			; store in list
 
 	jsr drawChr				; draw it on screen
 
@@ -4211,14 +4165,14 @@
 	tay					; get key scan code
 ;	lda keyScanCodes, y
 
-	cmp optionKeys + 3			; if key is same as up then try again
+;	cmp optionKeys + 3			; if key is same as up then try again
 	beq mainMenuProcessKeyboardRight
-	cmp optionKeys + 2			; if key is same as down then try again
+;	cmp optionKeys + 2			; if key is same as down then try again
 	beq mainMenuProcessKeyboardRight
-	cmp optionKeys + 1			; if key is same as left then try again
+;	cmp optionKeys + 1			; if key is same as left then try again
 	beq mainMenuProcessKeyboardRight
 
-	sta optionKeys + 0			; store right key scan code
+;	sta optionKeys + 0			; store right key scan code
 
 	jsr drawString				; position for printing
 	equw screenAddr + 2 + 18 * chrColumn + 20 * chrRow
@@ -4226,7 +4180,7 @@
 
 ;	lda keyScanAscii, y			; get ascii chr of key
 
-	sta optionKeysAscii + 0			; store in list
+;	sta optionKeysAscii + 0			; store in list
 
 	jsr drawChr				; draw it on screen
 
@@ -4416,7 +4370,7 @@
 
 .mainMenuDrawTextKeys				; repeat
 
-	lda optionKeysAscii, x			; get ascii version of key and display it
+;	lda optionKeysAscii, x			; get ascii version of key and display it
 	jsr drawChr
 
 	dex					; until all 4 printed
@@ -4436,7 +4390,7 @@
 	equw screenAddr + 2 + 18 * chrColumn + 15 * chrRow
 	equb colorWhite, end
 
-	lda optionLadybugLives
+	lda optionLives
 	ora #'0'
 	jsr drawChr
 
@@ -4446,7 +4400,7 @@
 	equw screenAddr + 2 + 15 * chrColumn + 16 * chrRow
 	equb end
 
-	lda optionEnemySpeed
+	lda optionSpeed
 	jsr mainMenuDrawEnemySetting
 
 .mainMenuDrawEnemySkill
@@ -4455,7 +4409,7 @@
 	equw screenAddr + 2 + 15 * chrColumn + 17 * chrRow
 	equb end
 
-	lda optionEnemySkill
+	lda optionSkill
 	jsr mainMenuDrawEnemySetting
 
 .mainMenuDrawTimerVolume
@@ -4464,13 +4418,13 @@
 	equw screenAddr + 2 + 18 * chrColumn + 18 * chrRow
 	equb end
 
-	lda optionTimerVolume
+;	lda optionTimerVolume
 	ora #'0'
 	jsr drawChr
 
 .mainMeniDrawSound
 
-	lda optionSound				; read sound option
+;	lda optionSound				; read sound option
 
 .mainMenuDrawSoundOff
 
@@ -4842,12 +4796,6 @@
 
 
 .nameRegExit
-
-	ldy #0					; copy bit 7 of stardotMode to bit 7 of 1st character in high score name
-	lda stardotMode				; so that the blue heart is displayed before the name in the stardot mode
-	and #%10000000
-	ora (highScorePtr), y
-	sta (highScorePtr), y
 
 	jmp playSoundSilence			; kill any sounds playing and return
 
