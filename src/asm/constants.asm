@@ -16,7 +16,7 @@
 ; special game characters
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	chrSpace		= 0		; space
+	chrSpace		= &00		; space
 	chr0			= &20		; digits
 	chr1			= &21
 	chr2			= &22
@@ -53,13 +53,14 @@
 	chrX			= &41
 	chrY			= &42
 	chrZ			= &43
+	chrPoint		= &44		; .
+	chrPling		= &45		; !
 	chrHeart		= &46		; heart
-	chrCopyright		= 39		; copyright
-	chrDot			= 1		; dot
-	chrUp			= '<'		; arrow up
-	chrDown			= '='		; arrow down
-	chrLeft			= '>'		; arrow left
-	chrRight		= '?'		; arrow right
+	chrCopyright		= &47		; copyright
+;	chrUp			= '<'		; arrow up
+;	chrDown			= '='		; arrow down
+;	chrLeft			= '>'		; arrow left
+;	chrRight		= '?'		; arrow right
 	chrMultiplierX		= '&'		; top box multiplier X
 	chrMultiplier2		= '''		; top box multiplier 2
 	chrMultiplier3		= '('		; top box multiplier 3
@@ -70,13 +71,13 @@
 ; remap ascii to ladybugs custom font
 ;-------------------------------------------------------------------------------------------------------------------------------
 
+	mapchar ' ', chrSpace
 	mapchar '0', '9', chr0
 	mapchar 'A', 'Z', chrA
-	mapchar '.', 36
-	mapchar '!', 37
-	mapchar 'h', 38
-	mapchar 'c', 39
-	mapchar ' ', 40
+	mapchar '.', chrPoint
+	mapchar '!', chrPling
+	mapchar 'h', chrHeart
+	mapchar 'c', chrCopyright
 	mapchar 'd', 41
 
 ;-------------------------------------------------------------------------------------------------------------------------------

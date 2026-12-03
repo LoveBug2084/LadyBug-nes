@@ -625,12 +625,12 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda #>(screenAddr + 6 + 25 * chrRow)
+	lda #>(screenAddr + 6 + 25 * chrRow)	; position just to the right of the vegetable in the lower panel
 	sta ppuAddr
 	lda #<(screenAddr + 6 + 25 * chrRow)
 	sta ppuAddr
 
-	lda centerScore				; draw 2 digit vegetable score
+	lda centerScore				; draw 2 digit vegetable score value (no need to disable leading zero blanking, value >= &10)
 	jsr drawHex
 
 	lda #&00				; draw 2 digit 00
@@ -638,13 +638,15 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda #>(screenAddr + 11 + 25 * chrRow)
+	lda #>(screenAddr + 11 + 25 * chrRow)	; position for the level
 	sta ppuAddr
 	lda #<(screenAddr + 11 + 25 * chrRow)
 	sta ppuAddr
 
 	lda #chrL				; draw 'L'
 	sta ppuData
+	lda #255				; disable leading zero blanking
+	sta drawDigitBlanking
 
 	lda level				; draw 2 digits level number in magenta
 	jsr drawHex
@@ -669,6 +671,8 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .drawDemoModeOrName
+
+	rts
 
 	lda demoMode				; if demo mode then draw " GAME OVER"
 	beq drawHighScoreName
@@ -706,7 +710,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 .drawPlayfieldLowerLives
 
-	lda #>(screenAddr + 2 + 25 * chrRow)
+	lda #>(screenAddr + 2 + 25 * chrRow)	; position just to the right of the ladybug in the lower info pane;
 	sta ppuAddr
 	lda #<(screenAddr + 2 + 25 * chrRow)
 	sta ppuAddr
@@ -714,7 +718,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	lda #255				; disable leading zero blanking
 	sta drawDigitBlanking
 
-	lda lives
+	lda lives				; draw 2 digit lives value
 	jmp drawHex
 
 
@@ -1369,7 +1373,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 	jsr drawString				; draw "> MENU <"
 	equw screenAddr + 2 + 8 + 7 * chrColumn + 21 * chrRow
-	equs colorSpecial0, chrRight, colorSkull, " MENU ", colorSpecial0, chrLeft, end
+;	equs colorSpecial0, chrRight, colorSkull, " MENU ", colorSpecial0, chrLeft, end
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; do functions and wait for key release
@@ -2098,15 +2102,13 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawString					draw text string terminanated by byte with bit 7 set
+; drawString					draw text string
 ;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	addr, data		addr is read from memory following the jsr
-;						format is
+; entry parameters	screenAddr, data	format is
 ;						2 bytes screen address
 ;						text string terminated with end constant "HELLO",end
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; exit			PC			returns to address following string terminator
-;			drawChrAddr		points to next chr position on screen
 ;			A			destroyed
 ;			X			preserved
 ;			y			preserved
@@ -2126,12 +2128,14 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 	ldy #0					; get screen address
 	lda (drawTextAddr), y
-	sta ppuAddr
+	pha
 	iny
 	lda (drawTextAddr), y
 	sta ppuAddr
+	pla
+	sta ppuAddr
 
-	tya					; point drawTextAddr to the text
+	tya					; add 2 (y + 1) to drawTextAddr to point to the text string
 	sec
 	adc drawTextAddr + 0
 	sta drawTextAddr + 0
@@ -2154,12 +2158,11 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawText					draw text string terminanated by byte with bit 7 set (not drawn)
+; drawText					draw text string terminanated by end constant
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	drawTextAddr		points to first character of string
 ;-------------------------------------------------------------------------------------------------------------------------------
-; exit			drawChrAddr		points to next chr position on screen
-;			A			destroyed
+; exit			A			destroyed
 ;			X			preserved
 ;			y			preserved
 ;-------------------------------------------------------------------------------------------------------------------------------

@@ -802,17 +802,24 @@
 	lda #>(tileMap + 24)
 	sta initPlayfieldMiddleWrite + 1
 
-	ldx #20					; 21 rows to copy
+	ldx #21 - 1				; 21 rows to copy
 
 .initPlayfieldMiddleRow
 
-	ldy #20					; 21 columns to copy
+	ldy #21 - 1				; 21 columns to copy
 
 .initPlayfieldMiddleColumn
 
 	lda (initPlayfieldMiddleRead), y	; copy tile from map data to tileMap
 	sta (initPlayfieldMiddleWrite), y
+
+	cmp #mapTileDot				; if its a dot
+	bne initPlayfieldMiddleContinue
+
+	inc levelEdibles			; then increment levelEdibles (count the dots)
 	
+.initPlayfieldMiddleContinue
+
 	dey					; until all columns done
 	bpl initPlayfieldMiddleColumn
 
@@ -1173,6 +1180,8 @@
 
 .initSprites
 
+	rts ; todo
+
 	ldx #spritesTotal - 1			; total number of sprites to initialize
 
 .initSpritesLoop				; repeat
@@ -1418,10 +1427,10 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; gameLevel					choose level 1 for regular game or random level for demo game
+; initGameLevel					choose level 1 for regular game or random level for demo game
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.gameLevel
+.initGameLevel
 
 	lda #&01				; start with level 1
 	sta level
@@ -1537,33 +1546,14 @@
 	ldx #&ff				; setup stack
 	txs
 
+	jsr initMemory				; initialize memory to sensible values
+
 	jsr initScreen				; init color palette,hide sprites,clear pattern table,fill attribute table with 0
 
-	jsr initMemory				; initialize memory to sensible values
-	
-	jsr waitPpuVblank			; wait for ppu vblank
+	jsr drawPlayfieldUpper			; display the upper playfield bonus letters and multipliers
 
 	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
 	sta ppuCtrl
-
-; test code
-
-;	lda #0					; select the first maze map
-;	sta mazeMap
-
-	jsr initTimerTiles			; initialize the enemy timer and draw the timer tiles into the back buffer
-
-	jsr initPlayfieldMiddle			; copy the currently selected maze into the back buffer
-
-	jsr drawPlayfieldMiddle			; copy the contents of the backbuffer to the screen
-
-	;~ jsr drawScore				; draw the player score on screen
-
-	;~ jsr drawHighScore			; draw the highscore on screen
-
-; test code end
-
-	jsr drawPlayfieldUpper			; display the upper playfield bonus letters and multipliers
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; display the main screen with player options, wait for start to be pressed or idle timeout
@@ -1584,7 +1574,7 @@
 
 	;~ beq gameNew				; if not score table mode then setup demo game
 
-	;~ jsr drawScoreTable			; else draw high score table#
+	;~ jsr drawScoreTable			; else draw high score table
 	;~ jmp gameIntroScreen			; and return back to intro screen
 
 
@@ -1595,19 +1585,13 @@
 
 .gameNew
 
-	jsr gameLevel				; choose the game level
+	jsr initGameLevel			; setup game level 1 for normal game or random for demo game
 
 	jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
 
-	;~ jsr drawPlayfieldUpperBonus		; update the upper bonus top panel
+	jsr drawPlayfieldUpperBonus		; update the upper bonus top panel
 
-;	jsr drawPlayfieldLower			; draw playfield lower section (info panel)
-
-	jsr drawString
-	equw screenAddr
-	equb "HELLO", end
-
-	jmp gameLoop ; test code
+	jsr drawPlayfieldLower			; draw playfield lower section (info panel)
 
 	;~ jsr instructions			; display the game instructions and wait for return or esc to be pressed (if demo mode it returns carry set)
 	;~ bcc gameIntroScreen			; if esc was pressed then return to intro
@@ -1621,25 +1605,22 @@
 
 .gameLevelStart
 
-	;~ jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
+	jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
 
-	;~ jsr drawPlayfieldUpperBonus		; update the upper bonus top panel (multipliers are cleared for new round)
+	jsr drawPlayfieldUpperBonus		; update the upper bonus top panel (multipliers are cleared for new round)
 
-	;~ jsr drawPlayfieldLower			; draw playfield lower section (info panel)
+	jsr drawPlayfieldLower			; draw playfield lower section (info panel)
 
 	;~ jsr drawLevelIntro			; draw the level intro screen showing information about current level
 
 	jsr initPlayfieldMiddle			; copy current maze map to the background tileMap and count number of edible items (dots/hearts/letters)
 
-	lda #_ppuMaskEnable			; enable display
-	sta ppuMask
+	ldx #objectModeRed			; red object mode
+	jsr objectTimerUpdateColor
 
-	;~ ldx #objectModeRed			; red object mode
-	;~ jsr objectTimerUpdateColor
-
-	;~ lda levelEdibles			; if there are no edible objects (bad maze design)
-	;~ bne gameLevelContinue
-	;~ jmp gameOver				; then end the game
+	lda levelEdibles			; if there are no edible objects (bad maze design)
+	bne gameLevelContinue
+	jmp gameOver				; then end the game
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; continue current level			for start of level and to continue level after ladybug dies
@@ -1647,20 +1628,30 @@
 
 .gameLevelContinue
 
-	;~ jsr drawPlayfieldLowerLives		; update the lives value on screen
+	jsr drawPlayfieldLowerLives		; update the lives value on screen
 
-	;~ jsr initSprites				; disable all sprites and mark all erased
+	jsr initSprites				; disable all sprites and mark all erased
 
-	;~ lda lives				; if lives = 0 then its game over
-	;~ bne gameLevelContinueDrawMiddle
-	;~ jmp gameOver
+	lda lives				; if lives = 0 then its game over
+	bne gameLevelContinueDrawMiddle
+	jmp gameOver
 
-;~ .gameLevelContinueDrawMiddle
+.gameLevelContinueDrawMiddle
 
-	;~ jsr initTimerTiles			; fill tileMap edges with timer tiles and initialize timer to starting point center top
+	jsr initTimerTiles			; fill tileMap edges with timer tiles and initialize timer to starting point center top
 						;~ ; and clear enemyReleaseEnable and enemyTimerZero flags
 
 	jsr drawPlayfieldMiddle			; draw playfield middle section from tileMap
+
+; test code
+
+	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
+
+	jsr drawString				; draw game over message
+	equw screenAddr + 7 + 13 * chrRow
+	equs "GAME OVER", end
+
+; test code end
 
 	;~ jsr enemySpawn				; spawn 1st enemy in center box ready to be active on release timer
 
@@ -1705,7 +1696,7 @@
 	jsr waitNmi				; wait for nmi vblank interrupt
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; we now update ppu and screen contents during vlank period (around 20 raster lines)
+; we now update ppu and screen contents during vlank period (only about 20 raster lines are available for this)
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	jsr skullColorUpdate			; update the skull palette color
@@ -1866,9 +1857,9 @@
 
 	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
 
-	jsr drawString				; draw game over message in red
-	equw screenAddr + 2 + 7 * chrColumn + 12 * chrRow
-	equs colorRed, "GAME OVER", end
+	jsr drawString				; draw game over message
+	equw screenAddr + 7 + 13 * chrRow
+	equs "GAME OVER", end
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -3005,7 +2996,7 @@
 
 	jsr drawString				; draw "> START GAME <" in flashing red/magenta, skull color, flashing red/magenta
 	equw screenAddr + 2 + 8 + 4 * chrColumn + 20 * chrRow
-	equs colorSpecial0, chrRight, colorSkull, " START GAME ", colorSpecial0, chrLeft, end
+;	equs colorSpecial0, chrRight, colorSkull, " START GAME ", colorSpecial0, chrLeft, end
 
 	lda #sfxObject				; play object sound effect
 	jsr playSound
@@ -3718,7 +3709,7 @@
 	lda screenRowHi, y
 	adc #hi(2 + 3 * chrColumn + 11 * chrRow)
 	sta drawChrAddr + 1
-	lda #chrRight
+;	lda #chrRight
 	jsr drawChr
 
 	clc
@@ -3728,7 +3719,7 @@
 	lda screenRowHi, y
 	adc #hi(2 + 19 * chrColumn + 11 * chrRow)
 	sta drawChrAddr + 1
-	lda #chrLeft
+;	lda #chrLeft
 	jsr drawChr
 
 	lda mainMenuCursor			; update old cursor position with current cursor position
@@ -4715,7 +4706,7 @@
 
 	jsr drawString
 	equw screenAddr + 2 + 20 * chrRow + 4 * chrColumn
-	equs "Y Z ", chrHeart, " ! .   ", colorRed, chrLeft, " ", colorSkull, chrDown, end
+;	equs "Y Z ", chrHeart, " ! .   ", colorRed, chrLeft, " ", colorSkull, chrDown, end
 
 	ldy #0					; store score into high score table
 	lda score + 0
