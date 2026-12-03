@@ -1453,22 +1453,22 @@
 	ldx #&ff				; setup stack
 	txs
 
-	jsr initScreen				; setup initial color palette, hide all sprites, clear the pattern table
+	jsr initScreen				; init color palette,hide sprites,clear pattern table,fill attribute table with 0
 
 	jsr initMemory				; initialize memory to sensible values
 	
-	lda #0					; test code
+	lda #0					; select the first maze map
 	sta mazeMap
 
-	jsr initTimerTiles			; test code
+	jsr initTimerTiles			; initialize the enemy timer and draw the timer tiles into the back buffer
 
-	jsr initPlayfieldMiddle			; test code
+	jsr initPlayfieldMiddle			; copy the currently selected maze into the back buffer
 
-	jsr drawPlayfieldMiddle			; test code
-	
-	jsr drawScore				; test code
+	jsr drawPlayfieldMiddle			; copy the contents of the backbuffer to the screen
 
-	jsr drawHighScore			; test code
+	jsr drawScore				; draw the player score on screen
+
+	jsr drawHighScore			; draw the highscore on screen
 
 	jsr waitPpuVblank			; wait for ppu vblank
 
@@ -5777,36 +5777,8 @@
 	cmp enemyReleaseDelay
 	bne enemyReleaseExit
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; now its time to release the enemy so make sure there is a path to exit
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
-	lda tileMap + centerBoxUp		; if all exits blocked then enemy is trapped in a sealed box
-	and tileMap + centerBoxDown 		; so don't release it
-	and tileMap + centerBoxLeft
-	and tileMap + centerBoxRight
-	bmi enemyReleaseSpawn
-
-	txa					; we got here so there is at least 1 exit available so save enemy sprite index
-	tay
-
-.enemyReleaseChooseDirection
-
-	jsr random				; choose a random value 0,2,4,6 as index into direction table
-	and #%00000110
-	tax
-
-	lda (enemyReleaseDir, x)		; if chosen direction is blocked then choose another
-	bmi enemyReleaseChooseDirection
-
-	txa					; convert the chosen direction index (0,2,4,6) to a direction (0,1,2,3)
-	lsr a
-
-	sta spritesDir, y			; set enemy to chosen direction so it can be released from the center box
+	lda #moveUp				; set enemy direction to up so it can be released from the center box
+	sta spritesDir, x
 
 .enemyReleaseSpawn
 
@@ -7556,15 +7528,15 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	ldy #0
 
-	cmp #mapTileTurnstileU + wallTurnstile	; if up tile found then y = 0 (up)
+;todo	cmp #mapTileTurnstileU + wallTurnstile	; if up tile found then y = 0 (up)
 	beq ladybugUpdateTurnstilePush
 
 	iny
-	cmp #mapTileTurnstileD + wallTurnstile	; if down tile found then y = 1 (down)
+;todo	cmp #mapTileTurnstileD + wallTurnstile	; if down tile found then y = 1 (down)
 	beq ladybugUpdateTurnstilePush
 
 	iny
-	cmp #mapTileTurnstileL + wallTurnstile	; if left tile found then y = 2 (left)
+;todo	cmp #mapTileTurnstileL + wallTurnstile	; if left tile found then y = 2 (left)
 	beq ladybugUpdateTurnstilePush
 
 	iny					; remaining tile must be right, y = 3 (right)
@@ -7617,7 +7589,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .ladybugUpdateTurnstileVertical
 
-	lda #mapTileTurnstileU + wallTurnstile	; place vertical turnStile into tileMap
+;todo	lda #mapTileTurnstileU + wallTurnstile	; place vertical turnStile into tileMap
 	ldy #1
 	sta (tileMapAddr), y
 
@@ -7625,7 +7597,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	ldy #24
 	sta (tileMapAddr), y
 
-	lda #mapTileTurnstileD + wallTurnstile
+;todo	lda #mapTileTurnstileD + wallTurnstile
 	ldy #47
 	sta (tileMapAddr), y
 
@@ -7650,7 +7622,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .ladybugUpdateTurnstileHorizontal
 
-	lda #mapTileTurnstileL + wallTurnstile	; place horizontal turnstile into tileMap
+;todo	lda #mapTileTurnstileL + wallTurnstile	; place horizontal turnstile into tileMap
 	ldy #23
 	sta (tileMapAddr), y
 
@@ -7658,7 +7630,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	ldy #24
 	sta (tileMapAddr), y
 
-	lda #mapTileTurnstileR + wallTurnstile
+;todo	lda #mapTileTurnstileR + wallTurnstile
 	ldy #25
 	sta (tileMapAddr), y
 

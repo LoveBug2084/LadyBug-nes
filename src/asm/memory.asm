@@ -28,14 +28,7 @@
 .centerScore		equb &10		; vegetable score value (bcd), initialize here for main menu first run
 .randomSeed		equw 0			; random number generator seed = 0 at start
 .bonusBits		equw 0			; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
-.enemyReleaseDir				; 4 directions to test in tile map for releasing an enemy
-
-			equw tileMap + centerBoxUp
-			equw tileMap + centerBoxDown
-			equw tileMap + centerBoxLeft
-			equw tileMap + centerBoxRight
-
-.drawScoreBlanking	equb 0			; leading zero blanking for score/high score display
+.drawDigitBlanking	equb 0			; leading zero blanking flag when = 0
 .spritesImgFrameCounter	equb 1			; timer for sprite animation (spritesAnimationSpeed)
 .spritesImgFrame	equb 0			; current sprite animation frame (3,2,1,0)
 .demoMode		equb 0			; = 0 normal game mode, != 0 demo game mode

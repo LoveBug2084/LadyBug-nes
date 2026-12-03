@@ -16,11 +16,11 @@
 ; special game characters
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	chrZero			= &22		; digits 0-9
-	chrA			= chrZero + 10	; letters A-Z
+	chrSpace		= 0		; space
+	chrZero			= &20		; digits 0-9
+	chrA			= &2a		; letters A-Z
 	chrHeart		= 38		; heart
 	chrCopyright		= 39		; copyright
-	chrSpace		= 0		; space
 	chrDot			= 1		; dot
 	chrUp			= '<'		; arrow up
 	chrDown			= '='		; arrow down
@@ -190,15 +190,6 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; printing tile codes
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	tile0			= &22
-	tileA			= &2c
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
 ; maze tile codes
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -231,10 +222,8 @@
 
 	mapTileTurnstileCV	= 28		; turnstile center vertical
 	mapTileTurnstileCH	= 29		; turnstile center horizontal
-	mapTileTurnstileD	= 30		; turnstile down
-	mapTileTurnstileU	= 31		; turnstile up
-	mapTileTurnstileR	= 32		; turnstile right
-	mapTileTurnstileL	= 33		; turnstile left
+	mapTileTurnstileV	= 30		; turnstile vertical
+	mapTileTurnstileH	= 31		; turnstile horizontal
 
 
 

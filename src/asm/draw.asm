@@ -45,10 +45,10 @@
 	sta drawChrMiniAddr + 1
 
 	lda centerScore			; draw the top 2 digits of vegetable bonus
-;	jsr drawHexMini
+;todo	jsr drawHexMini
 
-;	lda #&00				; draw "00" and return
-;	jmp drawHexMini
+;todo	lda #&00				; draw "00" and return
+;todo	jmp drawHexMini
 
 .drawcenterScoreExit
 
@@ -68,7 +68,7 @@
 ; workspace		none
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawPlayfieldLowerDiamond
+.drawPlayfieldLowerDiamond ; todo
 
 	;~ stx drawSpriteSaveX			; save registers
 	;~ sty drawSpriteSaveY
@@ -127,7 +127,7 @@
 	lda objectScoreImg			; if objectScoreImg != 0
 	beq drawObjectScoreExit
 
-;	jmp drawSprite10x10			; then draw object score image
+; todo	jmp drawSprite10x10			; then draw object score image
 
 .drawObjectScoreExit
 
@@ -141,7 +141,7 @@
 
 .drawMapTileSpace
 
-;	jsr drawMapTile				; draw the tile
+; todo	jsr drawMapTile				; draw the tile
 
 	lda #chrColumn				; leave space
 	jmp drawMapTileAddrAdvance
@@ -169,6 +169,9 @@
 	sta ppuAddr
 
 .drawScoreDigits
+
+	lda #0					; enable leading zero blanking
+	sta drawDigitBlanking
 
 	ldy #2					; draw top digits
 	lda (drawScoreAddr), y
@@ -580,7 +583,9 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; drawPlayfieldLower				draws the bottom info panel showing
-;						ladybug, lives, diamond available, vegetable, vegetable score, level, score, highScore, highScore name
+;						ladybug, lives, bonus object/score, level, score, highScore, highScore name
+;						bonus object/score will be either a vegetable and vegetable score or
+;                                               a diamond with the score as ****
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -2399,7 +2404,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	adc #hi(chrColumn)
 	sta drawMapTileAddr + 1
 
-	lda #mapTileTurnstileU			; draw up tile
+;todo	lda #mapTileTurnstileU			; draw up tile
 	jsr drawMapTile
 
 	clc					; tile offset 0,1
@@ -2427,7 +2432,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	adc #hi(chrRow - 2 * chrColumn)
 	sta drawMapTileAddr + 1
 
-	lda #mapTileTurnstileD			; draw down tile
+;todo	lda #mapTileTurnstileD			; draw down tile
 	jmp drawMapTile				; and exit
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -2453,13 +2458,13 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	adc #hi(chrRow - 2 * chrColumn)
 	sta drawMapTileAddr + 1
 
-	lda #mapTileTurnstileL			; draw left tile
+;todo	lda #mapTileTurnstileL			; draw left tile
 	jsr drawMapTile
 
 	lda #mapTileTurnstileCH			; draw center horizontal tile
 	jsr drawMapTile
 
-	lda #mapTileTurnstileR			; draw right tile
+;todo	lda #mapTileTurnstileR			; draw right tile
 	jsr drawMapTile
 
 	clc					; tile offset 1,2
@@ -2476,7 +2481,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawHex					draw A as 2 digit hexadecimal
+; drawHex					draw A as 2 digit hexadecimal with leading zero blanking
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	A			value to display
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -2492,17 +2497,44 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 	pha					; save value
 
-	lsr a					; draw high nybble bcd digit
+	lsr a					; draw high nybble hex digit
 	lsr a
 	lsr a
 	lsr a
-	ora #tile0
-	sta ppuData
+	jsr drawDigit
 
 	pla					; get value
-	and #%00001111				; draw low nybble bcd digit
-	ora #tile0
-	sta ppuData
+	and #%00001111				; draw low nybble hex digit
+
+	; continue down to draw digit
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; drawDigit					draw A digit, if blanking = 0 and digit = 0 draw a space
+;						else set the blanking flag and draw the digit
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.drawDigit
+
+	beq drawDigitCheckBlanking		; if digit != 0 then disable leading zero blanking
+	dec drawDigitBlanking
+
+.drawDigitCheckBlanking
+
+	bit drawDigitBlanking			; if leading zero blanking enabled
+	bmi drawDigitNext
+
+	lda #chrSpace				; then print a blank tile instead of digit 0
+	beq drawDigitPrint			; !! beq used as bra, works because chrSpace = 0 !!
+
+.drawDigitNext
+
+	ora #chrZero
+
+.drawDigitPrint
+
+	sta ppuData				; print digit or blank tile
 
 	rts					; return
 
