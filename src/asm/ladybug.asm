@@ -1643,16 +1643,6 @@
 
 	jsr drawPlayfieldMiddle			; draw playfield middle section from tileMap
 
-; test code
-
-	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
-
-	jsr drawString				; draw game over message
-	equw screenAddr + 7 + 13 * chrRow
-	equs "GAME OVER", end
-
-; test code end
-
 	;~ jsr enemySpawn				; spawn 1st enemy in center box ready to be active on release timer
 
 	;~ jsr ladybugSpawn			; spawn ladybug

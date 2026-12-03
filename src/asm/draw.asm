@@ -625,10 +625,9 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda #>(screenAddr + 6 + 25 * chrRow)	; position just to the right of the vegetable in the lower panel
-	sta ppuAddr
-	lda #<(screenAddr + 6 + 25 * chrRow)
-	sta ppuAddr
+	jsr drawString				; position just to the right of the vegetable in the lower panel
+	equw screenAddr + 6 + 25 * chrRow
+	equb end
 
 	lda centerScore				; draw 2 digit vegetable score value (no need to disable leading zero blanking, value >= &10)
 	jsr drawHex
@@ -638,17 +637,14 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda #>(screenAddr + 11 + 25 * chrRow)	; position for the level
-	sta ppuAddr
-	lda #<(screenAddr + 11 + 25 * chrRow)
-	sta ppuAddr
+	jsr drawString				; position for the level
+	equw screenAddr + 11 + 25 * chrRow
+	equb "L", end
 
-	lda #chrL				; draw 'L'
-	sta ppuData
 	lda #255				; disable leading zero blanking
 	sta drawDigitBlanking
 
-	lda level				; draw 2 digits level number in magenta
+	lda level				; draw 2 digits level number
 	jsr drawHex
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -672,21 +668,19 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 .drawDemoModeOrName
 
-	rts
-
 	lda demoMode				; if demo mode then draw " GAME OVER"
 	beq drawHighScoreName
 
 	jsr drawString
-	equw screenAddr + 6 + 25 * chrRow
-	equs " GAME OVER", end
+	equw screenAddr + 6 + 26 * chrRow
+	equs "GAME OVER ", end
 
 	rts
 
 .drawHighScoreName
 
 	jsr drawString				; else draw high score name
-	equw screenAddr + 6 + 25 * chrRow
+	equw screenAddr + 6 + 26 * chrRow
 	equb end
 
 	lda #lo(highScoreTable + 3)
