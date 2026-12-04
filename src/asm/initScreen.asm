@@ -117,8 +117,9 @@
 	
 	rts					; return
 
+;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawInitAttributesTable
+.drawInitAttributesTable			; top 2 rows color 3, next 24 rows color 0, next 2 rows color 3, last 4 rows color 0
 
 	equb %00000000, %11110000, %00000000, %00000000, %00000000, %00000000, %00000000, %00001111
 

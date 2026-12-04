@@ -752,8 +752,13 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 .drawPlayfieldMiddleColumnLoop
 
-	lda (drawPlayfieldMiddleRead), y 	; transfer byte from tileMap to screen (remove bits 6 and 7)
-	and #%00111111
+	lda (drawPlayfieldMiddleRead), y	; get tile from tileMap
+
+	bpl drawPlayfieldMiddleColumnTile	; if bit = 0 then draw it
+	
+	and #%00111111				; otherwise remove bits 7 and 6 then draw
+
+.drawPlayfieldMiddleColumnTile
 	sta ppuData
 	
 	iny					; repeat until column done

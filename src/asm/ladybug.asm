@@ -781,8 +781,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .initPlayfieldMiddle
 
 	lda #0					; initialize edibles to 0
@@ -842,13 +840,14 @@
 	dex					; until all rows done
 	bpl initPlayfieldMiddleRow
 
-	;~ jsr placeTileMapHearts			; place 3 hearts at random positions in the tileMap (replacing dots)
+	jsr placeTileMapHearts			; place 3 hearts at random positions in the tileMap (replacing dots)
 
-	;~ jsr placeTileMapLetters			; place 3 random letters at random positions in the tileMap (replacing dots)
+	jsr placeTileMapLetters			; place 3 random letters at random positions in the tileMap (replacing dots)
 
-	;~ jmp placeTileMapSkulls			; place the correct number of skulls at random positions in the tileMap (replacing dots) and exit
+	jmp placeTileMapSkulls			; place the correct number of skulls at random positions in the tileMap (replacing dots) and exit
 
-	rts ; rts here only until the code above is working
+
+
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; initTimerTiles				fill the outer edges of tileMap with timer tiles and initialize enemyTimer to 0
@@ -940,36 +939,22 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; tileMapfindDot				find a random tileMap location that contains a dot and isnt near a turnstile
-;						if location hasnt been found within 0.16 seconds then timeout (bad maze design)
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; exits			A			destroyed
 ;			X			preserved
 ;			Y			destroyed
-;			carry			set if location found, clear if not found (timed out)
 ;			tileMapAddr		contains the address of the dot in the tileMap (if found)
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .tileMapFindDot
 
-	lda #pause * 0.16			; set timeout for 0.16 seconds
-	sta pauseCounter
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
-.tileMapFindDotY
-
-	lda pauseCounter			; if timed out then return with failed status
-	beq tileMapFindDotFailed
-
 	jsr random				; get random value 0-255, mask to become 0-28 step 4
 	and #%00011100
 
 	cmp #21					; if its higher than 20 then try again
-	bcs tileMapFindDotY
+	bcs tileMapFindDot
 
 	tay					; convert to tileMap row address
 	lda tileMapRowsLo, y
@@ -978,8 +963,6 @@
 	sta tileMapAddr + 1
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .tileMapFindDotX
 
@@ -996,42 +979,38 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .tileMapFindDotCheck
 
 	ldy #24					; if center tile does not contain a dot then pick another location
 	lda (tileMapAddr), y
 	cmp #mapTileDot
-	bne tileMapFindDotY
+	bne tileMapFindDot
 
 	ldy #1					; if above center tile contains turnstile then pick another location
 	lda (tileMapAddr), y
 	and #wallSolid
 	eor #wallTurnstile
-	beq tileMapFindDotY
+	beq tileMapFindDot
 
 	ldy #47					; if below center tile contains turnstile then pick another location
 	lda (tileMapAddr), y
 	and #wallSolid
 	eor #wallTurnstile
-	beq tileMapFindDotY
+	beq tileMapFindDot
 
 	ldy #23					; if left of center tile contains turnstile then pick another location
 	lda (tileMapAddr), y
 	and #wallSolid
 	eor #wallTurnstile
-	beq tileMapFindDotY
+	beq tileMapFindDot
 
 	ldy #25					; if right of center tile contains turnstile then pick another location
 	lda (tileMapAddr), y
 	and #wallSolid
 	eor #wallTurnstile
-	beq tileMapFindDotY
+	beq tileMapFindDot
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	clc					; location found so adjust address to center tile that contained the dot
 	lda #24
@@ -1042,27 +1021,14 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .tileMapFindDotExit
 
-	sec					; return with carry set (found) and tile address in tileMapAddr
-	rts
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
-.tileMapFindDotFailed
-
-	clc					; return with carry clear (timed out, failed)
-	rts
+	rts					; return
 
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; placeTileMapHearts				place 3 hearts at random locations in the map
-;						exit if location not found within 0.16 seconds
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -1079,9 +1045,7 @@
 
 	jsr tileMapFindDot			; pick a random tileMap location containing a dot that isnt near a turnstile
 
-	bcc placeTileMapHeartsExit		; if location not found (bad maze design) then return
-
-	lda #mapTileHeart			; else replace dot with a heart
+	lda #mapTileHeart
 	ldy #0
 	sta (tileMapAddr), y
 
@@ -1096,7 +1060,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; placeTileMapLetters				place 3 letters at random locations in the map
-;						exit if location not found within 0.16 seconds
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -1112,8 +1075,6 @@
 .placeTileMapLettersLoop			; repeat
 
 	jsr tileMapFindDot			; pick a random tileMap location containing a dot that isnt near a turnstile
-
-	bcc placeTileMapLettersExit		; if location not found (bad maze design) then return
 
 	lda levelLetters - 1, x			; replace dot with a letter from the levelLetters table
 	ldy #0					; use levelLetters - 1 address because x index is 3,2,1 not 2,1,0
@@ -1146,8 +1107,6 @@
 .placeTileMapSkullsLoop				; repeat
 
 	jsr tileMapFindDot			; pick a random tileMap location containing a dot that isnt near a turnstile
-
-	bcc placeTileMapSkullsExit		; if location not found (bad maze design) then return
 
 	lda #mapTileSkull			; replace dot with a skull
 	ldy #0
@@ -3523,12 +3482,8 @@
 	sta drawTurnstileAddr + 1
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; choose random letters
+; choose random letters
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	jmp chooseLetters			; choose 3 random letters and return
 

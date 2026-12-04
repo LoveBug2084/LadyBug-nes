@@ -45,14 +45,12 @@
 ; end of initialized variables
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
-.score			equb &00,&00,&00	; player score (BCD) last digit always 0 and not stored
-.highScore		equb &00,&00,&00	; highest score (BCD) last digit always 0 and not stored
-.lives			equb defaultLives	; number of lives
-.level			equb 1			; game level (BCD), initialize here for main menu first run
-.centerImage		equb centerCucumber	; center object image number for current level, initialize here for main menu first run
-.centerScore		equb &10		; vegetable score value (bcd), initialize here for main menu first run
+.score			skip 3			; player score (BCD) last digit always 0 and not stored
+.highScore		skip 3			; highest score (BCD) last digit always 0 and not stored
+.lives			skip 1			; number of lives
+.level			skip 1			; game level (BCD), initialize here for main menu first run
+.centerImage		skip 1			; center object image number for current level, initialize here for main menu first run
+.centerScore		skip 1			; vegetable score value (bcd), initialize here for main menu first run
 
 .redrawSpritesImgDir	equb 0			; up	image offset
 			equb 255		; down	special marker for draw vflipped

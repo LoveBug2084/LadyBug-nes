@@ -66,14 +66,6 @@ defaultDifficulty	= 1
 	chrPling		= &45		; !
 	chrHeart		= &46		; heart
 	chrCopyright		= &47		; copyright
-;	chrUp			= '<'		; arrow up
-;	chrDown			= '='		; arrow down
-;	chrLeft			= '>'		; arrow left
-;	chrRight		= '?'		; arrow right
-	chrMultiplierX		= '&'		; top box multiplier X
-	chrMultiplier2		= '''		; top box multiplier 2
-	chrMultiplier3		= '('		; top box multiplier 3
-	chrMultiplier5		= ')'		; top box multiplier 5
 	end			= &ff		; string terminator
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -275,7 +267,7 @@ defaultDifficulty	= 1
 ; object tile codes
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	objectTileIndex		= 34		; object tile images start at this index
+	objectTileIndex		= &48		; object tile images start at this index
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; letters, skull, heart (color changing objects)
@@ -292,7 +284,7 @@ defaultDifficulty	= 1
 	mapTileT	= objectTileIndex + 8	; T
 	mapTileR	= objectTileIndex + 9	; R
 	mapTileSkull	= objectTileIndex + 10	; skull
-	mapTileHeart	= objectTileIndex + 11	; heart
+	mapTileHeart	= chrHeart		; heart
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; heart and letters with fixed color (used on level intro screen)
