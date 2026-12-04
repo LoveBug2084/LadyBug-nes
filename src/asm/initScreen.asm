@@ -97,17 +97,30 @@
 	dey
 	bne initScreenRow
 
-	ldy #64					; fill the attribute table
-	lda #%00000000
+	ldy #7					; fill the attribute table
 
-.drawInitAttributesLoop
+.drawInitAttributesRow
+
+	ldx #7
+
+	lda drawInitAttributesTable, y
+
+.drawInitAttributesColumn
 
 	sta ppuData
 	
+	dex
+	bpl drawInitAttributesColumn
+
 	dey
-	bne drawInitAttributesLoop
+	bne drawInitAttributesRow
 	
 	rts					; return
+
+
+.drawInitAttributesTable
+
+	equb %00000000, %11110000, %00000000, %00000000, %00000000, %00000000, %00000000, %00001111
 
 
 

@@ -14,8 +14,8 @@ free          &DE - &FF , 34 bytes
 ----------------------------------------------------
 rom details
 ----------------------------------------------------
-used          &C000 - &F0FE , 12543 bytes
-free          &F0FF - &FFF9 , 3835 bytes
+used          &C000 - &F10C , 12557 bytes
+free          &F10D - &FFF9 , 3821 bytes
 ----------------------------------------------------
 
 
@@ -7430,18 +7430,31 @@ free          &F0FF - &FFF9 , 3835 bytes
      F0EF   D0 FA      BNE &F0EB
      F0F1   88         DEY
      F0F2   D0 F5      BNE &F0E9
-     F0F4   A0 40      LDY #&40
-     F0F6   A9 00      LDA #&00
-.drawInitAttributesLoop
-     F0F8   8D 07 20   STA &2007
-     F0FB   88         DEY
-     F0FC   D0 FA      BNE &F0F8
-     F0FE   60         RTS
+     F0F4   A0 07      LDY #&07
+.drawInitAttributesRow
+     F0F6   A2 07      LDX #&07
+     F0F8   B9 05 F1   LDA &F105,Y
+.drawInitAttributesColumn
+     F0FB   8D 07 20   STA &2007
+     F0FE   CA         DEX
+     F0FF   10 FA      BPL &F0FB
+     F101   88         DEY
+     F102   D0 F2      BNE &F0F6
+     F104   60         RTS
+.drawInitAttributesTable
+     F105   00
+     F106   F0
+     F107   00
+     F108   00
+     F109   00
+     F10A   00
+     F10B   00
+     F10C   0F
 
 
 
 .programEnd
-     F0FF
+     F10D
 ----------------------------------------------------
  vectors.asm 
 ----------------------------------------------------

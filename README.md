@@ -1,4 +1,4 @@
-**Build 26.337.2331**
+**Build 26.338.0038**
 
 # Lady Bug NES version ( not ready yet )
 
