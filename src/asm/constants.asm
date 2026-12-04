@@ -286,6 +286,11 @@ defaultDifficulty	= 1
 	mapTileSkull	= objectTileIndex + 10	; skull
 	mapTileHeart	= chrHeart		; heart
 
+	dotAttr		= %00000000
+	heartAttr	= %00010000
+	letterAttr	= %00010000
+	skullAttr	= %00100000
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; heart and letters with fixed color (used on level intro screen)
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -442,7 +447,7 @@ defaultDifficulty	= 1
 	screenHeight		= 26			; screen is 26 rows of 8 lines high (208 raster lines)
 
 	screenAddr		= &2000			; screen name table address
-	AttributeAddr		= screenAddr + &3c0	; screen attribute table address
+	attributeAddr		= screenAddr + &3c0	; screen attribute table address
 	paletteAddr		= &3f00			; palette address
 
 	spriteMin		= 8 * 1			; sprite minimum xy value to keep floating angel within playfield

@@ -856,9 +856,9 @@
 
 .initAttributes
 
-	lda #>AttributeAddr			; set ppu address to attribute
+	lda #>attributeAddr			; set ppu address to attribute
 	sta ppuAddr
-	lda #<AttributeAddr
+	lda #<attributeAddr
 	sta ppuAddr
 
 
@@ -990,33 +990,67 @@
 ; exits			A			destroyed
 ;			X			preserved
 ;			Y			destroyed
-;			tileMapAddr		contains the address of the dot in the tileMap (if found)
+;			tileMapAddr		contains the address of the dot in the tileMap
+;			tileMapAttr		contains the attribute address of the location
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.tileMapFindDotAddrLo				; tileMap row low byte addresses
+
+	for y,0,5
+	equb <(tileMap + y * 4 * 23)
+	next
+
+.tileMapFindDotAddrHi				; tileMap row high byte address
+
+	for y,0,5
+	equb >(tileMap + y * 4 * 23)
+	next
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .tileMapFindDot
 
-	jsr random				; get random value 0-255, mask to become 0-28 step 4
-	and #%00011100
+	jsr random				; get random value
+	and #%00000111				; mask bits to range 0-7
 
-	cmp #21					; if its higher than 20 then try again
+	cmp #6					; if its >= 6 then try again
 	bcs tileMapFindDot
 
-	tay					; convert to tileMap row address
-	lda tileMapRowsLo, y
+	tay
+
+	lda tileMapFindDotAddrLo, y		; convert to tileMap row address
 	sta tileMapAddr
-	lda tileMapRowsHi, y
+	lda tileMapFindDotAddrHi, y
 	sta tileMapAddr + 1
+
+	tya					; convert to attribute row address
+	
+	asl a
+	asl a
+	asl a
+
+	clc
+	adc #<attributeAddr
+	sta tileMapAttr + 0
+	lda #>attributeAddr
+	sta tileMapAttr + 1
+
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .tileMapFindDotX
 
-	jsr random				; get random value 0-255, mask it to become 0-28 step 4
-	and #%00011100
+	jsr random				; get random value
+	and #%00000111				; mask bits to range 0-7
 
-	cmp #21					; if its higher than 20 then try again
+	cmp #6					; if its >= 6 then try again
 	bcs tileMapFindDotX
-						; (carry is clear so no need for clc)
+
+	tay					; save value
+
+	asl a					; multiply by 4
+	asl a
+
 	adc tileMapAddr				; add to tileMapAddr so that it points to the top left of the 3x3 tile square to investigate
 	sta tileMapAddr
 	bcc tileMapFindDotCheck
@@ -1025,6 +1059,14 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .tileMapFindDotCheck
+
+	tya					; adjust tileMapAttr address
+	clc
+	adc tileMapAttr
+	sta tileMapAttr
+	lda #0
+	adc tileMapAttr + 1
+	sta tileMapAttr + 1
 
 	ldy #24					; if center tile does not contain a dot then pick another location
 	lda (tileMapAddr), y
@@ -1072,6 +1114,27 @@
 
 
 
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; placeAttribute				write the color attribute fot the heart/letter/skull
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.placeAttribute
+
+	pha					; save the attribute
+
+	lda tileMapAttr + 1			; set the attribute address
+	sta ppuAddr
+	lda tileMapAttr
+	sta ppuAddr
+	
+	pla					; get the attribute and write into the atttribute table
+	sta ppuData
+
+	rts					; return
+
+
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; placeTileMapHearts				place 3 hearts at random locations in the map
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -1090,9 +1153,12 @@
 
 	jsr tileMapFindDot			; pick a random tileMap location containing a dot that isnt near a turnstile
 
-	lda #mapTileHeart
+	lda #mapTileHeart			; replace the dot with a heart
 	ldy #0
 	sta (tileMapAddr), y
+
+	lda #heartAttr				; set the attribute color for the heart
+	jsr placeAttribute
 
 	dex					; until all hearts placed
 	bne placeTileMapHeartsLoop
@@ -1125,6 +1191,9 @@
 	ldy #0					; use levelLetters - 1 address because x index is 3,2,1 not 2,1,0
 	sta (tileMapAddr), y
 
+	lda #letterAttr				; set the attribute color for the letter
+	jsr placeAttribute
+
 	dex					; until all letters placed
 	bne placeTileMapLettersLoop
 
@@ -1156,6 +1225,9 @@
 	lda #mapTileSkull			; replace dot with a skull
 	ldy #0
 	sta (tileMapAddr), y
+
+	lda #skullAttr				; set the attribute color for the skull
+	jsr placeAttribute
 
 	dec levelEdibles			; decrement number of edible objects
 
@@ -1643,7 +1715,7 @@
 .gameLevelContinueDrawMiddle
 
 	jsr initTimerTiles			; fill tileMap edges with timer tiles and initialize timer to starting point center top
-						;~ ; and clear enemyReleaseEnable and enemyTimerZero flags
+						; and clear enemyReleaseEnable and enemyTimerZero flags
 
 	jsr drawPlayfieldMiddle			; draw playfield middle section from tileMap
 

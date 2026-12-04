@@ -164,6 +164,7 @@
 .spriteToAddrSaveY	skip 1			; preserve register
 
 .tileMapAddr		skip 2			; tileMap address used by various routines
+.tileMapAttr		skip 2			; attribute address used by find dot
 
 .moveSpritesAvailablePaths
 			skip 4			; 4 path directions available to enemy
