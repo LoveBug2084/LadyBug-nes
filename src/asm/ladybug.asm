@@ -840,12 +840,57 @@
 	dex					; until all rows done
 	bpl initPlayfieldMiddleRow
 
+	jsr initAttributes			; fill attributes with the default colors
+
 	jsr placeTileMapHearts			; place 3 hearts at random positions in the tileMap (replacing dots)
 
 	jsr placeTileMapLetters			; place 3 random letters at random positions in the tileMap (replacing dots)
 
 	jmp placeTileMapSkulls			; place the correct number of skulls at random positions in the tileMap (replacing dots) and exit
 
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; initAttributes				fill the attribute table with the default colors
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.initAttributes
+
+	lda #>AttributeAddr			; set ppu address to attribute
+	sta ppuAddr
+	lda #<AttributeAddr
+	sta ppuAddr
+
+
+	ldy #7					; fill the attribute table
+
+.initAttributesRow
+
+	ldx #7
+
+	lda initAttributesTable, y
+
+.initAttributesColumn
+
+	sta ppuData
+	
+	dex
+	bpl initAttributesColumn
+
+	dey
+	bne initAttributesRow
+	
+	rts					; return
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.initAttributesTable				; top 2 rows color 3
+						; next 24 rows color 0
+						; next 2 rows color 3
+						; last 4 rows color 0
+						; note: table bytes in reverse order
+
+	equb %00000000, %11110000, %00000000, %00000000, %00000000, %00000000, %00000000, %00001111
 
 
 
@@ -1928,8 +1973,9 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; initMiddle					initialize all sprites as blanked and erased
-;						clear tilemap
+;						fill tilemap
 ;						fill tilemap edges with with timer tiles
+;						fill attributes with the default colors
 ;						draw tilemap
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
@@ -1946,6 +1992,8 @@
 	jsr clearTileMap			; fill tilemap with blank tile
 
 	jsr initTimerTiles			; fill edges with timer tiles
+
+	jsr initAttributes			; fill attributes with the default colors
 
 	jmp drawPlayfieldMiddle			; draw the middle playfield and return
 

@@ -442,7 +442,7 @@ defaultDifficulty	= 1
 	screenHeight		= 26			; screen is 26 rows of 8 lines high (208 raster lines)
 
 	screenAddr		= &2000			; screen name table address
-	screenAttr		= screenAddr + &3c0	; screen attribute table address
+	AttributeAddr		= screenAddr + &3c0	; screen attribute table address
 	paletteAddr		= &3f00			; palette address
 
 	spriteMin		= 8 * 1			; sprite minimum xy value to keep floating angel within playfield

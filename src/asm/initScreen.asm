@@ -2,7 +2,9 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; initScreen - setup initial palette, hide all spries (y=255), fill name table with blank chr and attribute table with 0
+; initScreen					setup initial palette
+;						hide all spries (y=255)
+;						fill name table with blank
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	print "----------------------------------------------------"
@@ -97,31 +99,7 @@
 	dey
 	bne initScreenRow
 
-	ldy #7					; fill the attribute table
-
-.drawInitAttributesRow
-
-	ldx #7
-
-	lda drawInitAttributesTable, y
-
-.drawInitAttributesColumn
-
-	sta ppuData
-	
-	dex
-	bpl drawInitAttributesColumn
-
-	dey
-	bne drawInitAttributesRow
-	
-	rts					; return
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.drawInitAttributesTable			; top 2 rows color 3, next 24 rows color 0, next 2 rows color 3, last 4 rows color 0
-
-	equb %00000000, %11110000, %00000000, %00000000, %00000000, %00000000, %00000000, %00001111
+	rts
 
 
 
