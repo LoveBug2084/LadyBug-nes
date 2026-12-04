@@ -93,7 +93,7 @@ defaultDifficulty	= 1
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	magicNumber		= %01101001	; used for data validation code generation and swr test
+	magicNumber		= &6955		; used to detect warm boot
 
 	frame			= 60		; 1 second = 60 * 60Hz vsync frames
 	pause			= frame / 2	; 1 second pause = frame / 2

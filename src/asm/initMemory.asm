@@ -61,6 +61,16 @@
 .initMemory					; copy the initial values to page zero veriables
 
 	ldx #endOfInitializedVariables - 1
+
+	lda warmBoot + 0			; if warmboot detected
+	cmp #<magicNumber
+	bne initMemoryCopyVar
+	
+	lda warmBoot + 1
+	cmp #>magicNumber
+	bne initMemoryCopyVar
+	
+	ldx #endOfInitializedVariables - 3	; then initialize all except the randomSeed
 	
 .initMemoryCopyVar
 

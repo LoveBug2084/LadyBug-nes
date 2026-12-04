@@ -20,7 +20,7 @@
 ; initialized variables - see initMemory.asm
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.randomSeed		equw 0			; random number generator seed = 0 at start
+.warmBoot		equw magicNumber	; these values indicate a warm boot which means do not initialize the prng
 .bonusBits		equw 0			; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
 .drawDigitBlanking	equb 0			; leading zero blanking flag when = 0
 .spritesImgFrameCounter	equb 1			; timer for sprite animation (spritesAnimationSpeed)
@@ -35,6 +35,8 @@
 .optionLives		equb defaultLives	; user option setting
 .optionSpeed		equb defaultDifficulty	; user option setting
 .optionSkill		equb defaultDifficulty	; user option setting
+
+.randomSeed		equw 0			; random number generator seed = 0 at start (cold boot)
 
 .gameSettingsEnd
 

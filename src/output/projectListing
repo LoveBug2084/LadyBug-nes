@@ -9,13 +9,13 @@
 ----------------------------------------------------
 ram details
 ----------------------------------------------------
-variables     &0 - &DD , 222 bytes
-free          &DE - &FF , 34 bytes
+variables     &0 - &DF , 224 bytes
+free          &E0 - &FF , 32 bytes
 ----------------------------------------------------
 rom details
 ----------------------------------------------------
-used          &C000 - &F105 , 12550 bytes
-free          &F106 - &FFF9 , 3828 bytes
+used          &C000 - &F115 , 12566 bytes
+free          &F116 - &FFF9 , 3812 bytes
 ----------------------------------------------------
 
 
@@ -39,8 +39,8 @@ free          &F106 - &FFF9 , 3828 bytes
  memory.asm 
 ----------------------------------------------------
 
-.randomSeed
-     0000   00 00
+.warmBoot
+     0000   55 69
 .bonusBits
      0002   00 00
 .drawDigitBlanking
@@ -62,278 +62,280 @@ free          &F106 - &FFF9 , 3828 bytes
      000C   01
 .optionSkill
      000D   01
+.randomSeed
+     000E   00 00
 .gameSettingsEnd
 .endOfInitializedVariables
-     000E
+     0010
 .score
-     000E
+     0010
 .highScore
-     0011
+     0013
 .lives
-     0014
-.level
-     0015
-.centerImage
      0016
-.centerScore
+.level
      0017
+.centerImage
+     0018
+.centerScore
+     0019
 .redrawSpritesImgDir
-     0018   00
-     0019   FF
-     001A   03
-     001B   09
+     001A   00
+     001B   FF
+     001C   03
+     001D   09
 .demoDir
-     001C   00
+     001E   00
 .vsyncCounter
-     001D
-.pauseCounter
-     001E
-.idleCounter
      001F
-.screenHalf
+.pauseCounter
      0020
-.escCounter
+.idleCounter
      0021
-.mazeMap
+.screenHalf
      0022
-.highScorePtr
+.escCounter
      0023
-.ladybugEntryEnable
+.mazeMap
+     0024
+.highScorePtr
      0025
-.ladybugDeathEnable
-     0026
-.ladybugDeathAnimationIndex
+.ladybugEntryEnable
      0027
-.bonusBitsCopy
+.ladybugDeathEnable
      0028
-.bonusDiamondEnable
+.ladybugDeathAnimationIndex
+     0029
+.bonusBitsCopy
      002A
-.bonusDiamondActive
-     002B
-.bonusSpecialActive
+.bonusDiamondEnable
      002C
-.bonusExtraActive
+.bonusDiamondActive
      002D
-.scoreMultiplier
+.bonusSpecialActive
      002E
-.bonusItemActive
+.bonusExtraActive
      002F
-.centerScoreActive
+.scoreMultiplier
      0030
-.objectScoreImg
+.bonusItemActive
      0031
-.objectScoreX
+.centerScoreActive
      0032
-.objectScoreY
+.objectScoreImg
      0033
-.levelEndActive
+.objectScoreX
      0034
-.levelEdibles
+.objectScoreY
      0035
-.levelSkulls
+.levelEndActive
      0036
-.levelLetters
+.levelEdibles
      0037
+.levelSkulls
+     0038
+.levelLetters
+     0039
 .shield
-     003A
-.objectModeTimer
-     003B
-.objectMode
      003C
-.pauseGame
+.objectModeTimer
      003D
-.pauseLadybug
+.objectMode
      003E
-.pauseEnemy
+.pauseGame
      003F
-.enemySpeed
+.pauseLadybug
      0040
-.enemySpeedCounter
+.pauseEnemy
      0041
-.enemyMoveCounter
+.enemySpeed
      0042
-.enemySkill
+.enemySpeedCounter
      0043
-.enemyReleaseEnable
+.enemyMoveCounter
      0044
-.enemyReleaseDelay
+.enemySkill
      0045
-.enemiesActive
+.enemyReleaseEnable
      0046
-.enemyTimer
+.enemyReleaseDelay
      0047
-.enemyTimerZero
+.enemiesActive
      0048
-.enemyTimerSpeed
+.enemyTimer
      0049
-.enemyTimerSpeedCounter
+.enemyTimerZero
      004A
-.enemySpawnSaveX
+.enemyTimerSpeed
      004B
-.addScoreMultiplySaveA
+.enemyTimerSpeedCounter
      004C
-.addScoreMultiplySaveX
+.enemySpawnSaveX
      004D
-.checkForObjectSaveX
+.addScoreMultiplySaveA
      004E
-.drawPlayfieldUpperBonusSaveX
+.addScoreMultiplySaveX
      004F
-.drawPlayfieldMiddleRead
+.checkForObjectSaveX
      0050
-.drawPlayfieldMiddleWrite
+.drawPlayfieldUpperBonusSaveX
+     0051
+.drawPlayfieldMiddleRead
      0052
-.drawStringSaveY
+.drawPlayfieldMiddleWrite
      0054
-.drawTextSaveX
-     0055
-.drawTextSaveY
+.drawStringSaveY
      0056
-.drawTextAddr
+.drawTextSaveX
      0057
-.drawChrFontData
+.drawTextSaveY
+     0058
+.drawTextAddr
      0059
-.drawChrColor
-     005A
-.drawChrSaveX
+.drawChrFontData
      005B
-.drawChrSaveY
+.drawChrColor
      005C
-.drawByteCount
+.drawChrSaveX
      005D
-.drawTurnstileAddr
+.drawChrSaveY
      005E
-.drawTurnstileDir
+.drawByteCount
+     005F
+.drawTurnstileAddr
      0060
-.spriteToAddrX
-     0061
-.spriteToAddrY
+.drawTurnstileDir
      0062
-.spriteToAddrSaveX
+.spriteToAddrX
      0063
-.spriteToAddrSaveY
+.spriteToAddrY
      0064
-.tileMapAddr
+.spriteToAddrSaveX
      0065
-.moveSpritesAvailablePaths
+.spriteToAddrSaveY
+     0066
+.tileMapAddr
      0067
+.moveSpritesAvailablePaths
+     0069
 .moveSpritesTargetPaths
-     006B
+     006D
 .moveSpritesIndex
-     006F
-.moveSpritesDistanceX
-     0070
-.moveSpritesDistanceY
      0071
-.spritesImg
+.moveSpritesDistanceX
      0072
+.moveSpritesDistanceY
+     0073
+.spritesImg
+     0074
 .spritesX
-     0077
+     0079
 .spritesY
-     007C
+     007E
 .spritesDir
-     0081
+     0083
 .spritesErased
-     0086
+     0088
 .spritesEraseX
-     008B
+     008D
 .spritesEraseY
-     0090
+     0092
 .spritesEraseDir
-     0095
+     0097
 .drawSpriteImg
-     009A
-.drawSpriteX
-     009B
-.drawSpriteY
      009C
-.drawSpriteScreenAddr
+.drawSpriteX
      009D
-.drawSpriteSaveX
+.drawSpriteY
+     009E
+.drawSpriteScreenAddr
      009F
-.drawSpriteSaveY
-     00A0
-.spriteToScreenSaveX
+.drawSpriteSaveX
      00A1
-.spriteToScreenSaveY
+.drawSpriteSaveY
      00A2
-.eraseSpriteSaveX
+.spriteToScreenSaveX
      00A3
-.eraseSpriteSaveY
+.spriteToScreenSaveY
      00A4
-.eraseBlockBytes
+.eraseSpriteSaveX
      00A5
-.redrawSpritesCount
+.eraseSpriteSaveY
      00A6
-.redrawSpritesMax
+.eraseBlockBytes
      00A7
-.objectTimerUpdateSaveX
+.redrawSpritesCount
      00A8
-.drawMapTileSaveA
+.redrawSpritesMax
      00A9
-.drawMapTileSaveY
+.objectTimerUpdateSaveX
      00AA
-.soundAddrPtr
+.drawMapTileSaveA
      00AB
+.drawMapTileSaveY
+     00AC
+.soundAddrPtr
+     00AD
 .soundTimers
-     00B7
+     00B9
 .playSoundAddr
-     00BD
-.playSoundSaveA
      00BF
-.playSoundSaveX
-     00C0
-.playSoundSaveY
+.playSoundSaveA
      00C1
-.animateLadybugActive
+.playSoundSaveX
      00C2
-.animateLadybugAddr
+.playSoundSaveY
      00C3
-.animateLadybugCounter
+.animateLadybugActive
+     00C4
+.animateLadybugAddr
      00C5
-.nameRegCursor
-     00C6
-.nameRegCursorOld
+.animateLadybugCounter
      00C7
-.nameRegCursorText
+.nameRegCursor
      00C8
-.mainMenuCursor
+.nameRegCursorOld
      00C9
-.mainMenuCursorOld
+.nameRegCursorText
      00CA
-.keyboardScanSaveX
+.mainMenuCursor
      00CB
-.drawScoreTableZero
+.mainMenuCursorOld
      00CC
-.initPlayfieldMiddleRead
+.keyboardScanSaveX
      00CD
-.initPlayfieldMiddleWrite
+.drawScoreTableZero
+     00CE
+.initPlayfieldMiddleRead
      00CF
-.playerInput
+.initPlayfieldMiddleWrite
      00D1
-.joystickInput
-     00D2
-.joystickAnalogueSave
+.playerInput
      00D3
-.ladybugUpdateOldDir
+.joystickInput
      00D4
-.ladybugUpdateNewDirX
+.joystickAnalogueSave
      00D5
-.ladybugUpdateNewDirY
+.ladybugUpdateOldDir
      00D6
-.ladybugUpdateGridX
+.ladybugUpdateNewDirX
      00D7
-.ladybugUpdateGridY
+.ladybugUpdateNewDirY
      00D8
-.ladybugUpdateTileX
+.ladybugUpdateGridX
      00D9
-.ladybugUpdateTileY
+.ladybugUpdateGridY
      00DA
-.ladybugUpdateSave
+.ladybugUpdateTileX
      00DB
-.demoMapAddr
+.ladybugUpdateTileY
      00DC
-.pageZeroEnd
+.ladybugUpdateSave
+     00DD
+.demoMapAddr
      00DE
+.pageZeroEnd
+     00E0
 .configData
      0300
 .highScoreTable
@@ -396,11 +398,11 @@ free          &F106 - &FFF9 , 3828 bytes
      C003   10 FB      BPL &C000
      C005   60         RTS
 .random
-     C006   A5 01      LDA &01
+     C006   A5 0F      LDA &0F
      C008   0A         ASL A
-     C009   26 00      ROL &00
-     C00B   E5 00      SBC &00
-     C00D   85 01      STA &01
+     C009   26 0E      ROL &0E
+     C00B   E5 0E      SBC &0E
+     C00D   85 0F      STA &0F
      C00F   60         RTS
 .demoDirBits
      C010   08
@@ -417,18 +419,18 @@ free          &F106 - &FFF9 , 3828 bytes
      C01A   D0 01      BNE &C01D
      C01C   60         RTS
 .demoCheckGrid
-     C01D   A5 D7      LDA &D7
-     C01F   05 D8      ORA &D8
+     C01D   A5 D9      LDA &D9
+     C01F   05 DA      ORA &DA
      C021   D0 38      BNE &C05B
      C023   38         SEC
-     C024   A5 65      LDA &65
+     C024   A5 67      LDA &67
      C026   E9 18      SBC #&18
-     C028   85 DC      STA &DC
-     C02A   A5 66      LDA &66
+     C028   85 DE      STA &DE
+     C02A   A5 68      LDA &68
      C02C   E9 00      SBC #&00
-     C02E   85 DD      STA &DD
+     C02E   85 DF      STA &DF
 .demoCheckSides
-     C030   24 1D      BIT &1D
+     C030   24 1F      BIT &1F
      C032   30 0C      BMI &C040
      C034   20 67 C0   JSR &C067
      C037   B0 22      BCS &C05B
@@ -441,7 +443,7 @@ free          &F106 - &FFF9 , 3828 bytes
      C045   20 67 C0   JSR &C067
      C048   B0 11      BCS &C05B
 .demoCheckFront
-     C04A   A6 1C      LDX &1C
+     C04A   A6 1E      LDX &1E
      C04C   20 3D D9   JSR &D93D
      C04F   F0 3C      BEQ &C08D
      C051   20 B7 C0   JSR &C0B7
@@ -450,45 +452,45 @@ free          &F106 - &FFF9 , 3828 bytes
      C056   20 AF C0   JSR &C0AF
      C059   F0 32      BEQ &C08D
 .demoSetDir
-     C05B   A5 D1      LDA &D1
+     C05B   A5 D3      LDA &D3
      C05D   29 20      AND #&20
-     C05F   A6 1C      LDX &1C
+     C05F   A6 1E      LDX &1E
      C061   1D 10 C0   ORA &C010,X
-     C064   85 D1      STA &D1
+     C064   85 D3      STA &D3
 .demoExit
      C066   60         RTS
 .demoCheckSide1
-     C067   A5 1C      LDA &1C
+     C067   A5 1E      LDA &1E
      C069   49 02      EOR #&02
      C06B   AA         TAX
      C06C   20 3D D9   JSR &D93D
      C06F   F0 08      BEQ &C079
      C071   20 B7 C0   JSR &C0B7
      C074   90 03      BCC &C079
-     C076   86 1C      STX &1C
+     C076   86 1E      STX &1E
      C078   60         RTS
 .demoCheckSideFalse
      C079   18         CLC
      C07A   60         RTS
 .demoCheckSide2
-     C07B   A5 1C      LDA &1C
+     C07B   A5 1E      LDA &1E
      C07D   49 03      EOR #&03
      C07F   AA         TAX
      C080   20 3D D9   JSR &D93D
      C083   F0 F4      BEQ &C079
      C085   20 B7 C0   JSR &C0B7
      C088   90 EF      BCC &C079
-     C08A   86 1C      STX &1C
+     C08A   86 1E      STX &1E
      C08C   60         RTS
 .demoRandomDir
      C08D   A0 01      LDY #&01
-     C08F   B1 65      LDA (&65),Y
+     C08F   B1 67      LDA (&67),Y
      C091   A0 17      LDY #&17
-     C093   31 65      AND (&65),Y
+     C093   31 67      AND (&67),Y
      C095   A0 19      LDY #&19
-     C097   31 65      AND (&65),Y
+     C097   31 67      AND (&67),Y
      C099   A0 2F      LDY #&2F
-     C09B   31 65      AND (&65),Y
+     C09B   31 67      AND (&67),Y
      C09D   30 BC      BMI &C05B
 .demoRandomDirLoop
      C09F   20 06 C0   JSR &C006
@@ -496,16 +498,16 @@ free          &F106 - &FFF9 , 3828 bytes
      C0A4   AA         TAX
      C0A5   20 3D D9   JSR &D93D
      C0A8   F0 F5      BEQ &C09F
-     C0AA   86 1C      STX &1C
+     C0AA   86 1E      STX &1E
      C0AC   4C 56 C0   JMP &C056
 .demoCheckTileSkull
      C0AF   BC 14 C0   LDY &C014,X
-     C0B2   B1 DC      LDA (&DC),Y
+     C0B2   B1 DE      LDA (&DE),Y
      C0B4   C9 52      CMP #&52
      C0B6   60         RTS
 .demoCheckTileEdible
      C0B7   BC 14 C0   LDY &C014,X
-     C0BA   B1 DC      LDA (&DC),Y
+     C0BA   B1 DE      LDA (&DE),Y
      C0BC   C9 00      CMP #&00
      C0BE   F0 08      BEQ &C0C8
      C0C0   C9 52      CMP #&52
@@ -528,22 +530,22 @@ free          &F106 - &FFF9 , 3828 bytes
      C0D6   8D 03 20   STA &2003
      C0D9   A9 02      LDA #&02
      C0DB   8D 14 40   STA &4014
-     C0DE   E6 1D      INC &1D
-     C0E0   A5 1D      LDA &1D
+     C0DE   E6 1F      INC &1F
+     C0E0   A5 1F      LDA &1F
      C0E2   29 07      AND #&07
      C0E4   D0 02      BNE &C0E8
-     C0E6   C6 1F      DEC &1F
+     C0E6   C6 21      DEC &21
 .irqVsyncPause
      C0E8   29 01      AND #&01
      C0EA   D0 02      BNE &C0EE
-     C0EC   C6 1E      DEC &1E
+     C0EC   C6 20      DEC &20
 .irqVsyncExit
      C0EE   68         PLA
      C0EF   40         RTI
 .waitNmi
-     C0F0   A5 1D      LDA &1D
+     C0F0   A5 1F      LDA &1F
 .waitNmiLoop
-     C0F2   C5 1D      CMP &1D
+     C0F2   C5 1F      CMP &1F
      C0F4   F0 FC      BEQ &C0F2
      C0F6   60         RTS
 .objectTimerUpdatePalette
@@ -555,19 +557,19 @@ free          &F106 - &FFF9 , 3828 bytes
      C0FB   12
      C0FC   4B
 .objectTimerUpdate
-     C0FD   A5 1D      LDA &1D
+     C0FD   A5 1F      LDA &1F
      C0FF   29 01      AND #&01
      C101   D0 28      BNE &C12B
-     C103   C6 3B      DEC &3B
+     C103   C6 3D      DEC &3D
      C105   D0 24      BNE &C12B
-     C107   86 A8      STX &A8
-     C109   A6 3C      LDX &3C
+     C107   86 AA      STX &AA
+     C109   A6 3E      LDX &3E
      C10B   E8         INX
      C10C   E0 03      CPX #&03
      C10E   D0 02      BNE &C112
      C110   A2 00      LDX #&00
 .objectTimerUpdateColor
-     C112   86 3C      STX &3C
+     C112   86 3E      STX &3E
      C114   A9 3F      LDA #&3F
      C116   8D 06 20   STA &2006
      C119   A9 05      LDA #&05
@@ -575,30 +577,30 @@ free          &F106 - &FFF9 , 3828 bytes
      C11E   BD F7 C0   LDA &C0F7,X
      C121   8D 07 20   STA &2007
      C124   BD FA C0   LDA &C0FA,X
-     C127   85 3B      STA &3B
-     C129   A6 A8      LDX &A8
+     C127   85 3D      STA &3D
+     C129   A6 AA      LDX &AA
 .objectTimerUpdateExit
      C12B   60         RTS
 .inputScan
      C12C   A9 00      LDA #&00
-     C12E   85 D1      STA &D1
+     C12E   85 D3      STA &D3
      C130   60         RTS
 .inputScanLoop
 .chooseLetters
      C131   20 4D C1   JSR &C14D
-     C134   85 37      STA &37
+     C134   85 39      STA &39
 .chooseLetters2nd
      C136   20 4D C1   JSR &C14D
-     C139   C5 37      CMP &37
+     C139   C5 39      CMP &39
      C13B   F0 F9      BEQ &C136
-     C13D   85 38      STA &38
+     C13D   85 3A      STA &3A
 .chooseLetters3rd
      C13F   20 4D C1   JSR &C14D
-     C142   C5 37      CMP &37
+     C142   C5 39      CMP &39
      C144   F0 F9      BEQ &C13F
-     C146   C5 38      CMP &38
+     C146   C5 3A      CMP &3A
      C148   F0 F5      BEQ &C13F
-     C14A   85 39      STA &39
+     C14A   85 3B      STA &3B
      C14C   60         RTS
 .chooseLetterRandom
      C14D   20 06 C0   JSR &C006
@@ -614,34 +616,34 @@ free          &F106 - &FFF9 , 3828 bytes
      C15C   19
      C15D   18
 .enemyTimerUpdate
-     C15E   A5 3F      LDA &3F
+     C15E   A5 41      LDA &41
      C160   D0 35      BNE &C197
-     C162   C6 4A      DEC &4A
+     C162   C6 4C      DEC &4C
      C164   D0 31      BNE &C197
-     C166   A5 49      LDA &49
-     C168   85 4A      STA &4A
+     C166   A5 4B      LDA &4B
+     C168   85 4C      STA &4C
      C16A   20 12 D3   JSR &D312
-     C16D   E6 47      INC &47
-     C16F   A5 47      LDA &47
+     C16D   E6 49      INC &49
+     C16F   A5 49      LDA &49
      C171   C9 58      CMP #&58
      C173   90 0A      BCC &C17F
      C175   A9 00      LDA #&00
-     C177   85 47      STA &47
-     C179   A5 44      LDA &44
+     C177   85 49      STA &49
+     C179   A5 46      LDA &46
      C17B   F0 02      BEQ &C17F
-     C17D   85 48      STA &48
+     C17D   85 4A      STA &4A
 .enemyTimerUpdateSound
      C17F   20 B5 E9   JSR &E9B5
-     C182   A5 47      LDA &47
+     C182   A5 49      LDA &49
      C184   C9 4E      CMP #&4E
      C186   D0 0F      BNE &C197
-     C188   A5 46      LDA &46
+     C188   A5 48      LDA &48
      C18A   C9 04      CMP #&04
      C18C   F0 09      BEQ &C197
      C18E   A9 07      LDA #&07
      C190   20 BB E9   JSR &E9BB
      C193   A9 FF      LDA #&FF
-     C195   85 44      STA &44
+     C195   85 46      STA &46
 .enemyTimerUpdateExit
      C197   60         RTS
 .initPlayfieldMiddleMazeTable
@@ -650,44 +652,44 @@ free          &F106 - &FFF9 , 3828 bytes
      C19C   61 DF
 .initPlayfieldMiddle
      C19E   A9 00      LDA #&00
-     C1A0   85 35      STA &35
-     C1A2   A5 22      LDA &22
+     C1A0   85 37      STA &37
+     C1A2   A5 24      LDA &24
      C1A4   29 06      AND #&06
      C1A6   A8         TAY
      C1A7   B9 98 C1   LDA &C198,Y
-     C1AA   85 CD      STA &CD
+     C1AA   85 CF      STA &CF
      C1AC   B9 99 C1   LDA &C199,Y
-     C1AF   85 CE      STA &CE
+     C1AF   85 D0      STA &D0
      C1B1   A9 78      LDA #&78
-     C1B3   85 CF      STA &CF
+     C1B3   85 D1      STA &D1
      C1B5   A9 03      LDA #&03
-     C1B7   85 D0      STA &D0
+     C1B7   85 D2      STA &D2
      C1B9   A2 14      LDX #&14
 .initPlayfieldMiddleRow
      C1BB   A0 14      LDY #&14
 .initPlayfieldMiddleColumn
-     C1BD   B1 CD      LDA (&CD),Y
-     C1BF   91 CF      STA (&CF),Y
+     C1BD   B1 CF      LDA (&CF),Y
+     C1BF   91 D1      STA (&D1),Y
      C1C1   C9 01      CMP #&01
      C1C3   D0 02      BNE &C1C7
-     C1C5   E6 35      INC &35
+     C1C5   E6 37      INC &37
 .initPlayfieldMiddleContinue
      C1C7   88         DEY
      C1C8   10 F3      BPL &C1BD
      C1CA   A9 15      LDA #&15
      C1CC   18         CLC
-     C1CD   65 CD      ADC &CD
-     C1CF   85 CD      STA &CD
+     C1CD   65 CF      ADC &CF
+     C1CF   85 CF      STA &CF
      C1D1   A9 00      LDA #&00
-     C1D3   65 CE      ADC &CE
-     C1D5   85 CE      STA &CE
+     C1D3   65 D0      ADC &D0
+     C1D5   85 D0      STA &D0
      C1D7   A9 17      LDA #&17
      C1D9   18         CLC
-     C1DA   65 CF      ADC &CF
-     C1DC   85 CF      STA &CF
+     C1DA   65 D1      ADC &D1
+     C1DC   85 D1      STA &D1
      C1DE   A9 00      LDA #&00
-     C1E0   65 D0      ADC &D0
-     C1E2   85 D0      STA &D0
+     C1E0   65 D2      ADC &D2
+     C1E2   85 D2      STA &D2
      C1E4   CA         DEX
      C1E5   10 D4      BPL &C1BB
      C1E7   20 A1 C2   JSR &C2A1
@@ -711,30 +713,30 @@ free          &F106 - &FFF9 , 3828 bytes
      C210   CA         DEX
      C211   D0 F3      BNE &C206
      C213   A9 77      LDA #&77
-     C215   85 65      STA &65
+     C215   85 67      STA &67
      C217   A9 03      LDA #&03
-     C219   85 66      STA &66
+     C219   85 68      STA &68
      C21B   A2 15      LDX #&15
 .initTimerTilesVertical
      C21D   A9 C8      LDA #&C8
      C21F   A0 00      LDY #&00
-     C221   91 65      STA (&65),Y
+     C221   91 67      STA (&67),Y
      C223   A9 CA      LDA #&CA
      C225   A0 16      LDY #&16
-     C227   91 65      STA (&65),Y
+     C227   91 67      STA (&67),Y
      C229   18         CLC
      C22A   A9 17      LDA #&17
-     C22C   65 65      ADC &65
-     C22E   85 65      STA &65
+     C22C   65 67      ADC &67
+     C22E   85 67      STA &67
      C230   90 02      BCC &C234
-     C232   E6 66      INC &66
+     C232   E6 68      INC &68
 .initTimerTilesNextRow
      C234   CA         DEX
      C235   D0 E6      BNE &C21D
      C237   A9 00      LDA #&00
-     C239   85 47      STA &47
-     C23B   85 44      STA &44
-     C23D   85 48      STA &48
+     C239   85 49      STA &49
+     C23B   85 46      STA &46
+     C23D   85 4A      STA &4A
      C23F   60         RTS
 .tileMapFindDot
      C240   20 06 C0   JSR &C006
@@ -743,49 +745,49 @@ free          &F106 - &FFF9 , 3828 bytes
      C247   B0 F7      BCS &C240
      C249   A8         TAY
      C24A   B9 B7 DB   LDA &DBB7,Y
-     C24D   85 65      STA &65
+     C24D   85 67      STA &67
      C24F   B9 CE DB   LDA &DBCE,Y
-     C252   85 66      STA &66
+     C252   85 68      STA &68
 .tileMapFindDotX
      C254   20 06 C0   JSR &C006
      C257   29 1C      AND #&1C
      C259   C9 15      CMP #&15
      C25B   B0 F7      BCS &C254
-     C25D   65 65      ADC &65
-     C25F   85 65      STA &65
+     C25D   65 67      ADC &67
+     C25F   85 67      STA &67
      C261   90 02      BCC &C265
-     C263   E6 66      INC &66
+     C263   E6 68      INC &68
 .tileMapFindDotCheck
      C265   A0 18      LDY #&18
-     C267   B1 65      LDA (&65),Y
+     C267   B1 67      LDA (&67),Y
      C269   C9 01      CMP #&01
      C26B   D0 D3      BNE &C240
      C26D   A0 01      LDY #&01
-     C26F   B1 65      LDA (&65),Y
+     C26F   B1 67      LDA (&67),Y
      C271   29 C0      AND #&C0
      C273   49 80      EOR #&80
      C275   F0 C9      BEQ &C240
      C277   A0 2F      LDY #&2F
-     C279   B1 65      LDA (&65),Y
+     C279   B1 67      LDA (&67),Y
      C27B   29 C0      AND #&C0
      C27D   49 80      EOR #&80
      C27F   F0 BF      BEQ &C240
      C281   A0 17      LDY #&17
-     C283   B1 65      LDA (&65),Y
+     C283   B1 67      LDA (&67),Y
      C285   29 C0      AND #&C0
      C287   49 80      EOR #&80
      C289   F0 B5      BEQ &C240
      C28B   A0 19      LDY #&19
-     C28D   B1 65      LDA (&65),Y
+     C28D   B1 67      LDA (&67),Y
      C28F   29 C0      AND #&C0
      C291   49 80      EOR #&80
      C293   F0 AB      BEQ &C240
      C295   18         CLC
      C296   A9 18      LDA #&18
-     C298   65 65      ADC &65
-     C29A   85 65      STA &65
+     C298   65 67      ADC &67
+     C29A   85 67      STA &67
      C29C   90 02      BCC &C2A0
-     C29E   E6 66      INC &66
+     C29E   E6 68      INC &68
 .tileMapFindDotExit
      C2A0   60         RTS
 .placeTileMapHearts
@@ -794,7 +796,7 @@ free          &F106 - &FFF9 , 3828 bytes
      C2A3   20 40 C2   JSR &C240
      C2A6   A9 46      LDA #&46
      C2A8   A0 00      LDY #&00
-     C2AA   91 65      STA (&65),Y
+     C2AA   91 67      STA (&67),Y
      C2AC   CA         DEX
      C2AD   D0 F4      BNE &C2A3
 .placeTileMapHeartsExit
@@ -803,21 +805,21 @@ free          &F106 - &FFF9 , 3828 bytes
      C2B0   A2 03      LDX #&03
 .placeTileMapLettersLoop
      C2B2   20 40 C2   JSR &C240
-     C2B5   B5 36      LDA &36,X
+     C2B5   B5 38      LDA &38,X
      C2B7   A0 00      LDY #&00
-     C2B9   91 65      STA (&65),Y
+     C2B9   91 67      STA (&67),Y
      C2BB   CA         DEX
      C2BC   D0 F4      BNE &C2B2
 .placeTileMapLettersExit
      C2BE   60         RTS
 .placeTileMapSkulls
-     C2BF   A6 36      LDX &36
+     C2BF   A6 38      LDX &38
 .placeTileMapSkullsLoop
      C2C1   20 40 C2   JSR &C240
      C2C4   A9 52      LDA #&52
      C2C6   A0 00      LDY #&00
-     C2C8   91 65      STA (&65),Y
-     C2CA   C6 35      DEC &35
+     C2C8   91 67      STA (&67),Y
+     C2CA   C6 37      DEC &37
      C2CC   CA         DEX
      C2CD   D0 F2      BNE &C2C1
 .placeTileMapSkullsExit
@@ -827,14 +829,14 @@ free          &F106 - &FFF9 , 3828 bytes
      C2D1   A2 04      LDX #&04
 .initSpritesLoop
      C2D3   A9 0C      LDA #&0C
-     C2D5   95 81      STA &81,X
+     C2D5   95 83      STA &83,X
      C2D7   A9 FF      LDA #&FF
-     C2D9   95 86      STA &86,X
+     C2D9   95 88      STA &88,X
      C2DB   CA         DEX
      C2DC   10 F5      BPL &C2D3
      C2DE   A9 00      LDA #&00
-     C2E0   85 46      STA &46
-     C2E2   85 C2      STA &C2
+     C2E0   85 48      STA &48
+     C2E2   85 C4      STA &C4
      C2E4   60         RTS
 .eraseSpriteTileX
      C2E5   07
@@ -847,31 +849,31 @@ free          &F106 - &FFF9 , 3828 bytes
      C2EB   07
      C2EC   07
 .eraseSprite
-     C2ED   86 A3      STX &A3
-     C2EF   84 A4      STY &A4
-     C2F1   B5 8B      LDA &8B,X
-     C2F3   85 9B      STA &9B
-     C2F5   B5 90      LDA &90,X
-     C2F7   85 9C      STA &9C
+     C2ED   86 A5      STX &A5
+     C2EF   84 A6      STY &A6
+     C2F1   B5 8D      LDA &8D,X
+     C2F3   85 9D      STA &9D
+     C2F5   B5 92      LDA &92,X
+     C2F7   85 9E      STA &9E
      C2F9   20 79 C3   JSR &C379
-     C2FC   A6 A3      LDX &A3
-     C2FE   B5 95      LDA &95,X
+     C2FC   A6 A5      LDX &A5
+     C2FE   B5 97      LDA &97,X
      C300   29 04      AND #&04
      C302   D0 40      BNE &C344
-     C304   B5 95      LDA &95,X
+     C304   B5 97      LDA &97,X
      C306   29 03      AND #&03
      C308   A8         TAY
-     C309   B5 8B      LDA &8B,X
+     C309   B5 8D      LDA &8D,X
      C30B   18         CLC
      C30C   79 E5 C2   ADC &C2E5,Y
-     C30F   85 61      STA &61
-     C311   B5 90      LDA &90,X
+     C30F   85 63      STA &63
+     C311   B5 92      LDA &92,X
      C313   18         CLC
      C314   79 E9 C2   ADC &C2E9,Y
-     C317   85 62      STA &62
+     C317   85 64      STA &64
      C319   20 5A D9   JSR &D95A
      C31C   A0 00      LDY #&00
-     C31E   B1 65      LDA (&65),Y
+     C31E   B1 67      LDA (&67),Y
      C320   C9 00      CMP #&00
      C322   F0 06      BEQ &C32A
      C324   20 AE E1   JSR &E1AE
@@ -880,30 +882,30 @@ free          &F106 - &FFF9 , 3828 bytes
      C32A   A9 18      LDA #&18
      C32C   20 B6 E3   JSR &E3B6
 .eraseSpriteCheckLeft
-     C32F   B5 95      LDA &95,X
+     C32F   B5 97      LDA &97,X
      C331   29 03      AND #&03
      C333   C9 02      CMP #&02
      C335   D0 12      BNE &C349
      C337   A0 01      LDY #&01
-     C339   B1 65      LDA (&65),Y
+     C339   B1 67      LDA (&67),Y
      C33B   30 07      BMI &C344
      C33D   C9 48      CMP #&48
      C33F   90 03      BCC &C344
      C341   20 AE E1   JSR &E1AE
 .eraseSpriteExit
-     C344   A4 A4      LDY &A4
-     C346   A6 A3      LDX &A3
+     C344   A4 A6      LDY &A6
+     C346   A6 A5      LDX &A5
      C348   60         RTS
 .eraseSpriteCheckUp
-     C349   B5 95      LDA &95,X
+     C349   B5 97      LDA &97,X
      C34B   29 03      AND #&03
      C34D   C9 00      CMP #&00
      C34F   D0 F3      BNE &C344
-     C351   B5 90      LDA &90,X
+     C351   B5 92      LDA &92,X
      C353   C9 A0      CMP #&A0
      C355   B0 ED      BCS &C344
      C357   A0 17      LDY #&17
-     C359   B1 65      LDA (&65),Y
+     C359   B1 67      LDA (&67),Y
      C35B   30 E7      BMI &C344
      C35D   C9 48      CMP #&48
      C35F   90 E3      BCC &C344
@@ -913,29 +915,29 @@ free          &F106 - &FFF9 , 3828 bytes
      C369   AD CC E1   LDA &E1CC
      C36C   69 00      ADC #&00
      C36E   8D CC E1   STA &E1CC
-     C371   B1 65      LDA (&65),Y
+     C371   B1 67      LDA (&67),Y
      C373   20 AE E1   JSR &E1AE
      C376   4C 44 C3   JMP &C344
 .eraseBlock
      C379   20 5D D3   JSR &D35D
-     C37C   A5 9C      LDA &9C
+     C37C   A5 9E      LDA &9E
      C37E   29 07      AND #&07
-     C380   05 9D      ORA &9D
-     C382   85 9D      STA &9D
+     C380   05 9F      ORA &9F
+     C382   85 9F      STA &9F
      C384   8D 9C C3   STA &C39C
-     C387   A5 9E      LDA &9E
+     C387   A5 A0      LDA &A0
      C389   8D 9D C3   STA &C39D
      C38C   A9 46      LDA #&46
-     C38E   85 A5      STA &A5
+     C38E   85 A7      STA &A7
 .eraseBlockColumn
      C390   A0 0E      LDY #&0E
-     C392   A5 9D      LDA &9D
+     C392   A5 9F      LDA &9F
      C394   29 07      AND #&07
      C396   49 07      EOR #&07
      C398   AA         TAX
      C399   A9 00      LDA #&00
 .eraseBlockWrite
-     C39B   C6 A5      DEC &A5
+     C39B   C6 A7      DEC &A7
      C39D   F0 38      BEQ &C3D7
      C39F   EE 9C C3   INC &C39C
      C3A2   D0 03      BNE &C3A7
@@ -956,42 +958,42 @@ free          &F106 - &FFF9 , 3828 bytes
      C3BF   88         DEY
      C3C0   D0 D9      BNE &C39B
      C3C2   18         CLC
-     C3C3   A5 9D      LDA &9D
+     C3C3   A5 9F      LDA &9F
      C3C5   69 08      ADC #&08
-     C3C7   85 9D      STA &9D
+     C3C7   85 9F      STA &9F
      C3C9   8D 9C C3   STA &C39C
-     C3CC   A5 9E      LDA &9E
+     C3CC   A5 A0      LDA &A0
      C3CE   69 00      ADC #&00
-     C3D0   85 9E      STA &9E
+     C3D0   85 A0      STA &A0
      C3D2   8D 9D C3   STA &C39D
      C3D5   D0 B9      BNE &C390
 .eraseBlockExit
      C3D7   60         RTS
 .initGameLevel
      C3D8   A9 01      LDA #&01
-     C3DA   85 15      STA &15
+     C3DA   85 17      STA &17
      C3DC   A9 00      LDA #&00
-     C3DE   85 16      STA &16
+     C3DE   85 18      STA &18
      C3E0   A9 10      LDA #&10
-     C3E2   85 17      STA &17
+     C3E2   85 19      STA &19
      C3E4   A9 00      LDA #&00
-     C3E6   85 3A      STA &3A
-     C3E8   85 0E      STA &0E
-     C3EA   85 0F      STA &0F
-     C3EC   85 10      STA &10
-     C3EE   85 22      STA &22
+     C3E6   85 3C      STA &3C
+     C3E8   85 10      STA &10
+     C3EA   85 11      STA &11
+     C3EC   85 12      STA &12
+     C3EE   85 24      STA &24
      C3F0   85 08      STA &08
      C3F2   A5 0B      LDA &0B
-     C3F4   85 14      STA &14
+     C3F4   85 16      STA &16
      C3F6   A9 FF      LDA #&FF
      C3F8   85 02      STA &02
      C3FA   85 03      STA &03
-     C3FC   85 25      STA &25
-     C3FE   85 2A      STA &2A
+     C3FC   85 27      STA &27
+     C3FE   85 2C      STA &2C
      C400   A5 07      LDA &07
      C402   F0 23      BEQ &C427
      C404   A9 03      LDA #&03
-     C406   85 14      STA &14
+     C406   85 16      STA &16
 .gameLevelLoHi
      C408   A9 08      LDA #&08
      C40A   8D 1D C4   STA &C41D
@@ -1019,8 +1021,8 @@ free          &F106 - &FFF9 , 3828 bytes
      C42E   D8         CLD
      C42F   A2 FF      LDX #&FF
      C431   9A         TXS
-     C432   20 74 F0   JSR &F074
-     C435   20 AA F0   JSR &F0AA
+     C432   20 76 F0   JSR &F076
+     C435   20 BA F0   JSR &F0BA
      C438   20 0B E2   JSR &E20B
      C43B   A9 90      LDA #&90
      C43D   8D 00 20   STA &2000
@@ -1038,13 +1040,13 @@ free          &F106 - &FFF9 , 3828 bytes
      C458   20 9E C1   JSR &C19E
      C45B   A2 01      LDX #&01
      C45D   20 12 C1   JSR &C112
-     C460   A5 35      LDA &35
+     C460   A5 37      LDA &37
      C462   D0 03      BNE &C467
      C464   4C BB C4   JMP &C4BB
 .gameLevelContinue
      C467   20 5B E2   JSR &E25B
      C46A   20 D0 C2   JSR &C2D0
-     C46D   A5 14      LDA &14
+     C46D   A5 16      LDA &16
      C46F   D0 03      BNE &C474
      C471   4C BB C4   JMP &C4BB
 .gameLevelContinueDrawMiddle
@@ -1065,18 +1067,18 @@ free          &F106 - &FFF9 , 3828 bytes
      C497   20 E3 C7   JSR &C7E3
      C49A   4C 7A C4   JMP &C47A
 .checkEsc
-     C49D   A5 D1      LDA &D1
+     C49D   A5 D3      LDA &D3
      C49F   C9 20      CMP #&20
      C4A1   F0 06      BEQ &C4A9
      C4A3   A9 78      LDA #&78
-     C4A5   85 21      STA &21
+     C4A5   85 23      STA &23
 .checkEscReturnFalse
      C4A7   18         CLC
      C4A8   60         RTS
 .checkEscPressed
      C4A9   A5 07      LDA &07
      C4AB   D0 04      BNE &C4B1
-     C4AD   C6 21      DEC &21
+     C4AD   C6 23      DEC &23
      C4AF   D0 F6      BNE &C4A7
 .checkEscReturnTrue
      C4B1   20 9A E9   JSR &E99A
@@ -1088,7 +1090,7 @@ free          &F106 - &FFF9 , 3828 bytes
      C4BB   A5 07      LDA &07
      C4BD   D0 23      BNE &C4E2
      C4BF   A9 5A      LDA #&5A
-     C4C1   85 1E      STA &1E
+     C4C1   85 20      STA &20
      C4C3   20 31 C5   JSR &C531
      C4C6   20 29 E8   JSR &E829
      C4C9   A7 21
@@ -1097,32 +1099,32 @@ free          &F106 - &FFF9 , 3828 bytes
 .gameOverLoop
      C4D5   20 F0 C0   JSR &C0F0
      C4D8   20 1F D6   JSR &D61F
-     C4DB   A5 1E      LDA &1E
+     C4DB   A5 20      LDA &20
      C4DD   D0 F6      BNE &C4D5
      C4DF   20 E5 C4   JSR &C4E5
 .gameOverExit
      C4E2   4C 40 C4   JMP &C440
 .checkHighScore
      C4E5   A9 00      LDA #&00
-     C4E7   85 23      STA &23
+     C4E7   85 25      STA &25
      C4E9   A9 03      LDA #&03
-     C4EB   85 24      STA &24
+     C4EB   85 26      STA &26
      C4ED   A2 07      LDX #&07
 .checkHighScoreLoop
      C4EF   A0 00      LDY #&00
      C4F1   38         SEC
-     C4F2   B1 23      LDA (&23),Y
-     C4F4   E5 0E      SBC &0E
+     C4F2   B1 25      LDA (&25),Y
+     C4F4   E5 10      SBC &10
      C4F6   C8         INY
-     C4F7   B1 23      LDA (&23),Y
-     C4F9   E5 0F      SBC &0F
+     C4F7   B1 25      LDA (&25),Y
+     C4F9   E5 11      SBC &11
      C4FB   C8         INY
-     C4FC   B1 23      LDA (&23),Y
-     C4FE   E5 10      SBC &10
+     C4FC   B1 25      LDA (&25),Y
+     C4FE   E5 12      SBC &12
      C500   90 0A      BCC &C50C
      C502   A9 0D      LDA #&0D
-     C504   65 23      ADC &23
-     C506   85 23      STA &23
+     C504   65 25      ADC &25
+     C506   85 25      STA &25
      C508   CA         DEX
      C509   10 E4      BPL &C4EF
      C50B   60         RTS
@@ -1134,7 +1136,7 @@ free          &F106 - &FFF9 , 3828 bytes
      C512   B9 00 03   LDA &0300,Y
      C515   99 0E 03   STA &030E,Y
      C518   88         DEY
-     C519   C4 23      CPY &23
+     C519   C4 25      CPY &25
      C51B   D0 F5      BNE &C512
      C51D   B9 00 03   LDA &0300,Y
      C520   99 0E 03   STA &030E,Y
@@ -1150,60 +1152,60 @@ free          &F106 - &FFF9 , 3828 bytes
      C537   20 F0 C1   JSR &C1F0
      C53A   4C 6E E2   JMP &E26E
 .ladybugEntryAnimation
-     C53D   A5 25      LDA &25
+     C53D   A5 27      LDA &27
      C53F   F0 28      BEQ &C569
-     C541   A5 77      LDA &77
+     C541   A5 79      LDA &79
      C543   C9 08      CMP #&08
      C545   D0 0F      BNE &C556
-     C547   A5 7C      LDA &7C
+     C547   A5 7E      LDA &7E
      C549   C9 A8      CMP #&A8
      C54B   D0 09      BNE &C556
      C54D   A9 0A      LDA #&0A
      C54F   20 BB E9   JSR &E9BB
      C552   A9 48      LDA #&48
-     C554   85 3F      STA &3F
+     C554   85 41      STA &41
 .ladybugEntryAnimationNext
      C556   20 F7 D5   JSR &D5F7
-     C559   A5 77      LDA &77
+     C559   A5 79      LDA &79
      C55B   C9 58      CMP #&58
      C55D   D0 0A      BNE &C569
-     C55F   A5 7C      LDA &7C
+     C55F   A5 7E      LDA &7E
      C561   C9 88      CMP #&88
      C563   D0 04      BNE &C569
      C565   A9 00      LDA #&00
-     C567   85 25      STA &25
+     C567   85 27      STA &27
 .ladybugEntryAnimationExit
      C569   60         RTS
 .checkLevelEnd
-     C56A   A5 34      LDA &34
+     C56A   A5 36      LDA &36
      C56C   D0 1D      BNE &C58B
-     C56E   A5 35      LDA &35
+     C56E   A5 37      LDA &37
      C570   D0 17      BNE &C589
      C572   A9 1E      LDA #&1E
-     C574   85 3E      STA &3E
-     C576   85 3F      STA &3F
-     C578   A5 B7      LDA &B7
-     C57A   05 BA      ORA &BA
-     C57C   05 BC      ORA &BC
+     C574   85 40      STA &40
+     C576   85 41      STA &41
+     C578   A5 B9      LDA &B9
+     C57A   05 BC      ORA &BC
+     C57C   05 BE      ORA &BE
      C57E   D0 09      BNE &C589
      C580   A9 FF      LDA #&FF
-     C582   85 34      STA &34
+     C582   85 36      STA &36
      C584   A9 01      LDA #&01
      C586   20 BB E9   JSR &E9BB
 .checkLevelEndFalse
      C589   18         CLC
      C58A   60         RTS
 .checkLevelEndTrue
-     C58B   A5 3E      LDA &3E
-     C58D   05 3F      ORA &3F
+     C58B   A5 40      LDA &40
+     C58D   05 41      ORA &41
      C58F   D0 F8      BNE &C589
      C591   20 5F C7   JSR &C75F
-     C594   A5 3A      LDA &3A
+     C594   A5 3C      LDA &3C
      C596   F0 07      BEQ &C59F
      C598   F8         SED
      C599   38         SEC
      C59A   E9 01      SBC #&01
-     C59C   85 3A      STA &3A
+     C59C   85 3C      STA &3C
      C59E   D8         CLD
 .checkLevelEndExit
      C59F   38         SEC
@@ -1222,30 +1224,30 @@ free          &F106 - &FFF9 , 3828 bytes
      C5A9   A2 00      LDX #&00
      C5AB   20 BC C5   JSR &C5BC
      C5AE   18         CLC
-     C5AF   A5 41      LDA &41
-     C5B1   65 40      ADC &40
-     C5B3   85 41      STA &41
+     C5AF   A5 43      LDA &43
+     C5B1   65 42      ADC &42
+     C5B3   85 43      STA &43
      C5B5   B0 03      BCS &C5BA
      C5B7   4C 08 C7   JMP &C708
 .moveSpritesEnemy
      C5BA   A2 01      LDX #&01
 .moveSpritesPixel
-     C5BC   86 6F      STX &6F
-     C5BE   E6 42      INC &42
+     C5BC   86 71      STX &71
+     C5BE   E6 44      INC &44
 .moveSpritesLoop
-     C5C0   A6 6F      LDX &6F
+     C5C0   A6 71      LDX &71
 .moveSpritesIsLadybugEnabled
      C5C2   E0 00      CPX #&00
      C5C4   D0 07      BNE &C5CD
-     C5C6   A5 3E      LDA &3E
+     C5C6   A5 40      LDA &40
      C5C8   F0 0A      BEQ &C5D4
      C5CA   4C E7 C6   JMP &C6E7
 .moveSpritesIsEnemyEnabled
-     C5CD   A5 3F      LDA &3F
+     C5CD   A5 41      LDA &41
      C5CF   F0 03      BEQ &C5D4
      C5D1   4C 08 C7   JMP &C708
 .moveSpritesGetDirection
-     C5D4   B5 81      LDA &81,X
+     C5D4   B5 83      LDA &83,X
      C5D6   29 0C      AND #&0C
      C5D8   F0 03      BEQ &C5DD
      C5DA   4C E7 C6   JMP &C6E7
@@ -1255,39 +1257,39 @@ free          &F106 - &FFF9 , 3828 bytes
      C5E2   D0 03      BNE &C5E7
      C5E4   4C E7 C6   JMP &C6E7
 .moveSpritesCollision
-     C5E7   A5 81      LDA &81
+     C5E7   A5 83      LDA &83
      C5E9   29 08      AND #&08
      C5EB   D0 26      BNE &C613
-     C5ED   B5 77      LDA &77,X
+     C5ED   B5 79      LDA &79,X
      C5EF   38         SEC
-     C5F0   E5 77      SBC &77
+     C5F0   E5 79      SBC &79
      C5F2   B0 04      BCS &C5F8
      C5F4   49 FF      EOR #&FF
      C5F6   69 01      ADC #&01
 .moveSpritesCollisionX
-     C5F8   85 70      STA &70
-     C5FA   B5 7C      LDA &7C,X
+     C5F8   85 72      STA &72
+     C5FA   B5 7E      LDA &7E,X
      C5FC   38         SEC
-     C5FD   E5 7C      SBC &7C
+     C5FD   E5 7E      SBC &7E
      C5FF   B0 04      BCS &C605
      C601   49 FF      EOR #&FF
      C603   69 01      ADC #&01
 .moveSpritesCollisionY
-     C605   85 71      STA &71
+     C605   85 73      STA &73
      C607   18         CLC
-     C608   65 70      ADC &70
+     C608   65 72      ADC &72
      C60A   B0 07      BCS &C613
      C60C   C9 06      CMP #&06
      C60E   B0 03      BCS &C613
      C610   4C 6C D7   JMP &D76C
 .moveSpritesCheckAlignmentX
-     C613   B5 77      LDA &77,X
+     C613   B5 79      LDA &79,X
      C615   29 0F      AND #&0F
      C617   C9 08      CMP #&08
      C619   F0 03      BEQ &C61E
      C61B   4C E7 C6   JMP &C6E7
 .moveSpritesCheckAlignmentY
-     C61E   B5 7C      LDA &7C,X
+     C61E   B5 7E      LDA &7E,X
      C620   29 0F      AND #&0F
      C622   C9 08      CMP #&08
      C624   F0 03      BEQ &C629
@@ -1296,124 +1298,124 @@ free          &F106 - &FFF9 , 3828 bytes
      C629   20 5A D9   JSR &D95A
 .moveSpritesCheckSkull
      C62C   A0 18      LDY #&18
-     C62E   B1 65      LDA (&65),Y
+     C62E   B1 67      LDA (&67),Y
      C630   C9 52      CMP #&52
      C632   D0 1D      BNE &C651
 .moveSpritesKillEnemy
      C634   A9 00      LDA #&00
-     C636   91 65      STA (&65),Y
+     C636   91 67      STA (&67),Y
      C638   20 48 D9   JSR &D948
      C63B   A9 5A      LDA #&5A
      C63D   20 AE E1   JSR &E1AE
      C640   A9 09      LDA #&09
      C642   20 BB E9   JSR &E9BB
-     C645   C6 46      DEC &46
+     C645   C6 48      DEC &48
      C647   A9 08      LDA #&08
-     C649   95 81      STA &81,X
+     C649   95 83      STA &83,X
      C64B   20 11 D4   JSR &D411
      C64E   4C E7 C6   JMP &C6E7
 .moveSpritesEnemyAi
      C651   A2 03      LDX #&03
 .moveSpritesEnemyAiRemovePaths
      C653   BC 59 C1   LDY &C159,X
-     C656   B1 65      LDA (&65),Y
-     C658   95 67      STA &67,X
+     C656   B1 67      LDA (&67),Y
+     C658   95 69      STA &69,X
      C65A   CA         DEX
      C65B   10 F6      BPL &C653
-     C65D   A6 6F      LDX &6F
-     C65F   B5 81      LDA &81,X
+     C65D   A6 71      LDX &71
+     C65F   B5 83      LDA &83,X
      C661   49 01      EOR #&01
      C663   A8         TAY
      C664   A9 C0      LDA #&C0
-     C666   99 67 00   STA &0067,Y
-     C669   A5 71      LDA &71
+     C666   99 69 00   STA &0069,Y
+     C669   A5 73      LDA &73
      C66B   18         CLC
-     C66C   65 70      ADC &70
+     C66C   65 72      ADC &72
      C66E   B0 04      BCS &C674
      C670   C9 0C      CMP #&0C
      C672   90 52      BCC &C6C6
 .moveSpritesEnemyAiTarget
      C674   20 06 C0   JSR &C006
-     C677   A4 43      LDY &43
+     C677   A4 45      LDY &45
      C679   D9 34 CA   CMP &CA34,Y
      C67C   90 48      BCC &C6C6
 .moveSpritesEnemyAiCheckUp
      C67E   A0 00      LDY #&00
-     C680   A5 7C      LDA &7C
-     C682   D5 7C      CMP &7C,X
+     C680   A5 7E      LDA &7E
+     C682   D5 7E      CMP &7E,X
      C684   6A         ROR A
-     C685   19 67 00   ORA &0067,Y
-     C688   99 6B 00   STA &006B,Y
+     C685   19 69 00   ORA &0069,Y
+     C688   99 6D 00   STA &006D,Y
 .moveSpritesEnemyAiCheckDown
      C68B   C8         INY
-     C68C   B5 7C      LDA &7C,X
-     C68E   C5 7C      CMP &7C
+     C68C   B5 7E      LDA &7E,X
+     C68E   C5 7E      CMP &7E
      C690   6A         ROR A
-     C691   19 67 00   ORA &0067,Y
-     C694   99 6B 00   STA &006B,Y
+     C691   19 69 00   ORA &0069,Y
+     C694   99 6D 00   STA &006D,Y
 .moveSpritesEnemyAiCheckLeft
      C697   C8         INY
-     C698   A5 77      LDA &77
-     C69A   D5 77      CMP &77,X
+     C698   A5 79      LDA &79
+     C69A   D5 79      CMP &79,X
      C69C   6A         ROR A
-     C69D   19 67 00   ORA &0067,Y
-     C6A0   99 6B 00   STA &006B,Y
+     C69D   19 69 00   ORA &0069,Y
+     C6A0   99 6D 00   STA &006D,Y
 .moveSpritesEnemyAiCheckRight
      C6A3   C8         INY
-     C6A4   B5 77      LDA &77,X
-     C6A6   C5 77      CMP &77
+     C6A4   B5 79      LDA &79,X
+     C6A6   C5 79      CMP &79
      C6A8   6A         ROR A
-     C6A9   19 67 00   ORA &0067,Y
-     C6AC   99 6B 00   STA &006B,Y
-     C6AF   A5 6B      LDA &6B
-     C6B1   25 6C      AND &6C
-     C6B3   25 6D      AND &6D
-     C6B5   25 6E      AND &6E
+     C6A9   19 69 00   ORA &0069,Y
+     C6AC   99 6D 00   STA &006D,Y
+     C6AF   A5 6D      LDA &6D
+     C6B1   25 6E      AND &6E
+     C6B3   25 6F      AND &6F
+     C6B5   25 70      AND &70
      C6B7   30 0D      BMI &C6C6
 .moveSpritesChooseTargetPath
      C6B9   20 06 C0   JSR &C006
      C6BC   29 03      AND #&03
      C6BE   A8         TAY
-     C6BF   B9 6B 00   LDA &006B,Y
+     C6BF   B9 6D 00   LDA &006D,Y
      C6C2   10 21      BPL &C6E5
      C6C4   30 F3      BMI &C6B9
 .moveSpritesRandomAvailableDirection
-     C6C6   A5 67      LDA &67
-     C6C8   25 68      AND &68
-     C6CA   25 69      AND &69
-     C6CC   25 6A      AND &6A
+     C6C6   A5 69      LDA &69
+     C6C8   25 6A      AND &6A
+     C6CA   25 6B      AND &6B
+     C6CC   25 6C      AND &6C
      C6CE   10 0A      BPL &C6DA
-     C6D0   B5 81      LDA &81,X
+     C6D0   B5 83      LDA &83,X
      C6D2   49 01      EOR #&01
      C6D4   A8         TAY
      C6D5   A9 00      LDA #&00
-     C6D7   99 67 00   STA &0067,Y
+     C6D7   99 69 00   STA &0069,Y
 .moveSpritesRandomAvailableDirectionLoop
      C6DA   20 06 C0   JSR &C006
      C6DD   29 03      AND #&03
      C6DF   A8         TAY
-     C6E0   B9 67 00   LDA &0067,Y
+     C6E0   B9 69 00   LDA &0069,Y
      C6E3   30 F5      BMI &C6DA
 .moveSpritesSetEnemyDirection
-     C6E5   94 81      STY &81,X
+     C6E5   94 83      STY &83,X
 .moveSpritesNext
-     C6E7   E6 6F      INC &6F
-     C6E9   A5 6F      LDA &6F
+     C6E7   E6 71      INC &71
+     C6E9   A5 71      LDA &71
      C6EB   C9 05      CMP #&05
      C6ED   F0 19      BEQ &C708
      C6EF   4C C0 C5   JMP &C5C0
 .moveSpritesStep
-     C6F2   B4 81      LDY &81,X
+     C6F2   B4 83      LDY &83,X
      C6F4   18         CLC
-     C6F5   B5 77      LDA &77,X
+     C6F5   B5 79      LDA &79,X
      C6F7   79 A1 C5   ADC &C5A1,Y
-     C6FA   95 77      STA &77,X
-     C6FC   85 61      STA &61
+     C6FA   95 79      STA &79,X
+     C6FC   85 63      STA &63
      C6FE   18         CLC
-     C6FF   B5 7C      LDA &7C,X
+     C6FF   B5 7E      LDA &7E,X
      C701   79 A5 C5   ADC &C5A5,Y
-     C704   95 7C      STA &7C,X
-     C706   85 62      STA &62
+     C704   95 7E      STA &7E,X
+     C706   85 64      STA &64
 .moveSpritesExit
      C708   60         RTS
 .addScoreMultiplyTable
@@ -1422,47 +1424,47 @@ free          &F106 - &FFF9 , 3828 bytes
      C70B   03
      C70C   05
 .addScoreMultiply
-     C70D   85 4C      STA &4C
-     C70F   86 4D      STX &4D
-     C711   A6 2E      LDX &2E
+     C70D   85 4E      STA &4E
+     C70F   86 4F      STX &4F
+     C711   A6 30      LDX &30
      C713   BD 09 C7   LDA &C709,X
      C716   AA         TAX
 .addScoreMultiplyLoop
-     C717   A5 4C      LDA &4C
+     C717   A5 4E      LDA &4E
      C719   20 22 C7   JSR &C722
      C71C   CA         DEX
      C71D   D0 F8      BNE &C717
-     C71F   A6 4D      LDX &4D
+     C71F   A6 4F      LDX &4F
      C721   60         RTS
 .addScore
      C722   F8         SED
      C723   18         CLC
-     C724   65 0E      ADC &0E
-     C726   85 0E      STA &0E
+     C724   65 10      ADC &10
+     C726   85 10      STA &10
      C728   A9 00      LDA #&00
 .addScoreMiddle
-     C72A   65 0F      ADC &0F
-     C72C   85 0F      STA &0F
+     C72A   65 11      ADC &11
+     C72C   85 11      STA &11
      C72E   A9 00      LDA #&00
 .addScoreTop
-     C730   65 10      ADC &10
-     C732   85 10      STA &10
+     C730   65 12      ADC &12
+     C732   85 12      STA &12
      C734   90 08      BCC &C73E
      C736   A9 99      LDA #&99
-     C738   85 0E      STA &0E
-     C73A   85 0F      STA &0F
-     C73C   85 10      STA &10
+     C738   85 10      STA &10
+     C73A   85 11      STA &11
+     C73C   85 12      STA &12
 .addScoreExit
      C73E   D8         CLD
      C73F   60         RTS
 .addScoreVegetable
-     C740   A5 17      LDA &17
+     C740   A5 19      LDA &19
      C742   0A         ASL A
      C743   0A         ASL A
      C744   0A         ASL A
      C745   0A         ASL A
      C746   20 22 C7   JSR &C722
-     C749   A5 17      LDA &17
+     C749   A5 19      LDA &19
      C74B   4A         LSR A
      C74C   4A         LSR A
      C74D   4A         LSR A
@@ -1482,61 +1484,61 @@ free          &F106 - &FFF9 , 3828 bytes
      C75D   90 D1      BCC &C730
 .levelAdvance
      C75F   F8         SED
-     C760   A5 15      LDA &15
+     C760   A5 17      LDA &17
      C762   C9 99      CMP #&99
      C764   B0 04      BCS &C76A
      C766   69 01      ADC #&01
-     C768   85 15      STA &15
+     C768   85 17      STA &17
 .levelAdvancecenterScore
-     C76A   A5 17      LDA &17
+     C76A   A5 19      LDA &19
      C76C   C9 95      CMP #&95
      C76E   B0 04      BCS &C774
      C770   69 05      ADC #&05
-     C772   85 17      STA &17
+     C772   85 19      STA &19
 .levelAdvanceVegetableImage
      C774   D8         CLD
-     C775   E6 16      INC &16
-     C777   A5 16      LDA &16
+     C775   E6 18      INC &18
+     C777   A5 18      LDA &18
      C779   C9 12      CMP #&12
      C77B   90 04      BCC &C781
      C77D   A9 00      LDA #&00
-     C77F   85 16      STA &16
+     C77F   85 18      STA &18
 .levelAdvanceMazeMap
-     C781   E6 22      INC &22
-     C783   A5 22      LDA &22
+     C781   E6 24      INC &24
+     C783   A5 24      LDA &24
      C785   C9 06      CMP #&06
      C787   90 04      BCC &C78D
      C789   A9 00      LDA #&00
-     C78B   85 22      STA &22
+     C78B   85 24      STA &24
 .levelAdvanceExit
      C78D   60         RTS
 .pauseTimersUpdate
-     C78E   A5 1D      LDA &1D
+     C78E   A5 1F      LDA &1F
      C790   29 01      AND #&01
      C792   D0 4E      BNE &C7E2
-     C794   A5 3E      LDA &3E
+     C794   A5 40      LDA &40
      C796   F0 44      BEQ &C7DC
-     C798   C6 3E      DEC &3E
+     C798   C6 40      DEC &40
      C79A   D0 40      BNE &C7DC
-     C79C   A5 81      LDA &81
+     C79C   A5 83      LDA &83
      C79E   29 F7      AND #&F7
-     C7A0   85 81      STA &81
-     C7A2   A5 31      LDA &31
+     C7A0   85 83      STA &83
+     C7A2   A5 33      LDA &33
      C7A4   F0 12      BEQ &C7B8
      C7A6   A9 00      LDA #&00
-     C7A8   85 31      STA &31
-     C7AA   A5 32      LDA &32
-     C7AC   85 9B      STA &9B
-     C7AE   A5 33      LDA &33
+     C7A8   85 33      STA &33
+     C7AA   A5 34      LDA &34
+     C7AC   85 9D      STA &9D
+     C7AE   A5 35      LDA &35
      C7B0   38         SEC
      C7B1   E9 02      SBC #&02
-     C7B3   85 9C      STA &9C
+     C7B3   85 9E      STA &9E
      C7B5   20 79 C3   JSR &C379
 .pauseTimersUpdatecenterScore
-     C7B8   A5 30      LDA &30
+     C7B8   A5 32      LDA &32
      C7BA   F0 20      BEQ &C7DC
      C7BC   A9 00      LDA #&00
-     C7BE   85 30      STA &30
+     C7BE   85 32      STA &32
      C7C0   A9 70      LDA #&70
      C7C2   8D CB E1   STA &E1CB
      C7C5   A9 22      LDA #&22
@@ -1548,9 +1550,9 @@ free          &F106 - &FFF9 , 3828 bytes
      C7D6   AD 69 04   LDA &0469
      C7D9   20 AE E1   JSR &E1AE
 .pauseTimersUpdateEnemy
-     C7DC   A5 3F      LDA &3F
+     C7DC   A5 41      LDA &41
      C7DE   F0 02      BEQ &C7E2
-     C7E0   C6 3F      DEC &3F
+     C7E0   C6 41      DEC &41
 .pauseTimersUpdateExit
      C7E2   60         RTS
 .animationFrameUpdate
@@ -1658,14 +1660,14 @@ free          &F106 - &FFF9 , 3828 bytes
      C8E7   A9 08      LDA #&08
      C8E9   20 BB E9   JSR &E9BB
      C8EC   A9 3C      LDA #&3C
-     C8EE   85 1F      STA &1F
+     C8EE   85 21      STA &21
 .instructionsRelease
-     C8F0   A5 1F      LDA &1F
+     C8F0   A5 21      LDA &21
      C8F2   F0 18      BEQ &C90C
      C8F4   20 1B C9   JSR &C91B
      C8F7   D0 F7      BNE &C8F0
 .instructionsPress
-     C8F9   A5 1F      LDA &1F
+     C8F9   A5 21      LDA &21
      C8FB   F0 0F      BEQ &C90C
      C8FD   20 1B C9   JSR &C91B
      C900   F0 F7      BEQ &C8F9
@@ -1699,10 +1701,10 @@ free          &F106 - &FFF9 , 3828 bytes
      C93C   20 3F E1   JSR &E13F
      C93F   20 06 C0   JSR &C006
      C942   20 2C C1   JSR &C12C
-     C945   A5 D1      LDA &D1
+     C945   A5 D3      LDA &D3
      C947   60         RTS
 .instructionsLadybugAnimation
-     C948   A5 C2      LDA &C2
+     C948   A5 C4      LDA &C4
      C94A   D0 05      BNE &C951
      C94C   A9 06      LDA #&06
      C94E   20 CF D5   JSR &D5CF
@@ -1722,55 +1724,55 @@ free          &F106 - &FFF9 , 3828 bytes
      C95C   00
      C95D   FF
 .ladybugDeathAnimation
-     C95E   A5 26      LDA &26
+     C95E   A5 28      LDA &28
      C960   F0 25      BEQ &C987
-     C962   A5 3E      LDA &3E
+     C962   A5 40      LDA &40
      C964   C9 E2      CMP #&E2
      C966   90 21      BCC &C989
      C968   29 02      AND #&02
      C96A   D0 0B      BNE &C977
-     C96C   85 27      STA &27
-     C96E   A5 81      LDA &81
+     C96C   85 29      STA &29
+     C96E   A5 83      LDA &83
      C970   29 F7      AND #&F7
-     C972   85 81      STA &81
+     C972   85 83      STA &83
      C974   4C 7D C9   JMP &C97D
 .ladybugDeathAnimationBlank
-     C977   A5 81      LDA &81
+     C977   A5 83      LDA &83
      C979   09 08      ORA #&08
-     C97B   85 81      STA &81
+     C97B   85 83      STA &83
 .ladybugDeathAnimationCheckMusic
-     C97D   A5 B7      LDA &B7
+     C97D   A5 B9      LDA &B9
      C97F   D0 06      BNE &C987
      C981   A9 FF      LDA #&FF
-     C983   85 25      STA &25
+     C983   85 27      STA &27
      C985   38         SEC
      C986   60         RTS
 .ladybugDeathAnimationReturnFalse
      C987   18         CLC
      C988   60         RTS
 .ladybugDeathAnimationDrawAngel
-     C989   A5 7C      LDA &7C
+     C989   A5 7E      LDA &7E
      C98B   C9 55      CMP #&55
      C98D   6A         ROR A
-     C98E   45 20      EOR &20
+     C98E   45 22      EOR &22
      C990   10 EB      BPL &C97D
-     C992   A5 77      LDA &77
-     C994   85 61      STA &61
-     C996   85 9B      STA &9B
-     C998   A5 7C      LDA &7C
-     C99A   85 62      STA &62
-     C99C   85 9C      STA &9C
+     C992   A5 79      LDA &79
+     C994   85 63      STA &63
+     C996   85 9D      STA &9D
+     C998   A5 7E      LDA &7E
+     C99A   85 64      STA &64
+     C99C   85 9E      STA &9E
      C99E   20 5A D9   JSR &D95A
      C9A1   A0 00      LDY #&00
      C9A3   A2 03      LDX #&03
 .ladybugDeathAnimationDrawTiles
-     C9A5   B1 65      LDA (&65),Y
+     C9A5   B1 67      LDA (&67),Y
      C9A7   20 AE E1   JSR &E1AE
      C9AA   C8         INY
-     C9AB   B1 65      LDA (&65),Y
+     C9AB   B1 67      LDA (&67),Y
      C9AD   20 AE E1   JSR &E1AE
      C9B0   C8         INY
-     C9B1   B1 65      LDA (&65),Y
+     C9B1   B1 67      LDA (&67),Y
      C9B3   20 AE E1   JSR &E1AE
      C9B6   98         TYA
      C9B7   18         CLC
@@ -1786,22 +1788,22 @@ free          &F106 - &FFF9 , 3828 bytes
      C9CC   CA         DEX
      C9CD   D0 D6      BNE &C9A5
      C9CF   AD EE DB   LDA &DBEE
-     C9D2   85 9A      STA &9A
-     C9D4   A5 77      LDA &77
-     C9D6   85 9B      STA &9B
-     C9D8   A5 7C      LDA &7C
-     C9DA   85 9C      STA &9C
-     C9DC   A5 3E      LDA &3E
+     C9D2   85 9C      STA &9C
+     C9D4   A5 79      LDA &79
+     C9D6   85 9D      STA &9D
+     C9D8   A5 7E      LDA &7E
+     C9DA   85 9E      STA &9E
+     C9DC   A5 40      LDA &40
      C9DE   29 04      AND #&04
      C9E0   D0 02      BNE &C9E4
-     C9E2   E6 9A      INC &9A
+     C9E2   E6 9C      INC &9C
 .ladybugDeathAnimationDrawAngelSprite
      C9E4   20 EC E2   JSR &E2EC
-     C9E7   A5 3E      LDA &3E
+     C9E7   A5 40      LDA &40
      C9E9   C9 B2      CMP #&B2
      C9EB   B0 34      BCS &CA21
-     C9ED   A6 27      LDX &27
-     C9EF   A5 77      LDA &77
+     C9ED   A6 29      LDX &29
+     C9EF   A5 79      LDA &79
      C9F1   18         CLC
      C9F2   7D 52 C9   ADC &C952,X
      C9F5   C9 08      CMP #&08
@@ -1812,16 +1814,16 @@ free          &F106 - &FFF9 , 3828 bytes
      C9FD   90 02      BCC &CA01
      C9FF   A9 A8      LDA #&A8
 .ladybugDeathAnimationLimitXstore
-     CA01   85 77      STA &77
-     CA03   A5 7C      LDA &7C
+     CA01   85 79      STA &79
+     CA03   A5 7E      LDA &7E
      CA05   18         CLC
      CA06   7D 53 C9   ADC &C953,X
      CA09   C9 08      CMP #&08
      CA0B   B0 02      BCS &CA0F
      CA0D   A9 08      LDA #&08
 .ladybugDeathAnimationLimitYstore
-     CA0F   85 7C      STA &7C
-     CA11   A5 1D      LDA &1D
+     CA0F   85 7E      STA &7E
+     CA11   A5 1F      LDA &1F
      CA13   29 07      AND #&07
      CA15   D0 0A      BNE &CA21
      CA17   E8         INX
@@ -1830,7 +1832,7 @@ free          &F106 - &FFF9 , 3828 bytes
      CA1B   D0 02      BNE &CA1F
      CA1D   A2 00      LDX #&00
 .ladybugDeathAnimationFrame
-     CA1F   86 27      STX &27
+     CA1F   86 29      STX &29
 .ladybugDeathAnimationDrawAngelExit
      CA21   4C 7D C9   JMP &C97D
 .enemySpeedTable
@@ -1870,7 +1872,7 @@ free          &F106 - &FFF9 , 3828 bytes
 
 
 .initLevelSettings
-     CA38   A5 15      LDA &15
+     CA38   A5 17      LDA &17
      CA3A   A2 02      LDX #&02
      CA3C   C9 02      CMP #&02
      CA3E   90 10      BCC &CA50
@@ -1885,13 +1887,13 @@ free          &F106 - &FFF9 , 3828 bytes
      CA4D   90 01      BCC &CA50
      CA4F   E8         INX
 .initLevelSettingsSkulls
-     CA50   86 36      STX &36
+     CA50   86 38      STX &38
      CA52   A6 0D      LDX &0D
      CA54   A5 07      LDA &07
      CA56   F0 02      BEQ &CA5A
      CA58   A2 01      LDX #&01
 .initLevelSettingsSkill
-     CA5A   86 43      STX &43
+     CA5A   86 45      STX &45
      CA5C   A6 0C      LDX &0C
      CA5E   A5 07      LDA &07
      CA60   F0 02      BEQ &CA64
@@ -1901,7 +1903,7 @@ free          &F106 - &FFF9 , 3828 bytes
      CA65   0A         ASL A
      CA66   0A         ASL A
      CA67   AA         TAX
-     CA68   A5 15      LDA &15
+     CA68   A5 17      LDA &17
      CA6A   C9 07      CMP #&07
      CA6C   90 0B      BCC &CA79
      CA6E   E8         INX
@@ -1913,8 +1915,8 @@ free          &F106 - &FFF9 , 3828 bytes
      CA78   E8         INX
 .initLevelSettingsSetSpeed
      CA79   BD 24 CA   LDA &CA24,X
-     CA7C   85 40      STA &40
-     CA7E   A5 15      LDA &15
+     CA7C   85 42      STA &42
+     CA7E   A5 17      LDA &17
      CA80   A2 08      LDX #&08
      CA82   C9 02      CMP #&02
      CA84   90 08      BCC &CA8E
@@ -1923,23 +1925,23 @@ free          &F106 - &FFF9 , 3828 bytes
      CA8A   90 02      BCC &CA8E
      CA8C   A2 03      LDX #&03
 .initLevelSettingsTimer
-     CA8E   86 49      STX &49
-     CA90   86 4A      STX &4A
+     CA8E   86 4B      STX &4B
+     CA90   86 4C      STX &4C
      CA92   A9 00      LDA #&00
-     CA94   85 47      STA &47
-     CA96   85 48      STA &48
-     CA98   85 44      STA &44
-     CA9A   85 2E      STA &2E
-     CA9C   85 2B      STA &2B
-     CA9E   85 2C      STA &2C
-     CAA0   85 2D      STA &2D
-     CAA2   85 34      STA &34
-     CAA4   85 3D      STA &3D
+     CA94   85 49      STA &49
+     CA96   85 4A      STA &4A
+     CA98   85 46      STA &46
+     CA9A   85 30      STA &30
+     CA9C   85 2D      STA &2D
+     CA9E   85 2E      STA &2E
+     CAA0   85 2F      STA &2F
+     CAA2   85 36      STA &36
+     CAA4   85 3F      STA &3F
      CAA6   A5 02      LDA &02
      CAA8   09 07      ORA #&07
      CAAA   85 02      STA &02
      CAAC   A9 FF      LDA #&FF
-     CAAE   85 5F      STA &5F
+     CAAE   85 61      STA &61
      CAB0   4C 31 C1   JMP &C131
 .optionsMin
      CAB3   01
@@ -1959,24 +1961,24 @@ free          &F106 - &FFF9 , 3828 bytes
      CAC1   20 4A E2   JSR &E24A
      CAC4   20 46 E4   JSR &E446
      CAC7   A9 00      LDA #&00
-     CAC9   85 3A      STA &3A
-     CACB   85 3E      STA &3E
-     CACD   85 C9      STA &C9
-     CACF   85 CA      STA &CA
+     CAC9   85 3C      STA &3C
+     CACB   85 40      STA &40
+     CACD   85 CB      STA &CB
+     CACF   85 CC      STA &CC
 .mainMenuUpdateCursor
      CAD1   20 00 CB   JSR &CB00
 .mainMenuWaitRelease
-     CAD4   A5 1F      LDA &1F
+     CAD4   A5 21      LDA &21
      CAD6   F0 18      BEQ &CAF0
      CAD8   20 61 CB   JSR &CB61
      CADB   D0 F7      BNE &CAD4
 .mainMenuWaitPress
-     CADD   A5 1F      LDA &1F
+     CADD   A5 21      LDA &21
      CADF   F0 0F      BEQ &CAF0
      CAE1   20 61 CB   JSR &CB61
      CAE4   F0 F7      BEQ &CADD
      CAE6   A9 3C      LDA #&3C
-     CAE8   85 1F      STA &1F
+     CAE8   85 21      STA &21
      CAEA   20 9C CB   JSR &CB9C
      CAED   90 E2      BCC &CAD1
 .mainMenuExit
@@ -1986,14 +1988,14 @@ free          &F106 - &FFF9 , 3828 bytes
      CAF2   85 07      STA &07
      CAF4   D0 F9      BNE &CAEF
 .mainMenuLadybugAnimation
-     CAF6   A5 C2      LDA &C2
+     CAF6   A5 C4      LDA &C4
      CAF8   D0 05      BNE &CAFF
      CAFA   A9 05      LDA #&05
      CAFC   20 CF D5   JSR &D5CF
 .mainMenuLadybugAnimationExit
      CAFF   60         RTS
 .mainMenuDrawCursor
-     CB00   A4 CA      LDY &CA
+     CB00   A4 CC      LDY &CC
      CB02   18         CLC
      CB03   B9 A7 DA   LDA &DAA7,Y
      CB06   69 AA      ADC #&AA
@@ -2013,8 +2015,8 @@ free          &F106 - &FFF9 , 3828 bytes
      CB29   A9 20      LDA #&20
      CB2B   20 1A E1   JSR &E11A
      CB2E   A9 CC      LDA #&CC
-     CB30   85 5A      STA &5A
-     CB32   A4 C9      LDY &C9
+     CB30   85 5C      STA &5C
+     CB32   A4 CB      LDY &CB
      CB34   18         CLC
      CB35   B9 A7 DA   LDA &DAA7,Y
      CB38   69 AA      ADC #&AA
@@ -2031,8 +2033,8 @@ free          &F106 - &FFF9 , 3828 bytes
      CB54   69 03      ADC #&03
      CB56   8D 1B E1   STA &E11B
      CB59   20 1A E1   JSR &E11A
-     CB5C   A5 C9      LDA &C9
-     CB5E   85 CA      STA &CA
+     CB5C   A5 CB      LDA &CB
+     CB5E   85 CC      STA &CC
      CB60   60         RTS
 .mainMenuFunctions
      CB61   20 F6 CA   JSR &CAF6
@@ -2048,19 +2050,19 @@ free          &F106 - &FFF9 , 3828 bytes
      CB7F   20 3F E1   JSR &E13F
      CB82   20 06 C0   JSR &C006
      CB85   20 2C C1   JSR &C12C
-     CB88   A5 C9      LDA &C9
+     CB88   A5 CB      LDA &CB
      CB8A   C9 06      CMP #&06
      CB8C   D0 09      BNE &CB97
-     CB8E   A5 1D      LDA &1D
+     CB8E   A5 1F      LDA &1F
      CB90   29 07      AND #&07
      CB92   D0 03      BNE &CB97
      CB94   20 B5 E9   JSR &E9B5
 .mainMenuFunctionsExit
-     CB97   A5 D1      LDA &D1
+     CB97   A5 D3      LDA &D3
      CB99   29 DF      AND #&DF
      CB9B   60         RTS
 .mainMenuProcess
-     CB9C   A5 D1      LDA &D1
+     CB9C   A5 D3      LDA &D3
      CB9E   C9 08      CMP #&08
      CBA0   F0 0A      BEQ &CBAC
      CBA2   C9 04      CMP #&04
@@ -2071,8 +2073,8 @@ free          &F106 - &FFF9 , 3828 bytes
      CBAA   18         CLC
      CBAB   60         RTS
 .mainMenuProcessUp
-     CBAC   C6 C9      DEC &C9
-     CBAE   A5 C9      LDA &C9
+     CBAC   C6 CB      DEC &CB
+     CBAE   A5 CB      LDA &CB
      CBB0   C9 01      CMP #&01
      CBB2   F0 F8      BEQ &CBAC
      CBB4   10 07      BPL &CBBD
@@ -2081,18 +2083,18 @@ free          &F106 - &FFF9 , 3828 bytes
      CBB9   C9 03      CMP #&03
      CBBB   90 EF      BCC &CBAC
 .mainMenuProcessUpWrapAround
-     CBBD   A5 C9      LDA &C9
+     CBBD   A5 CB      LDA &CB
      CBBF   10 02      BPL &CBC3
      CBC1   A9 08      LDA #&08
 .mainMenuProcessUpExit
-     CBC3   85 C9      STA &C9
+     CBC3   85 CB      STA &CB
      CBC5   A9 06      LDA #&06
      CBC7   20 BB E9   JSR &E9BB
      CBCA   18         CLC
      CBCB   60         RTS
 .mainMenuProcessDown
-     CBCC   E6 C9      INC &C9
-     CBCE   A5 C9      LDA &C9
+     CBCC   E6 CB      INC &CB
+     CBCE   A5 CB      LDA &CB
      CBD0   C9 01      CMP #&01
      CBD2   F0 F8      BEQ &CBCC
      CBD4   10 07      BPL &CBDD
@@ -2101,18 +2103,18 @@ free          &F106 - &FFF9 , 3828 bytes
      CBD9   C9 03      CMP #&03
      CBDB   90 EF      BCC &CBCC
 .mainMenuProcessDownWrapAround
-     CBDD   A5 C9      LDA &C9
+     CBDD   A5 CB      LDA &CB
      CBDF   C9 09      CMP #&09
      CBE1   90 02      BCC &CBE5
      CBE3   A9 00      LDA #&00
 .mainMenuProcessDownExit
-     CBE5   85 C9      STA &C9
+     CBE5   85 CB      STA &CB
      CBE7   A9 06      LDA #&06
      CBE9   20 BB E9   JSR &E9BB
      CBEC   18         CLC
      CBED   60         RTS
 .mainMenuProcessStart
-     CBEE   A6 C9      LDX &C9
+     CBEE   A6 CB      LDX &CB
      CBF0   F0 3F      BEQ &CC31
      CBF2   E0 02      CPX #&02
      CBF4   F0 3D      BEQ &CC33
@@ -2128,12 +2130,12 @@ free          &F106 - &FFF9 , 3828 bytes
      CC08   20 32 CE   JSR &CE32
      CC0B   A9 05      LDA #&05
      CC0D   20 BB E9   JSR &E9BB
-     CC10   A5 C9      LDA &C9
+     CC10   A5 CB      LDA &CB
 .mainMenuProcessStartLadybugLives
      CC12   C9 03      CMP #&03
      CC14   D0 09      BNE &CC1F
      CC16   A5 0B      LDA &0B
-     CC18   85 14      STA &14
+     CC18   85 16      STA &16
      CC1A   20 5B E2   JSR &E25B
      CC1D   18         CLC
      CC1E   60         RTS
@@ -2237,7 +2239,7 @@ free          &F106 - &FFF9 , 3828 bytes
      CCDF   2C 38 37 ...
      CCEA   FF
      CCEB   A9 3C      LDA #&3C
-     CCED   85 1F      STA &1F
+     CCED   85 21      STA &21
      CCEF   18         CLC
      CCF0   60         RTS
 .mainMenuProcessKeyboardKey
@@ -2451,31 +2453,31 @@ free          &F106 - &FFF9 , 3828 bytes
 .mainMenuDrawEnemySetting
      CE8A   D0 0B      BNE &CE97
      CE8C   A9 C0      LDA #&C0
-     CE8E   85 57      STA &57
+     CE8E   85 59      STA &59
      CE90   A9 CE      LDA #&CE
-     CE92   85 58      STA &58
+     CE92   85 5A      STA &5A
      CE94   4C 5B E8   JMP &E85B
 .mainMenuDrawEnemySettingNormal
      CE97   C9 01      CMP #&01
      CE99   D0 0B      BNE &CEA6
      CE9B   A9 C5      LDA #&C5
-     CE9D   85 57      STA &57
+     CE9D   85 59      STA &59
      CE9F   A9 CE      LDA #&CE
-     CEA1   85 58      STA &58
+     CEA1   85 5A      STA &5A
      CEA3   4C 5B E8   JMP &E85B
 .mainMenuDrawEnemySettingHard
      CEA6   C9 02      CMP #&02
      CEA8   D0 0B      BNE &CEB5
      CEAA   A9 CA      LDA #&CA
-     CEAC   85 57      STA &57
+     CEAC   85 59      STA &59
      CEAE   A9 CE      LDA #&CE
-     CEB0   85 58      STA &58
+     CEB0   85 5A      STA &5A
      CEB2   4C 5B E8   JMP &E85B
 .mainMenuDrawEnemySettingMax
      CEB5   A9 CF      LDA #&CF
-     CEB7   85 57      STA &57
+     CEB7   85 59      STA &59
      CEB9   A9 CE      LDA #&CE
-     CEBB   85 58      STA &58
+     CEBB   85 5A      STA &5A
      CEBD   4C 5B E8   JMP &E85B
 .enemyEasy
      CEC0   2E 2A 3C ...
@@ -2501,44 +2503,44 @@ free          &F106 - &FFF9 , 3828 bytes
      CEDB   32
 .mainMenuDrawEnemies
      CEDC   20 06 C0   JSR &C006
-     CEDF   A5 00      LDA &00
+     CEDF   A5 0E      LDA &0E
      CEE1   48         PHA
-     CEE2   A5 01      LDA &01
+     CEE2   A5 0F      LDA &0F
      CEE4   48         PHA
      CEE5   A2 03      LDX #&03
 .mainMenuDrawEnemiesLoop
      CEE7   BD D4 CE   LDA &CED4,X
-     CEEA   95 78      STA &78,X
+     CEEA   95 7A      STA &7A,X
      CEEC   BD D8 CE   LDA &CED8,X
-     CEEF   95 7D      STA &7D,X
-     CEF1   A5 00      LDA &00
+     CEEF   95 7F      STA &7F,X
+     CEF1   A5 0E      LDA &0E
      CEF3   29 07      AND #&07
      CEF5   A8         TAY
      CEF6   B9 E6 DB   LDA &DBE6,Y
-     CEF9   95 73      STA &73,X
-     CEFB   A5 01      LDA &01
+     CEF9   95 75      STA &75,X
+     CEFB   A5 0F      LDA &0F
      CEFD   29 03      AND #&03
      CEFF   09 04      ORA #&04
-     CF01   95 82      STA &82,X
-     CF03   E6 00      INC &00
-     CF05   E6 01      INC &01
+     CF01   95 84      STA &84,X
+     CF03   E6 0E      INC &0E
+     CF05   E6 0F      INC &0F
      CF07   CA         DEX
      CF08   10 DD      BPL &CEE7
      CF0A   68         PLA
-     CF0B   85 01      STA &01
+     CF0B   85 0F      STA &0F
      CF0D   68         PLA
-     CF0E   85 00      STA &00
+     CF0E   85 0E      STA &0E
      CF10   60         RTS
 .checkPauseGame
-     CF11   A5 25      LDA &25
+     CF11   A5 27      LDA &27
      CF13   D0 12      BNE &CF27
-     CF15   A5 26      LDA &26
+     CF15   A5 28      LDA &28
      CF17   D0 0E      BNE &CF27
      CF19   A5 07      LDA &07
      CF1B   D0 0A      BNE &CF27
-     CF1D   A5 3D      LDA &3D
+     CF1D   A5 3F      LDA &3F
      CF1F   D0 1F      BNE &CF40
-     CF21   A5 D1      LDA &D1
+     CF21   A5 D3      LDA &D3
      CF23   C9 01      CMP #&01
      CF25   F0 02      BEQ &CF29
 .checkPauseGameReturnFalse
@@ -2546,7 +2548,7 @@ free          &F106 - &FFF9 , 3828 bytes
      CF28   60         RTS
 .checkPauseGameActivate
      CF29   A9 FF      LDA #&FF
-     CF2B   85 3D      STA &3D
+     CF2B   85 3F      STA &3F
      CF2D   20 29 E8   JSR &E829
      CF30   AA 23
      CF32   08
@@ -2558,14 +2560,14 @@ free          &F106 - &FFF9 , 3828 bytes
      CF3E   38         SEC
      CF3F   60         RTS
 .checkPauseGameTrue
-     CF40   A5 D1      LDA &D1
+     CF40   A5 D3      LDA &D3
      CF42   29 01      AND #&01
      CF44   D0 F8      BNE &CF3E
-     CF46   A5 D1      LDA &D1
+     CF46   A5 D3      LDA &D3
      CF48   29 1E      AND #&1E
      CF4A   F0 F2      BEQ &CF3E
      CF4C   A9 00      LDA #&00
-     CF4E   85 3D      STA &3D
+     CF4E   85 3F      STA &3F
      CF50   20 35 E2   JSR &E235
      CF53   18         CLC
      CF54   60         RTS
@@ -2576,12 +2578,12 @@ free          &F106 - &FFF9 , 3828 bytes
 .nameReg
      CF73   20 31 C5   JSR &C531
      CF76   A9 3C      LDA #&3C
-     CF78   85 49      STA &49
+     CF78   85 4B      STA &4B
      CF7A   A9 00      LDA #&00
-     CF7C   85 3F      STA &3F
-     CF7E   85 3E      STA &3E
-     CF80   85 3A      STA &3A
-     CF82   85 46      STA &46
+     CF7C   85 41      STA &41
+     CF7E   85 40      STA &40
+     CF80   85 3C      STA &3C
+     CF82   85 48      STA &48
      CF84   A9 04      LDA #&04
      CF86   20 C3 E3   JSR &E3C3
      CF89   A0 03      LDY #&03
@@ -2617,28 +2619,28 @@ free          &F106 - &FFF9 , 3828 bytes
      D009   20 29 E8   JSR &E829
      D00C   E2 22
      D00E   A0 00      LDY #&00
-     D010   A5 0E      LDA &0E
-     D012   91 23      STA (&23),Y
+     D010   A5 10      LDA &10
+     D012   91 25      STA (&25),Y
      D014   C8         INY
-     D015   A5 0F      LDA &0F
-     D017   91 23      STA (&23),Y
+     D015   A5 11      LDA &11
+     D017   91 25      STA (&25),Y
      D019   C8         INY
-     D01A   A5 10      LDA &10
-     D01C   91 23      STA (&23),Y
+     D01A   A5 12      LDA &12
+     D01C   91 25      STA (&25),Y
      D01E   A9 03      LDA #&03
      D020   18         CLC
-     D021   65 23      ADC &23
-     D023   85 23      STA &23
+     D021   65 25      ADC &25
+     D023   85 25      STA &25
      D025   A0 09      LDY #&09
      D027   A9 20      LDA #&20
 .nameRegClear
-     D029   91 23      STA (&23),Y
+     D029   91 25      STA (&25),Y
      D02B   88         DEY
      D02C   10 FB      BPL &D029
      D02E   A9 00      LDA #&00
-     D030   85 C6      STA &C6
-     D032   85 C7      STA &C7
-     D034   85 C8      STA &C8
+     D030   85 C8      STA &C8
+     D032   85 C9      STA &C9
+     D034   85 CA      STA &CA
      D036   A9 04      LDA #&04
      D038   20 CF D5   JSR &D5CF
      D03B   20 03 D1   JSR &D103
@@ -2668,82 +2670,82 @@ free          &F106 - &FFF9 , 3828 bytes
      D071   20 B8 D3   JSR &D3B8
      D074   20 1F D6   JSR &D61F
      D077   20 2C C1   JSR &C12C
-     D07A   A5 47      LDA &47
+     D07A   A5 49      LDA &49
      D07C   C9 01      CMP #&01
      D07E   D0 04      BNE &D084
-     D080   A5 44      LDA &44
+     D080   A5 46      LDA &46
      D082   D0 04      BNE &D088
 .nameRegTimerActive
-     D084   A5 D1      LDA &D1
+     D084   A5 D3      LDA &D3
      D086   18         CLC
      D087   60         RTS
 .nameRegTimerTimeout
-     D088   A5 D1      LDA &D1
+     D088   A5 D3      LDA &D3
      D08A   38         SEC
      D08B   60         RTS
 .nameRegProcessAdd32
      D08C   18         CLC
-     D08D   A5 C6      LDA &C6
+     D08D   A5 C8      LDA &C8
      D08F   69 20      ADC #&20
-     D091   85 C6      STA &C6
+     D091   85 C8      STA &C8
      D093   10 69      BPL &D0FE
 .nameRegProcessSub32
      D095   38         SEC
-     D096   A5 C6      LDA &C6
+     D096   A5 C8      LDA &C8
      D098   E9 20      SBC #&20
-     D09A   85 C6      STA &C6
+     D09A   85 C8      STA &C8
      D09C   10 60      BPL &D0FE
 .nameRegProcess
-     D09E   46 D1      LSR &D1
+     D09E   46 D3      LSR &D3
      D0A0   90 08      BCC &D0AA
-     D0A2   A5 C6      LDA &C6
+     D0A2   A5 C8      LDA &C8
      D0A4   C9 1F      CMP #&1F
      D0A6   D0 67      BNE &D10F
      D0A8   38         SEC
      D0A9   60         RTS
 .nameRegProcessLeft
-     D0AA   46 D1      LSR &D1
+     D0AA   46 D3      LSR &D3
      D0AC   90 10      BCC &D0BE
      D0AE   A9 06      LDA #&06
      D0B0   20 BB E9   JSR &E9BB
      D0B3   38         SEC
-     D0B4   A5 C6      LDA &C6
+     D0B4   A5 C8      LDA &C8
      D0B6   E9 01      SBC #&01
-     D0B8   85 C6      STA &C6
+     D0B8   85 C8      STA &C8
      D0BA   10 42      BPL &D0FE
      D0BC   30 CE      BMI &D08C
 .nameRegProcessDown
-     D0BE   46 D1      LSR &D1
+     D0BE   46 D3      LSR &D3
      D0C0   90 12      BCC &D0D4
      D0C2   A9 06      LDA #&06
      D0C4   20 BB E9   JSR &E9BB
      D0C7   18         CLC
-     D0C8   A5 C6      LDA &C6
+     D0C8   A5 C8      LDA &C8
      D0CA   69 08      ADC #&08
-     D0CC   85 C6      STA &C6
+     D0CC   85 C8      STA &C8
      D0CE   C9 20      CMP #&20
      D0D0   B0 C3      BCS &D095
      D0D2   90 2A      BCC &D0FE
 .nameRegProcessUp
-     D0D4   46 D1      LSR &D1
+     D0D4   46 D3      LSR &D3
      D0D6   90 10      BCC &D0E8
      D0D8   A9 06      LDA #&06
      D0DA   20 BB E9   JSR &E9BB
      D0DD   38         SEC
-     D0DE   A5 C6      LDA &C6
+     D0DE   A5 C8      LDA &C8
      D0E0   E9 08      SBC #&08
-     D0E2   85 C6      STA &C6
+     D0E2   85 C8      STA &C8
      D0E4   10 18      BPL &D0FE
      D0E6   30 A4      BMI &D08C
 .nameRegProcessRight
-     D0E8   46 D1      LSR &D1
+     D0E8   46 D3      LSR &D3
      D0EA   90 12      BCC &D0FE
      D0EC   A9 06      LDA #&06
      D0EE   20 BB E9   JSR &E9BB
      D0F1   18         CLC
-     D0F2   A5 C6      LDA &C6
+     D0F2   A5 C8      LDA &C8
      D0F4   69 01      ADC #&01
-     D0F6   85 C6      STA &C6
+     D0F6   85 C8      STA &C8
      D0F8   C9 20      CMP #&20
      D0FA   90 02      BCC &D0FE
      D0FC   B0 97      BCS &D095
@@ -2759,12 +2761,12 @@ free          &F106 - &FFF9 , 3828 bytes
 .nameRegProcessDelete
      D10F   C9 1E      CMP #&1E
      D111   D0 2D      BNE &D140
-     D113   A4 C8      LDY &C8
+     D113   A4 CA      LDY &CA
      D115   F0 E7      BEQ &D0FE
      D117   88         DEY
-     D118   84 C8      STY &C8
+     D118   84 CA      STY &CA
      D11A   A9 20      LDA #&20
-     D11C   91 23      STA (&23),Y
+     D11C   91 25      STA (&25),Y
      D11E   18         CLC
      D11F   B9 D9 DA   LDA &DAD9,Y
      D122   69 FA      ADC #&FA
@@ -2773,19 +2775,19 @@ free          &F106 - &FFF9 , 3828 bytes
      D12A   69 21      ADC #&21
      D12C   8D 1B E1   STA &E11B
      D12F   A9 30      LDA #&30
-     D131   85 5A      STA &5A
+     D131   85 5C      STA &5C
      D133   A9 2D      LDA #&2D
      D135   20 1A E1   JSR &E11A
      D138   A9 08      LDA #&08
      D13A   20 BB E9   JSR &E9BB
      D13D   4C FE D0   JMP &D0FE
 .nameRegProcessChr
-     D140   A4 C8      LDY &C8
+     D140   A4 CA      LDY &CA
      D142   C0 0A      CPY #&0A
      D144   F0 B8      BEQ &D0FE
-     D146   A6 C6      LDX &C6
+     D146   A6 C8      LDX &C8
      D148   BD 55 CF   LDA &CF55,X
-     D14B   91 23      STA (&23),Y
+     D14B   91 25      STA (&25),Y
      D14D   18         CLC
      D14E   B9 D9 DA   LDA &DAD9,Y
      D151   69 FA      ADC #&FA
@@ -2794,10 +2796,10 @@ free          &F106 - &FFF9 , 3828 bytes
      D159   69 21      ADC #&21
      D15B   8D 1B E1   STA &E11B
      D15E   A9 3F      LDA #&3F
-     D160   85 5A      STA &5A
-     D162   B1 23      LDA (&23),Y
+     D160   85 5C      STA &5C
+     D162   B1 25      LDA (&25),Y
      D164   20 1A E1   JSR &E11A
-     D167   E6 C8      INC &C8
+     D167   E6 CA      INC &CA
      D169   A9 05      LDA #&05
      D16B   20 BB E9   JSR &E9BB
      D16E   4C FE D0   JMP &D0FE
@@ -2878,13 +2880,13 @@ free          &F106 - &FFF9 , 3828 bytes
      D222   A9 5D      LDA #&5D
      D224   4C 7B E1   JMP &E17B
 .nameRegCursorAddr
-     D227   A5 C7      LDA &C7
+     D227   A5 C9      LDA &C9
      D229   29 38      AND #&38
      D22B   4A         LSR A
      D22C   4A         LSR A
      D22D   69 0C      ADC #&0C
      D22F   A8         TAY
-     D230   A5 C7      LDA &C7
+     D230   A5 C9      LDA &C9
      D232   29 07      AND #&07
      D234   0A         ASL A
      D235   69 03      ADC #&03
@@ -2895,84 +2897,84 @@ free          &F106 - &FFF9 , 3828 bytes
      D241   B9 C0 DA   LDA &DAC0,Y
      D244   7D F0 DA   ADC &DAF0,X
      D247   8D CC E1   STA &E1CC
-     D24A   A5 C6      LDA &C6
-     D24C   85 C7      STA &C7
+     D24A   A5 C8      LDA &C8
+     D24C   85 C9      STA &C9
      D24E   60         RTS
 .checkBonus
-     D24F   A5 25      LDA &25
+     D24F   A5 27      LDA &27
      D251   D0 49      BNE &D29C
-     D253   A5 2B      LDA &2B
+     D253   A5 2D      LDA &2D
      D255   D0 47      BNE &D29E
 .checkBonusSpecial
-     D257   A5 2C      LDA &2C
+     D257   A5 2E      LDA &2E
      D259   D0 68      BNE &D2C3
      D25B   A5 03      LDA &03
      D25D   29 7F      AND #&7F
      D25F   D0 1A      BNE &D27B
      D261   A9 2D      LDA #&2D
-     D263   85 3E      STA &3E
-     D265   85 3F      STA &3F
-     D267   A5 B7      LDA &B7
+     D263   85 40      STA &40
+     D265   85 41      STA &41
+     D267   A5 B9      LDA &B9
      D269   D0 31      BNE &D29C
-     D26B   A5 BA      LDA &BA
+     D26B   A5 BC      LDA &BC
      D26D   D0 2D      BNE &D29C
      D26F   A9 FF      LDA #&FF
-     D271   85 2C      STA &2C
+     D271   85 2E      STA &2E
      D273   A9 0D      LDA #&0D
      D275   20 BB E9   JSR &E9BB
      D278   4C 9C D2   JMP &D29C
 .checkBonusExtra
-     D27B   A5 2D      LDA &2D
+     D27B   A5 2F      LDA &2F
      D27D   D0 6D      BNE &D2EC
      D27F   A5 02      LDA &02
      D281   29 F8      AND #&F8
      D283   D0 17      BNE &D29C
      D285   A9 2D      LDA #&2D
-     D287   85 3E      STA &3E
-     D289   85 3F      STA &3F
-     D28B   A5 B7      LDA &B7
+     D287   85 40      STA &40
+     D289   85 41      STA &41
+     D28B   A5 B9      LDA &B9
      D28D   D0 0D      BNE &D29C
-     D28F   A5 BA      LDA &BA
+     D28F   A5 BC      LDA &BC
      D291   D0 09      BNE &D29C
      D293   A9 FF      LDA #&FF
-     D295   85 2D      STA &2D
+     D295   85 2F      STA &2F
      D297   A9 0D      LDA #&0D
      D299   20 BB E9   JSR &E9BB
 .checkBonusExit
      D29C   18         CLC
      D29D   60         RTS
 .checkBonusDiamondActive
-     D29E   A5 B7      LDA &B7
+     D29E   A5 B9      LDA &B9
      D2A0   D0 FA      BNE &D29C
-     D2A2   A5 BA      LDA &BA
+     D2A2   A5 BC      LDA &BC
      D2A4   D0 F6      BNE &D29C
-     D2A6   A5 3E      LDA &3E
-     D2A8   05 3F      ORA &3F
+     D2A6   A5 40      LDA &40
+     D2A8   05 41      ORA &41
      D2AA   D0 F0      BNE &D29C
      D2AC   20 9A E9   JSR &E99A
      D2AF   20 9A E6   JSR &E69A
      D2B2   20 5F C7   JSR &C75F
      D2B5   20 53 C7   JSR &C753
      D2B8   A9 00      LDA #&00
-     D2BA   85 2A      STA &2A
+     D2BA   85 2C      STA &2C
      D2BC   A9 00      LDA #&00
      D2BE   20 BB E9   JSR &E9BB
      D2C1   38         SEC
      D2C2   60         RTS
 .checkBonusSpecialActive
-     D2C3   A5 3E      LDA &3E
-     D2C5   05 3F      ORA &3F
+     D2C3   A5 40      LDA &40
+     D2C5   05 41      ORA &41
      D2C7   D0 D3      BNE &D29C
      D2C9   20 9A E6   JSR &E69A
      D2CC   20 59 C7   JSR &C759
      D2CF   F8         SED
      D2D0   18         CLC
      D2D1   A9 06      LDA #&06
-     D2D3   65 3A      ADC &3A
+     D2D3   65 3C      ADC &3C
      D2D5   90 02      BCC &D2D9
      D2D7   A9 99      LDA #&99
 .checkBonusSpecialShieldUpdate
-     D2D9   85 3A      STA &3A
+     D2D9   85 3C      STA &3C
      D2DB   D8         CLD
      D2DC   A9 7F      LDA #&7F
      D2DE   05 03      ORA &03
@@ -2983,18 +2985,18 @@ free          &F106 - &FFF9 , 3828 bytes
      D2EA   38         SEC
      D2EB   60         RTS
 .checkBonusExtraActive
-     D2EC   A5 3E      LDA &3E
-     D2EE   05 3F      ORA &3F
+     D2EC   A5 40      LDA &40
+     D2EE   05 41      ORA &41
      D2F0   D0 AA      BNE &D29C
      D2F2   20 9A E6   JSR &E69A
      D2F5   F8         SED
      D2F6   18         CLC
      D2F7   A9 02      LDA #&02
-     D2F9   65 14      ADC &14
+     D2F9   65 16      ADC &16
      D2FB   90 02      BCC &D2FF
      D2FD   A9 99      LDA #&99
 .checkBonusExtraLives
-     D2FF   85 14      STA &14
+     D2FF   85 16      STA &16
      D301   D8         CLD
      D302   A9 F8      LDA #&F8
      D304   05 02      ORA &02
@@ -3005,7 +3007,7 @@ free          &F106 - &FFF9 , 3828 bytes
      D310   38         SEC
      D311   60         RTS
 .changeTimerTile
-     D312   A5 47      LDA &47
+     D312   A5 49      LDA &49
      D314   0A         ASL A
      D315   A8         TAY
      D316   BE 07 DB   LDX &DB07,Y
@@ -3042,49 +3044,49 @@ free          &F106 - &FFF9 , 3828 bytes
 .changeTimerTileDraw6
      D35A   4C AE E1   JMP &E1AE
 .spriteToScreen
-     D35D   86 A1      STX &A1
-     D35F   84 A2      STY &A2
+     D35D   86 A3      STX &A3
+     D35F   84 A4      STY &A4
      D361   A9 00      LDA #&00
-     D363   85 9E      STA &9E
-     D365   A5 9B      LDA &9B
+     D363   85 A0      STA &A0
+     D365   A5 9D      LDA &9D
      D367   38         SEC
      D368   E9 02      SBC #&02
-     D36A   85 9B      STA &9B
+     D36A   85 9D      STA &9D
      D36C   0A         ASL A
-     D36D   26 9E      ROL &9E
+     D36D   26 A0      ROL &A0
      D36F   18         CLC
-     D370   65 9B      ADC &9B
-     D372   85 9D      STA &9D
+     D370   65 9D      ADC &9D
+     D372   85 9F      STA &9F
      D374   90 02      BCC &D378
-     D376   E6 9E      INC &9E
+     D376   E6 A0      INC &A0
 .spriteToScreenCheckOdd
      D378   29 04      AND #&04
      D37A   F0 07      BEQ &D383
      D37C   18         CLC
-     D37D   A5 9A      LDA &9A
+     D37D   A5 9C      LDA &9C
      D37F   69 03      ADC #&03
-     D381   85 9A      STA &9A
+     D381   85 9C      STA &9C
 .spriteToScreenTruncateX
-     D383   A5 9D      LDA &9D
+     D383   A5 9F      LDA &9F
      D385   29 F8      AND #&F8
-     D387   85 9D      STA &9D
-     D389   A5 9C      LDA &9C
+     D387   85 9F      STA &9F
+     D389   A5 9E      LDA &9E
      D38B   38         SEC
      D38C   E9 03      SBC #&03
-     D38E   85 9C      STA &9C
+     D38E   85 9E      STA &9E
      D390   4A         LSR A
      D391   4A         LSR A
      D392   4A         LSR A
      D393   A8         TAY
      D394   18         CLC
-     D395   A5 9D      LDA &9D
+     D395   A5 9F      LDA &9F
      D397   79 A7 DA   ADC &DAA7,Y
-     D39A   85 9D      STA &9D
-     D39C   A5 9E      LDA &9E
+     D39A   85 9F      STA &9F
+     D39C   A5 A0      LDA &A0
      D39E   79 C0 DA   ADC &DAC0,Y
-     D3A1   85 9E      STA &9E
-     D3A3   A4 A2      LDY &A2
-     D3A5   A6 A1      LDX &A1
+     D3A1   85 A0      STA &A0
+     D3A3   A4 A4      LDY &A4
+     D3A5   A6 A3      LDX &A3
      D3A7   60         RTS
 .skullColorUpdateTable
      D3A8   05
@@ -3105,9 +3107,9 @@ free          &F106 - &FFF9 , 3828 bytes
      D3B7   15
 .skullColorUpdate
      D3B8   A2 00      LDX #&00
-     D3BA   A5 3A      LDA &3A
+     D3BA   A5 3C      LDA &3C
      D3BC   D0 07      BNE &D3C5
-     D3BE   A5 1D      LDA &1D
+     D3BE   A5 1F      LDA &1F
      D3C0   4A         LSR A
      D3C1   4A         LSR A
      D3C2   29 0F      AND #&0F
@@ -3121,13 +3123,13 @@ free          &F106 - &FFF9 , 3828 bytes
      D3D2   8D 07 20   STA &2007
      D3D5   60         RTS
 .enemyRelease
-     D3D6   A5 44      LDA &44
+     D3D6   A5 46      LDA &46
      D3D8   F0 36      BEQ &D410
-     D3DA   A5 48      LDA &48
+     D3DA   A5 4A      LDA &4A
      D3DC   F0 32      BEQ &D410
      D3DE   A2 04      LDX #&04
 .enemyReleaseLoop
-     D3E0   B5 81      LDA &81,X
+     D3E0   B5 83      LDA &83,X
      D3E2   29 0C      AND #&0C
      D3E4   C9 04      CMP #&04
      D3E6   F0 03      BEQ &D3EB
@@ -3138,30 +3140,30 @@ free          &F106 - &FFF9 , 3828 bytes
      D3EC   29 03      AND #&03
      D3EE   0A         ASL A
      D3EF   0A         ASL A
-     D3F0   85 45      STA &45
-     D3F2   A5 42      LDA &42
+     D3F0   85 47      STA &47
+     D3F2   A5 44      LDA &44
      D3F4   29 0F      AND #&0F
-     D3F6   C5 45      CMP &45
+     D3F6   C5 47      CMP &47
      D3F8   D0 16      BNE &D410
      D3FA   A9 00      LDA #&00
-     D3FC   95 81      STA &81,X
+     D3FC   95 83      STA &83,X
 .enemyReleaseSpawn
-     D3FE   E6 46      INC &46
+     D3FE   E6 48      INC &48
      D400   A9 00      LDA #&00
-     D402   85 44      STA &44
-     D404   85 48      STA &48
-     D406   A5 46      LDA &46
+     D402   85 46      STA &46
+     D404   85 4A      STA &4A
+     D406   A5 48      LDA &48
      D408   C9 04      CMP #&04
      D40A   D0 05      BNE &D411
 .enemyReleaseBonusItem
      D40C   A9 FF      LDA #&FF
-     D40E   85 2F      STA &2F
+     D40E   85 31      STA &31
 .enemyReleaseExit
      D410   60         RTS
 .enemySpawn
      D411   A2 04      LDX #&04
 .enemySpawnCheckEmpty
-     D413   B5 81      LDA &81,X
+     D413   B5 83      LDA &83,X
      D415   29 0C      AND #&0C
      D417   C9 04      CMP #&04
      D419   F0 47      BEQ &D462
@@ -3169,18 +3171,18 @@ free          &F106 - &FFF9 , 3828 bytes
      D41C   D0 F5      BNE &D413
      D41E   A2 04      LDX #&04
 .enemySpawnCheckAvailable
-     D420   B5 81      LDA &81,X
+     D420   B5 83      LDA &83,X
      D422   29 08      AND #&08
      D424   D0 03      BNE &D429
      D426   CA         DEX
      D427   D0 F7      BNE &D420
 .enemySpawnType
-     D429   A5 15      LDA &15
+     D429   A5 17      LDA &17
      D42B   C9 09      CMP #&09
      D42D   90 1D      BCC &D44C
      D42F   A9 FF      LDA #&FF
-     D431   95 72      STA &72,X
-     D433   86 4B      STX &4B
+     D431   95 74      STA &74,X
+     D433   86 4D      STX &4D
 .enemySpawnRandom
      D435   20 06 C0   JSR &C006
      D438   29 07      AND #&07
@@ -3189,50 +3191,50 @@ free          &F106 - &FFF9 , 3828 bytes
      D43C   B9 E5 DB   LDA &DBE5,Y
      D43F   A2 04      LDX #&04
 .enemySpawnCheckImage
-     D441   D5 72      CMP &72,X
+     D441   D5 74      CMP &74,X
      D443   F0 F0      BEQ &D435
      D445   CA         DEX
      D446   D0 F9      BNE &D441
-     D448   A6 4B      LDX &4B
+     D448   A6 4D      LDX &4D
      D44A   D0 04      BNE &D450
 .enemySpawnLevelImage
      D44C   A8         TAY
      D44D   B9 E5 DB   LDA &DBE5,Y
 .enemySpawnImage
-     D450   95 72      STA &72,X
+     D450   95 74      STA &74,X
      D452   A9 58      LDA #&58
-     D454   95 77      STA &77,X
+     D454   95 79      STA &79,X
      D456   A9 58      LDA #&58
-     D458   95 7C      STA &7C,X
+     D458   95 7E      STA &7E,X
      D45A   A9 04      LDA #&04
-     D45C   95 81      STA &81,X
+     D45C   95 83      STA &83,X
      D45E   A9 00      LDA #&00
-     D460   85 2F      STA &2F
+     D460   85 31      STA &31
 .enemySpawnExit
      D462   60         RTS
 .ladybugSpawn
      D463   A9 00      LDA #&00
-     D465   85 26      STA &26
+     D465   85 28      STA &28
      D467   AD E5 DB   LDA &DBE5
-     D46A   85 72      STA &72
-     D46C   A5 25      LDA &25
+     D46A   85 74      STA &74
+     D46C   A5 27      LDA &27
      D46E   D0 0D      BNE &D47D
      D470   A9 04      LDA #&04
-     D472   85 81      STA &81
+     D472   85 83      STA &83
      D474   A9 58      LDA #&58
-     D476   85 77      STA &77
+     D476   85 79      STA &79
      D478   A9 88      LDA #&88
-     D47A   85 7C      STA &7C
+     D47A   85 7E      STA &7E
      D47C   60         RTS
 .ladybugSpawnEntry
      D47D   A9 00      LDA #&00
      D47F   4C CF D5   JMP &D5CF
 .redrawSprites
      D482   A9 04      LDA #&04
-     D484   85 A6      STA &A6
+     D484   85 A8      STA &A8
      D486   A9 03      LDA #&03
-     D488   85 A7      STA &A7
-     D48A   A5 20      LDA &20
+     D488   85 A9      STA &A9
+     D48A   A5 22      LDA &22
      D48C   30 0E      BMI &D49C
 .redrawSpritesLower
      D48E   8D B0 D4   STA &D4B0
@@ -3250,58 +3252,58 @@ free          &F106 - &FFF9 , 3828 bytes
      D4AA   F0 00      BEQ &D4AC
 .redrawSpritesErase
 .redrawSpritesEraseLoop
-     D4AC   B5 90      LDA &90,X
+     D4AC   B5 92      LDA &92,X
      D4AE   C9 55      CMP #&55
 .redrawSpritesEraseThreshold
      D4B0   D0 0B      BNE &D4BD
-     D4B2   B5 86      LDA &86,X
+     D4B2   B5 88      LDA &88,X
      D4B4   D0 07      BNE &D4BD
 .redrawSpritesEraseSprite
      D4B6   20 ED C2   JSR &C2ED
      D4B9   A9 FF      LDA #&FF
-     D4BB   95 86      STA &86,X
+     D4BB   95 88      STA &88,X
 .redrawSpritesDraw
-     D4BD   B5 81      LDA &81,X
+     D4BD   B5 83      LDA &83,X
      D4BF   29 08      AND #&08
      D4C1   D0 43      BNE &D506
-     D4C3   B5 7C      LDA &7C,X
+     D4C3   B5 7E      LDA &7E,X
      D4C5   C9 55      CMP #&55
 .redrawSpritesDrawThreshold
      D4C7   D0 3D      BNE &D506
-     D4C9   B5 86      LDA &86,X
+     D4C9   B5 88      LDA &88,X
      D4CB   F0 E9      BEQ &D4B6
-     D4CD   B5 77      LDA &77,X
-     D4CF   85 9B      STA &9B
-     D4D1   95 8B      STA &8B,X
-     D4D3   B5 7C      LDA &7C,X
-     D4D5   85 9C      STA &9C
-     D4D7   95 90      STA &90,X
+     D4CD   B5 79      LDA &79,X
+     D4CF   85 9D      STA &9D
+     D4D1   95 8D      STA &8D,X
+     D4D3   B5 7E      LDA &7E,X
+     D4D5   85 9E      STA &9E
+     D4D7   95 92      STA &92,X
      D4D9   A9 00      LDA #&00
-     D4DB   95 86      STA &86,X
+     D4DB   95 88      STA &88,X
      D4DD   A5 06      LDA &06
      D4DF   C9 03      CMP #&03
      D4E1   D0 02      BNE &D4E5
      D4E3   A9 01      LDA #&01
 .redrawSpritesAnimation
      D4E5   18         CLC
-     D4E6   75 72      ADC &72,X
-     D4E8   85 9A      STA &9A
+     D4E6   75 74      ADC &74,X
+     D4E8   85 9C      STA &9C
 .redrawSpritesDirection
-     D4EA   B5 81      LDA &81,X
-     D4EC   95 95      STA &95,X
+     D4EA   B5 83      LDA &83,X
+     D4EC   95 97      STA &97,X
      D4EE   29 03      AND #&03
      D4F0   A8         TAY
-     D4F1   B9 18 00   LDA &0018,Y
+     D4F1   B9 1A 00   LDA &001A,Y
      D4F4   10 06      BPL &D4FC
      D4F6   20 06 E3   JSR &E306
      D4F9   4C 04 D5   JMP &D504
 .redrawSpritesDirOffset
      D4FC   18         CLC
-     D4FD   65 9A      ADC &9A
-     D4FF   85 9A      STA &9A
+     D4FD   65 9C      ADC &9C
+     D4FF   85 9C      STA &9C
      D501   20 EC E2   JSR &E2EC
 .redrawSpritesDrawn
-     D504   C6 A7      DEC &A7
+     D504   C6 A9      DEC &A9
 .redrawSpritesNext
      D506   E0 00      CPX #&00
      D508   F0 A2      BEQ &D4AC
@@ -3309,10 +3311,10 @@ free          &F106 - &FFF9 , 3828 bytes
      D50B   D0 02      BNE &D50F
      D50D   A2 04      LDX #&04
 .redrawSpritesCheckDrawn
-     D50F   A5 A7      LDA &A7
+     D50F   A5 A9      LDA &A9
      D511   F0 04      BEQ &D517
 .redrawSpritesCheckDone
-     D513   C6 A6      DEC &A6
+     D513   C6 A8      DEC &A8
      D515   D0 95      BNE &D4AC
 .redrawSpritesUpdateIndex
      D517   60         RTS
@@ -3505,51 +3507,51 @@ free          &F106 - &FFF9 , 3828 bytes
      D5D0   0A         ASL A
      D5D1   A8         TAY
      D5D2   B9 B3 D5   LDA &D5B3,Y
-     D5D5   85 C3      STA &C3
+     D5D5   85 C5      STA &C5
      D5D7   C8         INY
      D5D8   B9 B3 D5   LDA &D5B3,Y
-     D5DB   85 C4      STA &C4
+     D5DB   85 C6      STA &C6
      D5DD   C8         INY
      D5DE   B9 B3 D5   LDA &D5B3,Y
-     D5E1   85 77      STA &77
+     D5E1   85 79      STA &79
      D5E3   C8         INY
      D5E4   B9 B3 D5   LDA &D5B3,Y
-     D5E7   85 7C      STA &7C
+     D5E7   85 7E      STA &7E
      D5E9   AD E5 DB   LDA &DBE5
-     D5EC   85 72      STA &72
+     D5EC   85 74      STA &74
      D5EE   A9 00      LDA #&00
-     D5F0   85 C5      STA &C5
+     D5F0   85 C7      STA &C7
      D5F2   A9 FF      LDA #&FF
-     D5F4   85 C2      STA &C2
+     D5F4   85 C4      STA &C4
      D5F6   60         RTS
 .animateLadybug
-     D5F7   A5 C2      LDA &C2
+     D5F7   A5 C4      LDA &C4
      D5F9   F0 1D      BEQ &D618
-     D5FB   A5 C5      LDA &C5
+     D5FB   A5 C7      LDA &C7
      D5FD   D0 1A      BNE &D619
      D5FF   A0 00      LDY #&00
-     D601   B1 C3      LDA (&C3),Y
+     D601   B1 C5      LDA (&C5),Y
      D603   F0 17      BEQ &D61C
-     D605   85 C5      STA &C5
+     D605   85 C7      STA &C7
      D607   A0 01      LDY #&01
-     D609   B1 C3      LDA (&C3),Y
-     D60B   85 81      STA &81
+     D609   B1 C5      LDA (&C5),Y
+     D60B   85 83      STA &83
      D60D   18         CLC
-     D60E   A5 C3      LDA &C3
+     D60E   A5 C5      LDA &C5
      D610   69 02      ADC #&02
-     D612   85 C3      STA &C3
+     D612   85 C5      STA &C5
      D614   90 02      BCC &D618
-     D616   E6 C4      INC &C4
+     D616   E6 C6      INC &C6
 .animateLadybugExit
      D618   60         RTS
 .animateLadybugNextFrame
-     D619   C6 C5      DEC &C5
+     D619   C6 C7      DEC &C7
      D61B   60         RTS
 .animateLadybugEnd
-     D61C   85 C2      STA &C2
+     D61C   85 C4      STA &C4
      D61E   60         RTS
 .bonusColorUpdate
-     D61F   A5 1D      LDA &1D
+     D61F   A5 1F      LDA &1F
      D621   29 08      AND #&08
      D623   D0 01      BNE &D626
 .bonusColorUpdateSet0
@@ -3575,45 +3577,45 @@ free          &F106 - &FFF9 , 3828 bytes
      D63C   80
      D63D   30
 .checkForObject
-     D63E   A5 2F      LDA &2F
+     D63E   A5 31      LDA &31
      D640   F0 43      BEQ &D685
-     D642   A5 77      LDA &77
+     D642   A5 79      LDA &79
      D644   C9 58      CMP #&58
      D646   D0 3D      BNE &D685
-     D648   A5 7C      LDA &7C
+     D648   A5 7E      LDA &7E
      D64A   C9 58      CMP #&58
      D64C   D0 37      BNE &D685
      D64E   A9 00      LDA #&00
-     D650   85 2F      STA &2F
-     D652   A5 2A      LDA &2A
+     D650   85 31      STA &31
+     D652   A5 2C      LDA &2C
      D654   F0 15      BEQ &D66B
-     D656   A5 15      LDA &15
+     D656   A5 17      LDA &17
      D658   C9 06      CMP #&06
      D65A   90 0F      BCC &D66B
      D65C   A9 FF      LDA #&FF
-     D65E   85 2B      STA &2B
+     D65E   85 2D      STA &2D
      D660   A9 2D      LDA #&2D
-     D662   85 3E      STA &3E
-     D664   85 3F      STA &3F
+     D662   85 40      STA &40
+     D664   85 41      STA &41
      D666   A9 0D      LDA #&0D
      D668   4C BB E9   JMP &E9BB
 .checkForObjectcenterScore
      D66B   A9 FF      LDA #&FF
-     D66D   85 30      STA &30
-     D66F   A5 81      LDA &81
+     D66D   85 32      STA &32
+     D66F   A5 83      LDA &83
      D671   09 08      ORA #&08
-     D673   85 81      STA &81
+     D673   85 83      STA &83
      D675   A9 12      LDA #&12
-     D677   85 3E      STA &3E
+     D677   85 40      STA &40
      D679   A9 C3      LDA #&C3
-     D67B   85 3F      STA &3F
+     D67B   85 41      STA &41
      D67D   A9 0C      LDA #&0C
      D67F   20 BB E9   JSR &E9BB
      D682   4C 40 C7   JMP &C740
 .checkForObjectTile
      D685   20 48 D9   JSR &D948
      D688   A0 18      LDY #&18
-     D68A   B1 65      LDA (&65),Y
+     D68A   B1 67      LDA (&67),Y
      D68C   C9 01      CMP #&01
      D68E   F0 11      BEQ &D6A1
      D690   C9 52      CMP #&52
@@ -3628,69 +3630,69 @@ free          &F106 - &FFF9 , 3828 bytes
      D6A0   60         RTS
 .checkForObjectDot
      D6A1   A9 00      LDA #&00
-     D6A3   91 65      STA (&65),Y
-     D6A5   C6 35      DEC &35
+     D6A3   91 67      STA (&67),Y
+     D6A5   C6 37      DEC &37
      D6A7   A9 06      LDA #&06
      D6A9   20 BB E9   JSR &E9BB
      D6AC   A9 01      LDA #&01
      D6AE   4C 0D C7   JMP &C70D
 .checkForObjectSkull
-     D6B1   A5 3A      LDA &3A
+     D6B1   A5 3C      LDA &3C
      D6B3   D0 EB      BNE &D6A0
      D6B5   A9 00      LDA #&00
-     D6B7   91 65      STA (&65),Y
+     D6B7   91 67      STA (&67),Y
      D6B9   A9 5A      LDA #&5A
      D6BB   20 AE E1   JSR &E1AE
      D6BE   4C 6C D7   JMP &D76C
 .checkForObjectHeart
      D6C1   A9 00      LDA #&00
-     D6C3   91 65      STA (&65),Y
-     D6C5   C6 35      DEC &35
-     D6C7   86 4E      STX &4E
-     D6C9   A5 3C      LDA &3C
+     D6C3   91 67      STA (&67),Y
+     D6C5   C6 37      DEC &37
+     D6C7   86 50      STX &50
+     D6C9   A5 3E      LDA &3E
      D6CB   D0 0E      BNE &D6DB
-     D6CD   A6 2E      LDX &2E
+     D6CD   A6 30      LDX &30
      D6CF   BD 38 D6   LDA &D638,X
      D6D2   25 02      AND &02
      D6D4   85 02      STA &02
      D6D6   20 0B E2   JSR &E20B
-     D6D9   E6 2E      INC &2E
+     D6D9   E6 30      INC &30
 .checkForObjectScore
-     D6DB   A6 3C      LDX &3C
+     D6DB   A6 3E      LDX &3E
      D6DD   BD 3B D6   LDA &D63B,X
      D6E0   20 0D C7   JSR &C70D
      D6E3   E0 00      CPX #&00
      D6E5   F0 0B      BEQ &D6F2
-     D6E7   A5 2A      LDA &2A
+     D6E7   A5 2C      LDA &2C
      D6E9   F0 07      BEQ &D6F2
      D6EB   A9 00      LDA #&00
-     D6ED   85 2A      STA &2A
+     D6ED   85 2C      STA &2C
      D6EF   20 2C E1   JSR &E12C
 .checkForObjectScoreDisplay
      D6F2   20 51 D7   JSR &D751
-     D6F5   A5 81      LDA &81
+     D6F5   A5 83      LDA &83
      D6F7   09 08      ORA #&08
-     D6F9   85 81      STA &81
+     D6F9   85 83      STA &83
      D6FB   A9 13      LDA #&13
-     D6FD   85 3E      STA &3E
-     D6FF   C5 3F      CMP &3F
+     D6FD   85 40      STA &40
+     D6FF   C5 41      CMP &41
      D701   90 02      BCC &D705
-     D703   85 3F      STA &3F
+     D703   85 41      STA &41
 .checkForObjectExit
      D705   A9 08      LDA #&08
      D707   20 BB E9   JSR &E9BB
-     D70A   A6 4E      LDX &4E
+     D70A   A6 50      LDX &50
      D70C   60         RTS
 .checkForObjectLetter
      D70D   48         PHA
      D70E   A9 00      LDA #&00
-     D710   91 65      STA (&65),Y
-     D712   C6 35      DEC &35
-     D714   86 4E      STX &4E
+     D710   91 67      STA (&67),Y
+     D712   C6 37      DEC &37
+     D714   86 50      STX &50
      D716   68         PLA
      D717   38         SEC
      D718   E9 48      SBC #&48
-     D71A   A6 3C      LDX &3C
+     D71A   A6 3E      LDX &3E
 .checkForObjectLetterRed
      D71C   E0 01      CPX #&01
      D71E   D0 0B      BNE &D72B
@@ -3732,205 +3734,205 @@ free          &F106 - &FFF9 , 3828 bytes
      D74F   DF
      D750   EF
 .displayObjectScore
-     D751   A5 77      LDA &77
+     D751   A5 79      LDA &79
      D753   29 F0      AND #&F0
      D755   09 08      ORA #&08
-     D757   85 32      STA &32
-     D759   A5 7C      LDA &7C
+     D757   85 34      STA &34
+     D759   A5 7E      LDA &7E
      D75B   29 F0      AND #&F0
      D75D   09 0A      ORA #&0A
-     D75F   85 33      STA &33
-     D761   A5 3C      LDA &3C
+     D75F   85 35      STA &35
+     D761   A5 3E      LDA &3E
      D763   0A         ASL A
      D764   0A         ASL A
-     D765   65 2E      ADC &2E
+     D765   65 30      ADC &30
      D767   69 00      ADC #&00
-     D769   85 31      STA &31
+     D769   85 33      STA &33
      D76B   60         RTS
 .ladybugKill
      D76C   A2 04      LDX #&04
      D76E   A9 0C      LDA #&0C
 .ladybugKillEnemies
-     D770   95 81      STA &81,X
+     D770   95 83      STA &83,X
      D772   CA         DEX
      D773   D0 FB      BNE &D770
      D775   A9 00      LDA #&00
-     D777   85 44      STA &44
-     D779   85 2F      STA &2F
-     D77B   85 2A      STA &2A
+     D777   85 46      STA &46
+     D779   85 31      STA &31
+     D77B   85 2C      STA &2C
      D77D   20 2C E1   JSR &E12C
      D780   A9 58      LDA #&58
-     D782   85 9B      STA &9B
+     D782   85 9D      STA &9D
      D784   A9 58      LDA #&58
-     D786   85 9C      STA &9C
+     D786   85 9E      STA &9E
      D788   20 79 C3   JSR &C379
      D78B   A9 FF      LDA #&FF
-     D78D   85 26      STA &26
+     D78D   85 28      STA &28
      D78F   F8         SED
      D790   38         SEC
-     D791   A5 14      LDA &14
+     D791   A5 16      LDA &16
      D793   E9 01      SBC #&01
-     D795   85 14      STA &14
+     D795   85 16      STA &16
      D797   D8         CLD
      D798   A9 FF      LDA #&FF
-     D79A   85 3E      STA &3E
-     D79C   85 3F      STA &3F
+     D79A   85 40      STA &40
+     D79C   85 41      STA &41
      D79E   A9 0B      LDA #&0B
      D7A0   4C BB E9   JMP &E9BB
 .ladybugUpdate
-     D7A3   A5 3E      LDA &3E
+     D7A3   A5 40      LDA &40
      D7A5   D0 04      BNE &D7AB
-     D7A7   A5 25      LDA &25
+     D7A7   A5 27      LDA &27
      D7A9   F0 01      BEQ &D7AC
 .ladybugUpdateReturn
      D7AB   60         RTS
 .ladybugUpdateInit
-     D7AC   A5 81      LDA &81
+     D7AC   A5 83      LDA &83
      D7AE   09 04      ORA #&04
-     D7B0   85 81      STA &81
+     D7B0   85 83      STA &83
      D7B2   29 FB      AND #&FB
-     D7B4   85 D4      STA &D4
+     D7B4   85 D6      STA &D6
      D7B6   A9 FF      LDA #&FF
-     D7B8   85 D5      STA &D5
-     D7BA   85 D6      STA &D6
-     D7BC   85 D9      STA &D9
-     D7BE   85 DA      STA &DA
-     D7C0   A5 77      LDA &77
-     D7C2   85 61      STA &61
+     D7B8   85 D7      STA &D7
+     D7BA   85 D8      STA &D8
+     D7BC   85 DB      STA &DB
+     D7BE   85 DC      STA &DC
+     D7C0   A5 79      LDA &79
+     D7C2   85 63      STA &63
      D7C4   29 0F      AND #&0F
      D7C6   49 08      EOR #&08
-     D7C8   85 D7      STA &D7
-     D7CA   A5 7C      LDA &7C
-     D7CC   85 62      STA &62
+     D7C8   85 D9      STA &D9
+     D7CA   A5 7E      LDA &7E
+     D7CC   85 64      STA &64
      D7CE   29 0F      AND #&0F
      D7D0   49 08      EOR #&08
-     D7D2   85 D8      STA &D8
+     D7D2   85 DA      STA &DA
      D7D4   20 5A D9   JSR &D95A
      D7D7   20 3E D6   JSR &D63E
 .ladybugUpdateInput
      D7DA   20 18 C0   JSR &C018
 .ladybugUpdateInputStart
-     D7DD   46 D1      LSR &D1
+     D7DD   46 D3      LSR &D3
 .ladybugUpdateInputLeft
-     D7DF   46 D1      LSR &D1
+     D7DF   46 D3      LSR &D3
      D7E1   90 0E      BCC &D7F1
      D7E3   A2 02      LDX #&02
-     D7E5   A5 D8      LDA &D8
+     D7E5   A5 DA      LDA &DA
      D7E7   D0 04      BNE &D7ED
-     D7E9   86 D5      STX &D5
+     D7E9   86 D7      STX &D7
      D7EB   F0 04      BEQ &D7F1
 .ladybugUpdateInputLeftAlign
-     D7ED   A5 D4      LDA &D4
-     D7EF   85 D6      STA &D6
+     D7ED   A5 D6      LDA &D6
+     D7EF   85 D8      STA &D8
 .ladybugUpdateInputDown
-     D7F1   46 D1      LSR &D1
+     D7F1   46 D3      LSR &D3
      D7F3   90 0E      BCC &D803
      D7F5   A2 01      LDX #&01
-     D7F7   A5 D7      LDA &D7
+     D7F7   A5 D9      LDA &D9
      D7F9   D0 04      BNE &D7FF
-     D7FB   86 D6      STX &D6
+     D7FB   86 D8      STX &D8
      D7FD   F0 04      BEQ &D803
 .ladybugUpdateInputDownAlign
-     D7FF   A5 D4      LDA &D4
-     D801   85 D5      STA &D5
+     D7FF   A5 D6      LDA &D6
+     D801   85 D7      STA &D7
 .ladybugUpdateInputUp
-     D803   46 D1      LSR &D1
+     D803   46 D3      LSR &D3
      D805   90 0E      BCC &D815
      D807   A2 00      LDX #&00
-     D809   A5 D7      LDA &D7
+     D809   A5 D9      LDA &D9
      D80B   D0 04      BNE &D811
-     D80D   86 D6      STX &D6
+     D80D   86 D8      STX &D8
      D80F   F0 04      BEQ &D815
 .ladybugUpdateInputUpAlign
-     D811   A5 D4      LDA &D4
-     D813   85 D5      STA &D5
+     D811   A5 D6      LDA &D6
+     D813   85 D7      STA &D7
 .ladybugUpdateInputRight
-     D815   46 D1      LSR &D1
+     D815   46 D3      LSR &D3
      D817   90 0E      BCC &D827
      D819   A2 03      LDX #&03
-     D81B   A5 D8      LDA &D8
+     D81B   A5 DA      LDA &DA
      D81D   D0 04      BNE &D823
-     D81F   86 D5      STX &D5
+     D81F   86 D7      STX &D7
      D821   F0 04      BEQ &D827
 .ladybugUpdateInputRightAlign
-     D823   A5 D4      LDA &D4
-     D825   85 D6      STA &D6
+     D823   A5 D6      LDA &D6
+     D825   85 D8      STA &D8
 .ladybugUpdateCheckGrid
-     D827   A5 D7      LDA &D7
-     D829   05 D8      ORA &D8
+     D827   A5 D9      LDA &D9
+     D829   05 DA      ORA &DA
      D82B   F0 15      BEQ &D842
 .ladybugUpdateOffGridX
-     D82D   A6 D5      LDX &D5
+     D82D   A6 D7      LDX &D7
      D82F   30 02      BMI &D833
      D831   10 04      BPL &D837
 .ladybugUpdateOffGridY
-     D833   A6 D6      LDX &D6
+     D833   A6 D8      LDX &D8
      D835   30 0A      BMI &D841
 .ladybugUpdateNewDirection
-     D837   A5 81      LDA &81
+     D837   A5 83      LDA &83
      D839   29 08      AND #&08
-     D83B   86 81      STX &81
-     D83D   05 81      ORA &81
-     D83F   85 81      STA &81
+     D83B   86 83      STX &83
+     D83D   05 83      ORA &83
+     D83F   85 83      STA &83
 .ladybugUpdateExit
      D841   60         RTS
 .ladybugUpdateOnGrid
 .ladybugUpdateOnGridX
-     D842   A6 D5      LDX &D5
+     D842   A6 D7      LDX &D7
      D844   30 0B      BMI &D851
      D846   20 3D D9   JSR &D93D
-     D849   84 D9      STY &D9
+     D849   84 DB      STY &DB
      D84B   D0 04      BNE &D851
      D84D   A9 FF      LDA #&FF
-     D84F   85 D9      STA &D9
+     D84F   85 DB      STA &DB
 .ladybugUpdateOnGridY
-     D851   A6 D6      LDX &D6
+     D851   A6 D8      LDX &D8
      D853   30 0B      BMI &D860
      D855   20 3D D9   JSR &D93D
-     D858   84 DA      STY &DA
+     D858   84 DC      STY &DC
      D85A   D0 04      BNE &D860
      D85C   A9 FF      LDA #&FF
-     D85E   85 DA      STA &DA
+     D85E   85 DC      STA &DC
 .ladybugUpdateCheckDualTile
-     D860   A5 D9      LDA &D9
+     D860   A5 DB      LDA &DB
      D862   C9 FF      CMP #&FF
      D864   F0 2A      BEQ &D890
-     D866   A5 DA      LDA &DA
+     D866   A5 DC      LDA &DC
      D868   C9 FF      CMP #&FF
      D86A   F0 14      BEQ &D880
 .ladybugUpdateCheckDualTileX
-     D86C   A5 D5      LDA &D5
-     D86E   C5 D4      CMP &D4
+     D86C   A5 D7      LDA &D7
+     D86E   C5 D6      CMP &D6
      D870   D0 04      BNE &D876
      D872   A9 FF      LDA #&FF
-     D874   85 D9      STA &D9
+     D874   85 DB      STA &DB
 .ladybugUpdateCheckDualTileY
-     D876   A5 D6      LDA &D6
-     D878   C5 D4      CMP &D4
+     D876   A5 D8      LDA &D8
+     D878   C5 D6      CMP &D6
      D87A   D0 04      BNE &D880
      D87C   A9 FF      LDA #&FF
-     D87E   85 DA      STA &DA
+     D87E   85 DC      STA &DC
 .ladybugUpdateCheckTileX
-     D880   A5 D9      LDA &D9
+     D880   A5 DB      LDA &DB
      D882   C9 FF      CMP #&FF
      D884   F0 0A      BEQ &D890
-     D886   85 DB      STA &DB
-     D888   A6 D5      LDX &D5
+     D886   85 DD      STA &DD
+     D888   A6 D7      LDX &D7
      D88A   20 37 D8   JSR &D837
      D88D   4C 9D D8   JMP &D89D
 .ladybugUpdateCheckTileY
-     D890   A5 DA      LDA &DA
+     D890   A5 DC      LDA &DC
      D892   C9 FF      CMP #&FF
      D894   F0 AB      BEQ &D841
-     D896   85 DB      STA &DB
-     D898   A6 D6      LDX &D6
+     D896   85 DD      STA &DD
+     D898   A6 D8      LDX &D8
      D89A   20 37 D8   JSR &D837
 .ladybugUpdateTurnstile
-     D89D   A5 DB      LDA &DB
+     D89D   A5 DD      LDA &DD
      D89F   29 C0      AND #&C0
      D8A1   C9 80      CMP #&80
      D8A3   D0 9C      BNE &D841
-     D8A5   A5 DB      LDA &DB
+     D8A5   A5 DD      LDA &DD
      D8A7   A0 00      LDY #&00
      D8A9   F0 07      BEQ &D8B2
      D8AB   C8         INY
@@ -3939,60 +3941,60 @@ free          &F106 - &FFF9 , 3828 bytes
      D8AF   F0 01      BEQ &D8B2
      D8B1   C8         INY
 .ladybugUpdateTurnstilePush
-     D8B2   84 DB      STY &DB
+     D8B2   84 DD      STY &DD
      D8B4   8A         TXA
      D8B5   29 03      AND #&03
      D8B7   0A         ASL A
      D8B8   0A         ASL A
-     D8B9   05 DB      ORA &DB
+     D8B9   05 DD      ORA &DD
      D8BB   A8         TAY
-     D8BC   A5 77      LDA &77
+     D8BC   A5 79      LDA &79
      D8BE   18         CLC
      D8BF   79 1D D9   ADC &D91D,Y
-     D8C2   85 61      STA &61
-     D8C4   A5 7C      LDA &7C
+     D8C2   85 63      STA &63
+     D8C4   A5 7E      LDA &7E
      D8C6   18         CLC
      D8C7   79 2D D9   ADC &D92D,Y
-     D8CA   85 62      STA &62
+     D8CA   85 64      STA &64
      D8CC   20 5A D9   JSR &D95A
      D8CF   AD CB E1   LDA &E1CB
-     D8D2   85 5E      STA &5E
+     D8D2   85 60      STA &60
      D8D4   AD CC E1   LDA &E1CC
-     D8D7   85 5F      STA &5F
+     D8D7   85 61      STA &61
      D8D9   8A         TXA
      D8DA   29 02      AND #&02
      D8DC   D0 1E      BNE &D8FC
 .ladybugUpdateTurnstileVertical
      D8DE   A0 01      LDY #&01
-     D8E0   91 65      STA (&65),Y
+     D8E0   91 67      STA (&67),Y
      D8E2   A9 DC      LDA #&DC
      D8E4   A0 18      LDY #&18
-     D8E6   91 65      STA (&65),Y
+     D8E6   91 67      STA (&67),Y
      D8E8   A0 2F      LDY #&2F
-     D8EA   91 65      STA (&65),Y
+     D8EA   91 67      STA (&67),Y
      D8EC   A9 00      LDA #&00
      D8EE   A0 17      LDY #&17
-     D8F0   91 65      STA (&65),Y
+     D8F0   91 67      STA (&67),Y
      D8F2   A0 19      LDY #&19
-     D8F4   91 65      STA (&65),Y
+     D8F4   91 67      STA (&67),Y
      D8F6   A9 00      LDA #&00
-     D8F8   85 60      STA &60
+     D8F8   85 62      STA &62
      D8FA   F0 1C      BEQ &D918
 .ladybugUpdateTurnstileHorizontal
      D8FC   A0 17      LDY #&17
-     D8FE   91 65      STA (&65),Y
+     D8FE   91 67      STA (&67),Y
      D900   A9 DD      LDA #&DD
      D902   A0 18      LDY #&18
-     D904   91 65      STA (&65),Y
+     D904   91 67      STA (&67),Y
      D906   A0 19      LDY #&19
-     D908   91 65      STA (&65),Y
+     D908   91 67      STA (&67),Y
      D90A   A9 00      LDA #&00
      D90C   A0 01      LDY #&01
-     D90E   91 65      STA (&65),Y
+     D90E   91 67      STA (&67),Y
      D910   A0 2F      LDY #&2F
-     D912   91 65      STA (&65),Y
+     D912   91 67      STA (&67),Y
      D914   A9 01      LDA #&01
-     D916   85 60      STA &60
+     D916   85 62      STA &62
 .ladybugUpdateTurnstileExit
      D918   A9 05      LDA #&05
      D91A   4C BB E9   JMP &E9BB
@@ -4032,7 +4034,7 @@ free          &F106 - &FFF9 , 3828 bytes
      D93C   00
 .ladybugUpdateCheckPath
      D93D   BC 59 C1   LDY &C159,X
-     D940   B1 65      LDA (&65),Y
+     D940   B1 67      LDA (&67),Y
      D942   A8         TAY
      D943   29 C0      AND #&C0
      D945   49 C0      EOR #&C0
@@ -4047,9 +4049,9 @@ free          &F106 - &FFF9 , 3828 bytes
      D956   8D CC E1   STA &E1CC
      D959   60         RTS
 .spriteToAddr
-     D95A   86 63      STX &63
-     D95C   84 64      STY &64
-     D95E   A5 62      LDA &62
+     D95A   86 65      STX &65
+     D95C   84 66      STY &66
+     D95E   A5 64      LDA &64
      D960   18         CLC
      D961   69 04      ADC #&04
      D963   4A         LSR A
@@ -4057,7 +4059,7 @@ free          &F106 - &FFF9 , 3828 bytes
      D965   4A         LSR A
      D966   A8         TAY
      D967   88         DEY
-     D968   A5 61      LDA &61
+     D968   A5 63      LDA &63
      D96A   18         CLC
      D96B   69 04      ADC #&04
      D96D   4A         LSR A
@@ -4068,10 +4070,10 @@ free          &F106 - &FFF9 , 3828 bytes
      D972   8A         TXA
      D973   18         CLC
      D974   79 B7 DB   ADC &DBB7,Y
-     D977   85 65      STA &65
+     D977   85 67      STA &67
      D979   B9 CE DB   LDA &DBCE,Y
      D97C   69 00      ADC #&00
-     D97E   85 66      STA &66
+     D97E   85 68      STA &68
      D980   18         CLC
      D981   BD D9 DA   LDA &DAD9,X
      D984   79 A7 DA   ADC &DAA7,Y
@@ -4079,16 +4081,16 @@ free          &F106 - &FFF9 , 3828 bytes
      D98A   BD F0 DA   LDA &DAF0,X
      D98D   79 C0 DA   ADC &DAC0,Y
      D990   8D CC E1   STA &E1CC
-     D993   A4 64      LDY &64
-     D995   A6 63      LDX &63
+     D993   A4 66      LDY &66
+     D995   A6 65      LDX &65
      D997   60         RTS
 .highScoreFirstPlaceUpdate
      D998   AD 00 03   LDA &0300
-     D99B   85 11      STA &11
+     D99B   85 13      STA &13
      D99D   AD 01 03   LDA &0301
-     D9A0   85 12      STA &12
+     D9A0   85 14      STA &14
      D9A2   AD 02 03   LDA &0302
-     D9A5   85 13      STA &13
+     D9A5   85 15      STA &15
      D9A7   4C 0C E2   JMP &E20C
 .readKey
      D9AA   60         RTS
@@ -4572,23 +4574,23 @@ free          &F106 - &FFF9 , 3828 bytes
 .drawChr
      E11A   60         RTS
 .drawcenterScore
-     E11B   A5 30      LDA &30
+     E11B   A5 32      LDA &32
      E11D   F0 0C      BEQ &E12B
      E11F   A9 70      LDA #&70
      E121   8D A1 E3   STA &E3A1
      E124   A9 22      LDA #&22
      E126   8D A2 E3   STA &E3A2
-     E129   A5 17      LDA &17
+     E129   A5 19      LDA &19
 .drawcenterScoreExit
      E12B   60         RTS
 .drawPlayfieldLowerDiamond
      E12C   60         RTS
 .drawObjectScore
-     E12D   A5 32      LDA &32
-     E12F   85 9B      STA &9B
-     E131   A5 33      LDA &33
-     E133   85 9C      STA &9C
-     E135   A5 31      LDA &31
+     E12D   A5 34      LDA &34
+     E12F   85 9D      STA &9D
+     E131   A5 35      LDA &35
+     E133   85 9E      STA &9E
+     E135   A5 33      LDA &33
      E137   F0 00      BEQ &E139
 .drawObjectScoreExit
      E139   60         RTS
@@ -4596,7 +4598,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E13A   A9 18      LDA #&18
      E13C   4C B6 E3   JMP &E3B6
 .drawScore
-     E13F   A9 0E      LDA #&0E
+     E13F   A9 10      LDA #&10
      E141   85 09      STA &09
      E143   A9 23      LDA #&23
      E145   8D 06 20   STA &2006
@@ -4618,7 +4620,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E166   8D 07 20   STA &2007
      E169   60         RTS
 .drawHighScore
-     E16A   A9 11      LDA #&11
+     E16A   A9 13      LDA #&13
      E16C   85 09      STA &09
      E16E   A9 23      LDA #&23
      E170   8D 06 20   STA &2006
@@ -4626,8 +4628,8 @@ free          &F106 - &FFF9 , 3828 bytes
      E175   8D 06 20   STA &2006
      E178   4C 4D E1   JMP &E14D
 .drawExtraTile
-     E17B   85 A9      STA &A9
-     E17D   84 AA      STY &AA
+     E17B   85 AB      STA &AB
+     E17D   84 AC      STY &AC
      E17F   A8         TAY
      E180   B9 A5 DA   LDA &DAA5,Y
      E183   8D CB E1   STA &E1CB
@@ -4637,8 +4639,8 @@ free          &F106 - &FFF9 , 3828 bytes
      E18E   8D CB E1   STA &E1CB
      E191   D0 37      BNE &E1CA
 .drawMapTile4Pixel
-     E193   85 A9      STA &A9
-     E195   84 AA      STY &AA
+     E193   85 AB      STA &AB
+     E195   84 AC      STY &AC
      E197   29 3F      AND #&3F
 .drawMapTileCalcAddr4pixel
      E199   A8         TAY
@@ -4650,8 +4652,8 @@ free          &F106 - &FFF9 , 3828 bytes
      E1A8   8D CB E1   STA &E1CB
      E1AB   4C CA E1   JMP &E1CA
 .drawMapTile
-     E1AE   85 A9      STA &A9
-     E1B0   84 AA      STY &AA
+     E1AE   85 AB      STA &AB
+     E1B0   84 AC      STY &AC
      E1B2   29 3F      AND #&3F
 .drawMapTileCalcAddr
      E1B4   C9 48      CMP #&48
@@ -4678,8 +4680,8 @@ free          &F106 - &FFF9 , 3828 bytes
      E1D9   90 03      BCC &E1DE
      E1DB   EE CC E1   INC &E1CC
 .drawMapTileExit
-     E1DE   A4 AA      LDY &AA
-     E1E0   A5 A9      LDA &A9
+     E1DE   A4 AC      LDY &AC
+     E1E0   A5 AB      LDA &AB
      E1E2   60         RTS
 .drawObjectTile
      E1E3   38         SEC
@@ -4707,7 +4709,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E20F   20 29 E8   JSR &E829
      E212   26 23
      E214   FF
-     E215   A5 17      LDA &17
+     E215   A5 19      LDA &19
      E217   20 39 E9   JSR &E939
      E21A   A9 00      LDA #&00
      E21C   20 39 E9   JSR &E939
@@ -4717,7 +4719,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E225   FF
      E226   A9 FF      LDA #&FF
      E228   85 04      STA &04
-     E22A   A5 15      LDA &15
+     E22A   A5 17      LDA &17
      E22C   20 39 E9   JSR &E939
      E22F   20 3F E1   JSR &E13F
      E232   20 6A E1   JSR &E16A
@@ -4734,9 +4736,9 @@ free          &F106 - &FFF9 , 3828 bytes
      E24D   46 23
      E24F   FF
      E250   A9 03      LDA #&03
-     E252   85 57      STA &57
+     E252   85 59      STA &59
      E254   A9 03      LDA #&03
-     E256   85 58      STA &58
+     E256   85 5A      STA &5A
      E258   4C 5B E8   JMP &E85B
 .drawPlayfieldLowerLives
      E25B   A9 23      LDA #&23
@@ -4745,26 +4747,26 @@ free          &F106 - &FFF9 , 3828 bytes
      E262   8D 06 20   STA &2006
      E265   A9 FF      LDA #&FF
      E267   85 04      STA &04
-     E269   A5 14      LDA &14
+     E269   A5 16      LDA &16
      E26B   4C 39 E9   JMP &E939
 .drawPlayfieldMiddle
      E26E   A9 60      LDA #&60
-     E270   85 50      STA &50
+     E270   85 52      STA &52
      E272   A9 03      LDA #&03
-     E274   85 51      STA &51
+     E274   85 53      STA &53
      E276   A9 40      LDA #&40
-     E278   85 52      STA &52
+     E278   85 54      STA &54
      E27A   A9 20      LDA #&20
-     E27C   85 53      STA &53
+     E27C   85 55      STA &55
      E27E   A2 17      LDX #&17
 .drawPlayfieldMiddleRowLoop
-     E280   A5 53      LDA &53
+     E280   A5 55      LDA &55
      E282   8D 06 20   STA &2006
-     E285   A5 52      LDA &52
+     E285   A5 54      LDA &54
      E287   8D 06 20   STA &2006
      E28A   A0 00      LDY #&00
 .drawPlayfieldMiddleColumnLoop
-     E28C   B1 50      LDA (&50),Y
+     E28C   B1 52      LDA (&52),Y
      E28E   10 02      BPL &E292
      E290   29 3F      AND #&3F
 .drawPlayfieldMiddleColumnTile
@@ -4774,43 +4776,43 @@ free          &F106 - &FFF9 , 3828 bytes
      E298   D0 F2      BNE &E28C
      E29A   98         TYA
      E29B   18         CLC
-     E29C   65 50      ADC &50
-     E29E   85 50      STA &50
+     E29C   65 52      ADC &52
+     E29E   85 52      STA &52
      E2A0   90 02      BCC &E2A4
-     E2A2   E6 51      INC &51
+     E2A2   E6 53      INC &53
 .drawPlayfieldMiddleNext
      E2A4   A9 20      LDA #&20
      E2A6   18         CLC
-     E2A7   65 52      ADC &52
-     E2A9   85 52      STA &52
+     E2A7   65 54      ADC &54
+     E2A9   85 54      STA &54
      E2AB   90 02      BCC &E2AF
-     E2AD   E6 53      INC &53
+     E2AD   E6 55      INC &55
 .drawPlayfieldMiddleNextRow
      E2AF   CA         DEX
      E2B0   D0 CE      BNE &E280
      E2B2   60         RTS
 .drawBonusItemCenter
-     E2B3   A5 2F      LDA &2F
+     E2B3   A5 31      LDA &31
      E2B5   D0 01      BNE &E2B8
      E2B7   60         RTS
 .drawBonusItemCenterActive
      E2B8   A9 58      LDA #&58
-     E2BA   85 9B      STA &9B
+     E2BA   85 9D      STA &9D
      E2BC   A9 5A      LDA #&5A
-     E2BE   85 9C      STA &9C
-     E2C0   A5 2A      LDA &2A
+     E2BE   85 9E      STA &9E
+     E2C0   A5 2C      LDA &2C
      E2C2   F0 0A      BEQ &E2CE
-     E2C4   A5 15      LDA &15
+     E2C4   A5 17      LDA &17
      E2C6   C9 06      CMP #&06
      E2C8   90 04      BCC &E2CE
      E2CA   A9 12      LDA #&12
      E2CC   D0 02      BNE &E2D0
 .drawBonusItemVegetable
-     E2CE   A5 16      LDA &16
+     E2CE   A5 18      LDA &18
 .drawSprite10x10
-     E2D0   85 9A      STA &9A
-     E2D2   86 9F      STX &9F
-     E2D4   84 A0      STY &A0
+     E2D0   85 9C      STA &9C
+     E2D2   86 A1      STX &A1
+     E2D4   84 A2      STY &A2
      E2D6   A9 00      LDA #&00
      E2D8   8D 42 E3   STA &E342
      E2DB   A9 0A      LDA #&0A
@@ -4818,11 +4820,11 @@ free          &F106 - &FFF9 , 3828 bytes
      E2E0   8D 66 E3   STA &E366
      E2E3   8D 5E E3   STA &E35E
      E2E6   A9 32      LDA #&32
-     E2E8   85 5D      STA &5D
+     E2E8   85 5F      STA &5F
      E2EA   D0 34      BNE &E320
 .drawSprite
-     E2EC   86 9F      STX &9F
-     E2EE   84 A0      STY &A0
+     E2EC   86 A1      STX &A1
+     E2EE   84 A2      STY &A2
      E2F0   A9 00      LDA #&00
      E2F2   8D 42 E3   STA &E342
      E2F5   A9 0E      LDA #&0E
@@ -4830,11 +4832,11 @@ free          &F106 - &FFF9 , 3828 bytes
      E2FA   8D 66 E3   STA &E366
      E2FD   8D 5E E3   STA &E35E
      E300   A9 46      LDA #&46
-     E302   85 5D      STA &5D
+     E302   85 5F      STA &5F
      E304   D0 1A      BNE &E320
 .drawSpriteFlipped
-     E306   86 9F      STX &9F
-     E308   84 A0      STY &A0
+     E306   86 A1      STX &A1
+     E308   84 A2      STY &A2
      E30A   A9 0D      LDA #&0D
      E30C   8D 42 E3   STA &E342
      E30F   A9 FF      LDA #&FF
@@ -4843,22 +4845,22 @@ free          &F106 - &FFF9 , 3828 bytes
      E316   8D 66 E3   STA &E366
      E319   8D 5E E3   STA &E35E
      E31C   A9 46      LDA #&46
-     E31E   85 5D      STA &5D
+     E31E   85 5F      STA &5F
 .drawSpriteGetAddr
      E320   20 5D D3   JSR &D35D
-     E323   A5 9A      LDA &9A
+     E323   A5 9C      LDA &9C
      E325   A8         TAY
      E326   B9 EF DB   LDA &DBEF,Y
      E329   8D 42 E3   STA &E342
      E32C   B9 EF DB   LDA &DBEF,Y
      E32F   8D 43 E3   STA &E343
 .drawSpriteColumn
-     E332   A5 9C      LDA &9C
+     E332   A5 9E      LDA &9E
      E334   29 07      AND #&07
      E336   A8         TAY
-     E337   A5 9D      LDA &9D
+     E337   A5 9F      LDA &9F
      E339   8D 42 E3   STA &E342
-     E33C   A5 9E      LDA &9E
+     E33C   A5 A0      LDA &A0
      E33E   8D 43 E3   STA &E343
 .drawSpriteColumnVinit
 .drawSpriteRead
@@ -4877,7 +4879,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E355   8D 43 E3   STA &E343
      E358   A0 00      LDY #&00
 .drawSpriteCount
-     E35A   C6 5D      DEC &5D
+     E35A   C6 5F      DEC &5F
      E35C   F0 1C      BEQ &E37A
 .drawSpriteNextLineInstruction
      E35E   EA         NOP
@@ -4891,15 +4893,15 @@ free          &F106 - &FFF9 , 3828 bytes
      E36A   EE 43 E3   INC &E343
 .drawSpriteColumnTileHeightNext
      E36D   18         CLC
-     E36E   A5 9D      LDA &9D
+     E36E   A5 9F      LDA &9F
      E370   69 08      ADC #&08
-     E372   85 9D      STA &9D
+     E372   85 9F      STA &9F
      E374   90 BC      BCC &E332
-     E376   E6 9E      INC &9E
+     E376   E6 A0      INC &A0
      E378   10 B8      BPL &E332
 .drawSpriteExit
-     E37A   A6 9F      LDX &9F
-     E37C   A4 A0      LDY &A0
+     E37A   A6 A1      LDX &A1
+     E37C   A4 A2      LDY &A2
      E37E   60         RTS
 .drawHexMini
      E37F   48         PHA
@@ -4911,8 +4913,8 @@ free          &F106 - &FFF9 , 3828 bytes
      E387   68         PLA
      E388   29 0F      AND #&0F
 .drawChrMini
-     E38A   86 5B      STX &5B
-     E38C   84 5C      STY &5C
+     E38A   86 5D      STX &5D
+     E38C   84 5E      STY &5E
      E38E   0A         ASL A
      E38F   0A         ASL A
      E390   0A         ASL A
@@ -4934,8 +4936,8 @@ free          &F106 - &FFF9 , 3828 bytes
      E3AC   90 03      BCC &E3B1
      E3AE   EE A2 E3   INC &E3A2
 .drawChrMiniExit
-     E3B1   A4 5C      LDY &5C
-     E3B3   A6 5B      LDX &5B
+     E3B1   A4 5E      LDY &5E
+     E3B3   A6 5D      LDX &5D
      E3B5   60         RTS
 .drawMapTileAddrAdvance
      E3B6   18         CLC
@@ -5014,7 +5016,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E445   59
 .mainMenuDraw
      E446   A9 3C      LDA #&3C
-     E448   85 1F      STA &1F
+     E448   85 21      STA &21
      E44A   20 31 C5   JSR &C531
      E44D   20 29 CD   JSR &CD29
      E450   A9 02      LDA #&02
@@ -5024,7 +5026,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E45B   4C DC CE   JMP &CEDC
 .drawScoreTable
      E45E   A9 5A      LDA #&5A
-     E460   85 1F      STA &1F
+     E460   85 21      STA &21
      E462   A9 FF      LDA #&FF
      E464   85 08      STA &08
      E466   20 31 C5   JSR &C531
@@ -5046,22 +5048,22 @@ free          &F106 - &FFF9 , 3828 bytes
      E48B   FF
      E48C   A2 08      LDX #&08
      E48E   A9 00      LDA #&00
-     E490   85 23      STA &23
+     E490   85 25      STA &25
      E492   A9 03      LDA #&03
-     E494   85 24      STA &24
+     E494   85 26      STA &26
 .drawScoreTableLoop
      E496   20 FD E4   JSR &E4FD
      E499   A9 20      LDA #&20
      E49B   20 1A E1   JSR &E11A
 .drawScoreTableName
      E49E   A9 CC      LDA #&CC
-     E4A0   85 5A      STA &5A
-     E4A2   A5 23      LDA &23
+     E4A0   85 5C      STA &5C
+     E4A2   A5 25      LDA &25
      E4A4   18         CLC
      E4A5   69 03      ADC #&03
-     E4A7   85 57      STA &57
-     E4A9   A5 24      LDA &24
-     E4AB   85 58      STA &58
+     E4A7   85 59      STA &59
+     E4A9   A5 26      LDA &26
+     E4AB   85 5A      STA &5A
      E4AD   20 5B E8   JSR &E85B
      E4B0   AD 9F E4   LDA &E49F
      E4B3   49 03      EOR #&03
@@ -5073,16 +5075,16 @@ free          &F106 - &FFF9 , 3828 bytes
      E4C1   AD 1B E1   LDA &E11B
      E4C4   69 02      ADC #&02
      E4C6   8D 1B E1   STA &E11B
-     E4C9   A5 23      LDA &23
+     E4C9   A5 25      LDA &25
      E4CB   18         CLC
      E4CC   69 0E      ADC #&0E
-     E4CE   85 23      STA &23
+     E4CE   85 25      STA &25
      E4D0   CA         DEX
      E4D1   D0 C3      BNE &E496
      E4D3   20 29 E8   JSR &E829
      E4D6   52 23
 .drawScoreTableRelease
-     E4D8   A5 1F      LDA &1F
+     E4D8   A5 21      LDA &21
      E4DA   F0 14      BEQ &E4F0
      E4DC   20 3D E5   JSR &E53D
      E4DF   D0 F7      BNE &E4D8
@@ -5092,11 +5094,11 @@ free          &F106 - &FFF9 , 3828 bytes
      E4E6   F0 08      BEQ &E4F0
      E4E8   C9 20      CMP #&20
      E4EA   F0 04      BEQ &E4F0
-     E4EC   A5 1F      LDA &1F
+     E4EC   A5 21      LDA &21
      E4EE   D0 F1      BNE &E4E1
 .drawScoreTableExit
      E4F0   20 9A E9   JSR &E99A
-     E4F3   A5 1F      LDA &1F
+     E4F3   A5 21      LDA &21
      E4F5   D0 01      BNE &E4F8
      E4F7   60         RTS
 .drawScoreTableExitSound
@@ -5104,13 +5106,13 @@ free          &F106 - &FFF9 , 3828 bytes
      E4FA   4C BB E9   JMP &E9BB
 .drawScoreTableBlanking
      E4FD   A9 00      LDA #&00
-     E4FF   85 CC      STA &CC
+     E4FF   85 CE      STA &CE
      E501   A0 02      LDY #&02
 .drawScoreTableBlankingColor
      E503   A9 F0      LDA #&F0
-     E505   85 5A      STA &5A
+     E505   85 5C      STA &5C
 .drawScoreTableBlankingPrint
-     E507   B1 23      LDA (&23),Y
+     E507   B1 25      LDA (&25),Y
      E509   48         PHA
      E50A   4A         LSR A
      E50B   4A         LSR A
@@ -5130,7 +5132,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E527   60         RTS
 .drawScoreTableBlankingDigit
      E528   D0 09      BNE &E533
-     E52A   24 CC      BIT &CC
+     E52A   24 CE      BIT &CE
      E52C   30 05      BMI &E533
      E52E   A9 20      LDA #&20
      E530   4C 1A E1   JMP &E11A
@@ -5138,7 +5140,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E533   09 30      ORA #&30
      E535   20 1A E1   JSR &E11A
      E538   A9 FF      LDA #&FF
-     E53A   85 CC      STA &CC
+     E53A   85 CE      STA &CE
      E53C   60         RTS
 .drawScoreTableFunctions
      E53D   20 F0 C0   JSR &C0F0
@@ -5146,11 +5148,11 @@ free          &F106 - &FFF9 , 3828 bytes
      E543   20 B8 D3   JSR &D3B8
      E546   20 1F D6   JSR &D61F
      E549   20 2C C1   JSR &C12C
-     E54C   A5 D1      LDA &D1
+     E54C   A5 D3      LDA &D3
      E54E   60         RTS
 .drawLevelIntro
      E54F   A9 5A      LDA #&5A
-     E551   85 1E      STA &1E
+     E551   85 20      STA &20
      E553   20 31 C5   JSR &C531
      E556   A9 F1      LDA #&F1
      E558   20 B8 D3   JSR &D3B8
@@ -5160,24 +5162,24 @@ free          &F106 - &FFF9 , 3828 bytes
      E561   35 2E 3F ...
      E567   05
      E568   FF
-     E569   A5 15      LDA &15
+     E569   A5 17      LDA &17
      E56B   20 39 E9   JSR &E939
      E56E   A9 48      LDA #&48
-     E570   85 9B      STA &9B
+     E570   85 9D      STA &9D
      E572   A9 2A      LDA #&2A
-     E574   85 9C      STA &9C
+     E574   85 9E      STA &9E
      E576   20 CE E2   JSR &E2CE
      E579   20 29 E8   JSR &E829
      E57C   BA 21
      E57E   07
      E57F   FF
-     E580   A5 17      LDA &17
+     E580   A5 19      LDA &19
      E582   20 39 E9   JSR &E939
      E585   A9 00      LDA #&00
      E587   20 39 E9   JSR &E939
      E58A   A9 0F      LDA #&0F
-     E58C   85 5A      STA &5A
-     E58E   A5 16      LDA &16
+     E58C   85 5C      STA &5C
+     E58E   A5 18      LDA &18
      E590   0A         ASL A
      E591   0A         ASL A
      E592   AA         TAX
@@ -5186,15 +5188,15 @@ free          &F106 - &FFF9 , 3828 bytes
      E599   BD 5A DA   LDA &DA5A,X
      E59C   8D 1B E1   STA &E11B
      E59F   BD 5B DA   LDA &DA5B,X
-     E5A2   85 57      STA &57
+     E5A2   85 59      STA &59
      E5A4   BD 5C DA   LDA &DA5C,X
-     E5A7   85 58      STA &58
+     E5A7   85 5A      STA &5A
      E5A9   20 5B E8   JSR &E85B
      E5AC   A9 80      LDA #&80
      E5AE   8D CB E1   STA &E1CB
      E5B1   A9 22      LDA #&22
      E5B3   8D CC E1   STA &E1CC
-     E5B6   A6 36      LDX &36
+     E5B6   A6 38      LDX &38
 .drawLevelIntroSkullAddr
      E5B8   38         SEC
      E5B9   AD CB E1   LDA &E1CB
@@ -5205,7 +5207,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E5C6   8D CC E1   STA &E1CC
      E5C9   CA         DEX
      E5CA   D0 EC      BNE &E5B8
-     E5CC   A6 36      LDX &36
+     E5CC   A6 38      LDX &38
 .drawLevelIntroSkullImg
      E5CE   A9 52      LDA #&52
      E5D0   20 3A E1   JSR &E13A
@@ -5217,7 +5219,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E5DD   8D CC E1   STA &E1CC
      E5E0   A2 02      LDX #&02
 .drawLevelIntroLettersImg
-     E5E2   B5 37      LDA &37,X
+     E5E2   B5 39      LDA &39,X
      E5E4   20 3A E1   JSR &E13A
      E5E7   CA         DEX
      E5E8   10 F8      BPL &E5E2
@@ -5231,7 +5233,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E5F8   20 3A E1   JSR &E13A
      E5FB   CA         DEX
      E5FC   D0 F8      BNE &E5F6
-     E5FE   A5 3A      LDA &3A
+     E5FE   A5 3C      LDA &3C
      E600   F0 17      BEQ &E619
      E602   20 29 E8   JSR &E829
      E605   2A 23
@@ -5239,7 +5241,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E608   3C 31 32 ...
      E60F   07
      E610   FF
-     E611   A5 3A      LDA &3A
+     E611   A5 3C      LDA &3C
      E613   20 39 E9   JSR &E939
      E616   4C 29 E6   JMP &E629
 .drawLevelIntroGoodLuck
@@ -5254,7 +5256,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E62F   20 B8 D3   JSR &D3B8
      E632   20 1F D6   JSR &D61F
      E635   20 3F E1   JSR &E13F
-     E638   A5 1E      LDA &1E
+     E638   A5 20      LDA &20
      E63A   D0 ED      BNE &E629
      E63C   60         RTS
 .drawBonusGraphicsList
@@ -5275,7 +5277,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E659   10 23
      E65B   20 23
 .drawBonusGraphics
-     E65D   A5 2C      LDA &2C
+     E65D   A5 2E      LDA &2E
      E65F   F0 21      BEQ &E682
      E661   A9 E6      LDA #&E6
      E663   A9 F8      LDA #&F8
@@ -5308,12 +5310,12 @@ free          &F106 - &FFF9 , 3828 bytes
      E699   60         RTS
 .drawBonusScreen
      E69A   A9 D2      LDA #&D2
-     E69C   85 1E      STA &1E
+     E69C   85 20      STA &20
      E69E   20 31 C5   JSR &C531
      E6A1   20 5D E6   JSR &E65D
      E6A4   A0 0F      LDY #&0F
      E6A6   20 02 E8   JSR &E802
-     E6A9   A5 2C      LDA &2C
+     E6A9   A5 2E      LDA &2E
      E6AB   D0 03      BNE &E6B0
      E6AD   4C 1B E7   JMP &E71B
 .drawBonusScreenSpecialActive
@@ -5364,7 +5366,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E716   A9 01      LDA #&01
      E718   4C DF E7   JMP &E7DF
 .drawBonusScreenExtra
-     E71B   A5 2D      LDA &2D
+     E71B   A5 2F      LDA &2F
      E71D   F0 35      BEQ &E754
      E71F   20 29 E8   JSR &E829
      E722   EA 22
@@ -5384,7 +5386,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E74F   A9 02      LDA #&02
      E751   4C DF E7   JMP &E7DF
 .drawBonusScreenDiamond
-     E754   A5 2B      LDA &2B
+     E754   A5 2D      LDA &2D
      E756   D0 03      BNE &E75B
      E758   4C 01 E8   JMP &E801
 .drawBonusScreenDiamondGraphics
@@ -5458,7 +5460,7 @@ free          &F106 - &FFF9 , 3828 bytes
      E7F4   20 E3 C7   JSR &C7E3
      E7F7   20 1F D6   JSR &D61F
      E7FA   20 3F E1   JSR &E13F
-     E7FD   A5 1E      LDA &1E
+     E7FD   A5 20      LDA &20
      E7FF   D0 E1      BNE &E7E2
 .drawBonusScreenExit
      E801   60         RTS
@@ -5477,42 +5479,42 @@ free          &F106 - &FFF9 , 3828 bytes
      E827   FF
      E828   60         RTS
 .drawString
-     E829   84 54      STY &54
+     E829   84 56      STY &56
      E82B   68         PLA
      E82C   18         CLC
      E82D   69 01      ADC #&01
-     E82F   85 57      STA &57
+     E82F   85 59      STA &59
      E831   68         PLA
      E832   69 00      ADC #&00
-     E834   85 58      STA &58
+     E834   85 5A      STA &5A
      E836   A0 00      LDY #&00
-     E838   B1 57      LDA (&57),Y
+     E838   B1 59      LDA (&59),Y
      E83A   48         PHA
      E83B   C8         INY
-     E83C   B1 57      LDA (&57),Y
+     E83C   B1 59      LDA (&59),Y
      E83E   8D 06 20   STA &2006
      E841   68         PLA
      E842   8D 06 20   STA &2006
      E845   98         TYA
      E846   38         SEC
-     E847   65 57      ADC &57
-     E849   85 57      STA &57
+     E847   65 59      ADC &59
+     E849   85 59      STA &59
      E84B   90 02      BCC &E84F
-     E84D   E6 58      INC &58
+     E84D   E6 5A      INC &5A
 .drawStringText
      E84F   20 5B E8   JSR &E85B
-     E852   A4 54      LDY &54
-     E854   A5 58      LDA &58
+     E852   A4 56      LDY &56
+     E854   A5 5A      LDA &5A
      E856   48         PHA
-     E857   A5 57      LDA &57
+     E857   A5 59      LDA &59
      E859   48         PHA
      E85A   60         RTS
 .drawText
-     E85B   86 55      STX &55
-     E85D   84 56      STY &56
+     E85B   86 57      STX &57
+     E85D   84 58      STY &58
      E85F   A0 00      LDY #&00
 .drawTextLoop
-     E861   B1 57      LDA (&57),Y
+     E861   B1 59      LDA (&59),Y
      E863   C9 FF      CMP #&FF
      E865   F0 06      BEQ &E86D
      E867   8D 07 20   STA &2007
@@ -5521,13 +5523,13 @@ free          &F106 - &FFF9 , 3828 bytes
 .drawTextAdjustAddr
      E86D   98         TYA
      E86E   18         CLC
-     E86F   65 57      ADC &57
-     E871   85 57      STA &57
+     E86F   65 59      ADC &59
+     E871   85 59      STA &59
      E873   90 02      BCC &E877
-     E875   E6 58      INC &58
+     E875   E6 5A      INC &5A
 .drawTextExit
-     E877   A6 55      LDX &55
-     E879   A4 56      LDY &56
+     E877   A6 57      LDX &57
+     E879   A4 58      LDY &58
      E87B   60         RTS
 .drawTextChrColor
      E87C   00
@@ -5547,19 +5549,19 @@ free          &F106 - &FFF9 , 3828 bytes
      E88A   FC
      E88B   FF
 .drawTurnstile
-     E88C   A5 5F      LDA &5F
+     E88C   A5 61      LDA &61
      E88E   10 01      BPL &E891
      E890   60         RTS
 .drawTurnstileCheckDir
      E891   8D CC E1   STA &E1CC
-     E894   A5 5E      LDA &5E
+     E894   A5 60      LDA &60
      E896   8D CB E1   STA &E1CB
      E899   A9 FF      LDA #&FF
-     E89B   85 5F      STA &5F
+     E89B   85 61      STA &61
      E89D   A2 00      LDX #&00
      E89F   20 F2 C6   JSR &C6F2
      E8A2   20 F2 C6   JSR &C6F2
-     E8A5   A5 60      LDA &60
+     E8A5   A5 62      LDA &62
      E8A7   D0 48      BNE &E8F1
 .drawTurnstileVertical
      E8A9   18         CLC
@@ -5656,14 +5658,14 @@ free          &F106 - &FFF9 , 3828 bytes
      E957   A0 05      LDY #&05
      E959   A2 0A      LDX #&0A
 .processSoundLoop
-     E95B   B9 B7 00   LDA &00B7,Y
+     E95B   B9 B9 00   LDA &00B9,Y
      E95E   F0 34      BEQ &E994
      E960   38         SEC
      E961   E9 01      SBC #&01
-     E963   99 B7 00   STA &00B7,Y
+     E963   99 B9 00   STA &00B9,Y
      E966   D0 2C      BNE &E994
 .processSoundGetData
-     E968   A1 AB      LDA (&AB,X)
+     E968   A1 AD      LDA (&AD,X)
      E96A   29 C0      AND #&C0
      E96C   C9 40      CMP #&40
      E96E   F0 17      BEQ &E987
@@ -5673,20 +5675,20 @@ free          &F106 - &FFF9 , 3828 bytes
      E976   A5 07      LDA &07
      E978   D0 05      BNE &E97F
 .processSoundWritePsg
-     E97A   A1 AB      LDA (&AB,X)
+     E97A   A1 AD      LDA (&AD,X)
      E97C   20 56 E9   JSR &E956
 .processSoundNextByte
-     E97F   F6 AB      INC &AB,X
+     E97F   F6 AD      INC &AD,X
      E981   D0 E5      BNE &E968
-     E983   F6 AC      INC &AC,X
+     E983   F6 AE      INC &AE,X
      E985   D0 E1      BNE &E968
 .processSoundGetTimer
-     E987   A1 AB      LDA (&AB,X)
+     E987   A1 AD      LDA (&AD,X)
      E989   29 3F      AND #&3F
-     E98B   99 B7 00   STA &00B7,Y
-     E98E   F6 AB      INC &AB,X
+     E98B   99 B9 00   STA &00B9,Y
+     E98E   F6 AD      INC &AD,X
      E990   D0 02      BNE &E994
-     E992   F6 AC      INC &AC,X
+     E992   F6 AE      INC &AE,X
 .processSoundNext
      E994   CA         DEX
      E995   CA         DEX
@@ -5696,12 +5698,12 @@ free          &F106 - &FFF9 , 3828 bytes
      E999   60         RTS
 .playSoundSilence
      E99A   A9 00      LDA #&00
-     E99C   85 B7      STA &B7
-     E99E   85 B8      STA &B8
-     E9A0   85 B9      STA &B9
-     E9A2   85 BA      STA &BA
-     E9A4   85 BB      STA &BB
-     E9A6   85 BC      STA &BC
+     E99C   85 B9      STA &B9
+     E99E   85 BA      STA &BA
+     E9A0   85 BB      STA &BB
+     E9A2   85 BC      STA &BC
+     E9A4   85 BD      STA &BD
+     E9A6   85 BE      STA &BE
      E9A8   A9 9F      LDA #&9F
 .playSoundSilenceLoop
      E9AA   48         PHA
@@ -5718,17 +5720,17 @@ free          &F106 - &FFF9 , 3828 bytes
      E9B8   18         CLC
      E9B9   69 01      ADC #&01
 .playSound
-     E9BB   85 BF      STA &BF
-     E9BD   86 C0      STX &C0
-     E9BF   84 C1      STY &C1
+     E9BB   85 C1      STA &C1
+     E9BD   86 C2      STX &C2
+     E9BF   84 C3      STY &C3
      E9C1   0A         ASL A
      E9C2   A8         TAY
      E9C3   B9 29 EA   LDA &EA29,Y
-     E9C6   85 BD      STA &BD
+     E9C6   85 BF      STA &BF
      E9C8   B9 2A EA   LDA &EA2A,Y
-     E9CB   85 BE      STA &BE
+     E9CB   85 C0      STA &C0
      E9CD   A0 00      LDY #&00
-     E9CF   B1 BD      LDA (&BD),Y
+     E9CF   B1 BF      LDA (&BF),Y
      E9D1   A8         TAY
      E9D2   0A         ASL A
      E9D3   AA         TAX
@@ -5737,16 +5739,16 @@ free          &F106 - &FFF9 , 3828 bytes
      E9D8   20 9A E9   JSR &E99A
      E9DB   4C 0A EA   JMP &EA0A
 .playSoundLowPriority
-     E9DE   A5 B7      LDA &B7
+     E9DE   A5 B9      LDA &B9
      E9E0   F0 08      BEQ &E9EA
-     E9E2   A5 BF      LDA &BF
+     E9E2   A5 C1      LDA &C1
      E9E4   C9 06      CMP #&06
      E9E6   F0 22      BEQ &EA0A
      E9E8   D0 32      BNE &EA1C
 .playSoundCheckType3
-     E9EA   A5 BA      LDA &BA
+     E9EA   A5 BC      LDA &BC
      E9EC   F0 12      BEQ &EA00
-     E9EE   A5 BF      LDA &BF
+     E9EE   A5 C1      LDA &C1
      E9F0   C9 05      CMP #&05
      E9F2   F0 28      BEQ &EA1C
      E9F4   C9 02      CMP #&02
@@ -5756,29 +5758,29 @@ free          &F106 - &FFF9 , 3828 bytes
      E9FC   C9 04      CMP #&04
      E9FE   F0 1C      BEQ &EA1C
 .playSoundCheckObjectSkull
-     EA00   A5 BF      LDA &BF
+     EA00   A5 C1      LDA &C1
      EA02   C9 08      CMP #&08
      EA04   F0 1B      BEQ &EA21
      EA06   C9 09      CMP #&09
      EA08   F0 17      BEQ &EA21
 .playSoundNow
      EA0A   18         CLC
-     EA0B   A5 BD      LDA &BD
+     EA0B   A5 BF      LDA &BF
      EA0D   69 01      ADC #&01
-     EA0F   95 AB      STA &AB,X
-     EA11   A5 BE      LDA &BE
+     EA0F   95 AD      STA &AD,X
+     EA11   A5 C0      LDA &C0
      EA13   69 00      ADC #&00
-     EA15   95 AC      STA &AC,X
+     EA15   95 AE      STA &AE,X
      EA17   A9 01      LDA #&01
-     EA19   99 B7 00   STA &00B7,Y
+     EA19   99 B9 00   STA &00B9,Y
 .playSoundExit
-     EA1C   A4 C1      LDY &C1
-     EA1E   A6 C0      LDX &C0
+     EA1C   A4 C3      LDY &C3
+     EA1E   A6 C2      LDX &C2
      EA20   60         RTS
 .playSoundDisable14
      EA21   A9 00      LDA #&00
-     EA23   85 B8      STA &B8
-     EA25   85 BB      STA &BB
+     EA23   85 BA      STA &BA
+     EA25   85 BD      STA &BD
      EA27   F0 E1      BEQ &EA0A
 
 
@@ -7285,62 +7287,69 @@ free          &F106 - &FFF9 , 3828 bytes
 .initMemoryVar
      EFF6
 .initMemoryHighScoreTable
-     F004   00
-     F005   45
      F006   00
-     F007   3E 37 32 ...
-     F010   46
-     F011   FF
-     F012   00
-     F013   40
+     F007   45
+     F008   00
+     F009   3E 37 32 ...
+     F012   46
+     F013   FF
      F014   00
-     F015   2A 3C 3D ...
-     F01F   FF
-     F020   00
-     F021   35
+     F015   40
+     F016   00
+     F017   2A 3C 3D ...
+     F021   FF
      F022   00
-     F023   2C 2E 37 ...
-     F02D   FF
-     F02E   00
-     F02F   30
+     F023   35
+     F024   00
+     F025   2C 2E 37 ...
+     F02F   FF
      F030   00
-     F031   30 2A 35 ...
-     F03B   FF
-     F03C   00
-     F03D   25
+     F031   30
+     F032   00
+     F033   30 2A 35 ...
+     F03D   FF
      F03E   00
-     F03F   2D 2E 2F ...
-     F049   FF
-     F04A   00
-     F04B   20
+     F03F   25
+     F040   00
+     F041   2D 2E 2F ...
+     F04B   FF
      F04C   00
-     F04D   3B 38 2B ...
-     F057   FF
-     F058   00
-     F059   15
+     F04D   20
+     F04E   00
+     F04F   3B 38 2B ...
+     F059   FF
      F05A   00
-     F05B   3C 2C 3B ...
-     F065   FF
-     F066   00
-     F067   10
+     F05B   15
+     F05C   00
+     F05D   3C 2C 3B ...
+     F067   FF
      F068   00
-     F069   30 2A 3E ...
-     F073   FF
+     F069   10
+     F06A   00
+     F06B   30 2A 3E ...
+     F075   FF
 .initMemoryHighScoreTableEnd
 .initMemory
-     F074   A2 0D      LDX #&0D
+     F076   A2 0F      LDX #&0F
+     F078   A5 00      LDA &00
+     F07A   C9 55      CMP #&55
+     F07C   D0 08      BNE &F086
+     F07E   A5 01      LDA &01
+     F080   C9 69      CMP #&69
+     F082   D0 02      BNE &F086
+     F084   A2 0D      LDX #&0D
 .initMemoryCopyVar
-     F076   BD F6 EF   LDA &EFF6,X
-     F079   95 00      STA &00,X
-     F07B   CA         DEX
-     F07C   10 F8      BPL &F076
-     F07E   A2 6F      LDX #&6F
+     F086   BD F6 EF   LDA &EFF6,X
+     F089   95 00      STA &00,X
+     F08B   CA         DEX
+     F08C   10 F8      BPL &F086
+     F08E   A2 6F      LDX #&6F
 .initMemoryCopyHighScoreTable
-     F080   BD 04 F0   LDA &F004,X
-     F083   9D 00 03   STA &0300,X
-     F086   CA         DEX
-     F087   10 F7      BPL &F080
-     F089   60         RTS
+     F090   BD 06 F0   LDA &F006,X
+     F093   9D 00 03   STA &0300,X
+     F096   CA         DEX
+     F097   10 F7      BPL &F090
+     F099   60         RTS
 
 
 
@@ -7349,100 +7358,100 @@ free          &F106 - &FFF9 , 3828 bytes
 ----------------------------------------------------
 
 .initScreenPalette
-     F08A   3F
-     F08B   12
-     F08C   24
-     F08D   2A
-     F08E   3F
-     F08F   21
-     F090   24
-     F091   2A
-     F092   3F
-     F093   30
-     F094   24
-     F095   2A
-     F096   3F
-     F097   26
-     F098   39
-     F099   21
      F09A   3F
-     F09B   0C
-     F09C   1C
-     F09D   2C
+     F09B   12
+     F09C   24
+     F09D   2A
      F09E   3F
-     F09F   04
-     F0A0   14
-     F0A1   24
+     F09F   21
+     F0A0   24
+     F0A1   2A
      F0A2   3F
-     F0A3   0A
-     F0A4   1A
+     F0A3   30
+     F0A4   24
      F0A5   2A
      F0A6   3F
-     F0A7   08
-     F0A8   18
-     F0A9   39
+     F0A7   26
+     F0A8   39
+     F0A9   21
+     F0AA   3F
+     F0AB   0C
+     F0AC   1C
+     F0AD   2C
+     F0AE   3F
+     F0AF   04
+     F0B0   14
+     F0B1   24
+     F0B2   3F
+     F0B3   0A
+     F0B4   1A
+     F0B5   2A
+     F0B6   3F
+     F0B7   08
+     F0B8   18
+     F0B9   39
 .initScreen
-     F0AA   20 00 C0   JSR &C000
-     F0AD   20 00 C0   JSR &C000
-     F0B0   A9 3F      LDA #&3F
-     F0B2   8D 06 20   STA &2006
-     F0B5   A9 00      LDA #&00
-     F0B7   8D 06 20   STA &2006
-     F0BA   A2 00      LDX #&00
+     F0BA   20 00 C0   JSR &C000
+     F0BD   20 00 C0   JSR &C000
+     F0C0   A9 3F      LDA #&3F
+     F0C2   8D 06 20   STA &2006
+     F0C5   A9 00      LDA #&00
+     F0C7   8D 06 20   STA &2006
+     F0CA   A2 00      LDX #&00
 .initScreenCopyPalette
-     F0BC   BD 8A F0   LDA &F08A,X
-     F0BF   8D 07 20   STA &2007
-     F0C2   E8         INX
-     F0C3   E0 20      CPX #&20
-     F0C5   D0 F5      BNE &F0BC
-     F0C7   A9 FF      LDA #&FF
-     F0C9   A2 00      LDX #&00
+     F0CC   BD 9A F0   LDA &F09A,X
+     F0CF   8D 07 20   STA &2007
+     F0D2   E8         INX
+     F0D3   E0 20      CPX #&20
+     F0D5   D0 F5      BNE &F0CC
+     F0D7   A9 FF      LDA #&FF
+     F0D9   A2 00      LDX #&00
 .initScreenSprites
-     F0CB   9D 00 02   STA &0200,X
-     F0CE   E8         INX
-     F0CF   E8         INX
-     F0D0   E8         INX
-     F0D1   E8         INX
-     F0D2   D0 F7      BNE &F0CB
-     F0D4   A9 20      LDA #&20
-     F0D6   8D 06 20   STA &2006
-     F0D9   A9 00      LDA #&00
-     F0DB   8D 06 20   STA &2006
-     F0DE   A9 00      LDA #&00
-     F0E0   A0 1E      LDY #&1E
+     F0DB   9D 00 02   STA &0200,X
+     F0DE   E8         INX
+     F0DF   E8         INX
+     F0E0   E8         INX
+     F0E1   E8         INX
+     F0E2   D0 F7      BNE &F0DB
+     F0E4   A9 20      LDA #&20
+     F0E6   8D 06 20   STA &2006
+     F0E9   A9 00      LDA #&00
+     F0EB   8D 06 20   STA &2006
+     F0EE   A9 00      LDA #&00
+     F0F0   A0 1E      LDY #&1E
 .initScreenRow
-     F0E2   A2 20      LDX #&20
+     F0F2   A2 20      LDX #&20
 .initScreenColumn
-     F0E4   8D 07 20   STA &2007
-     F0E7   CA         DEX
-     F0E8   D0 FA      BNE &F0E4
-     F0EA   88         DEY
-     F0EB   D0 F5      BNE &F0E2
-     F0ED   A0 07      LDY #&07
-.drawInitAttributesRow
-     F0EF   A2 07      LDX #&07
-     F0F1   B9 FE F0   LDA &F0FE,Y
-.drawInitAttributesColumn
      F0F4   8D 07 20   STA &2007
      F0F7   CA         DEX
-     F0F8   10 FA      BPL &F0F4
+     F0F8   D0 FA      BNE &F0F4
      F0FA   88         DEY
-     F0FB   D0 F2      BNE &F0EF
-     F0FD   60         RTS
+     F0FB   D0 F5      BNE &F0F2
+     F0FD   A0 07      LDY #&07
+.drawInitAttributesRow
+     F0FF   A2 07      LDX #&07
+     F101   B9 0E F1   LDA &F10E,Y
+.drawInitAttributesColumn
+     F104   8D 07 20   STA &2007
+     F107   CA         DEX
+     F108   10 FA      BPL &F104
+     F10A   88         DEY
+     F10B   D0 F2      BNE &F0FF
+     F10D   60         RTS
 .drawInitAttributesTable
-     F0FE   00
-     F0FF   F0
-     F100   00
-     F101   00
-     F102   00
-     F103   00
-     F104   00
-     F105   0F
+     F10E   00
+     F10F   F0
+     F110   00
+     F111   00
+     F112   00
+     F113   00
+     F114   00
+     F115   0F
 
 
 
 .programEnd
-     F106
+     F116
 ----------------------------------------------------
  vectors.asm 
 ----------------------------------------------------
