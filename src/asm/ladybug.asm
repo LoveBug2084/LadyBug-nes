@@ -1116,7 +1116,7 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; placeAttribute				write the color attribute fot the heart/letter/skull
+; placeAttribute				write the color attribute for the heart/letter/skull
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .placeAttribute
@@ -5680,10 +5680,10 @@
 .skullColorUpdateTable
 
 	equb &05				; flashing skull colors
-	equb &05
 	equb &15
 	equb &25
 	equb &35
+	equb &30
 	equb &30
 	equb &30
 	equb &30

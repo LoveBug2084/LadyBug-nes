@@ -424,7 +424,7 @@
 	equb mapTileBonusP
 	equb "     "
 	equb mapTileBonusP
-	equb "1",mapTileBonusHH,mapTileBonus2,mapTileBonusHH,mapTileBonus3,mapTileBonusHH,mapTileBonus5
+	equb mapTileBonusY1,mapTileBonusHH,mapTileBonusC2,mapTileBonusHH,mapTileBonusC3,mapTileBonusHH,mapTileBonusC5
 	equb mapTileBonusP
 	equb end
 	

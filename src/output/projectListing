@@ -3179,10 +3179,10 @@ free          &F217 - &FFF9 , 3555 bytes
      D42B   60         RTS
 .skullColorUpdateTable
      D42C   05
-     D42D   05
-     D42E   15
-     D42F   25
-     D430   35
+     D42D   15
+     D42E   25
+     D42F   35
+     D430   30
      D431   30
      D432   30
      D433   30
@@ -4824,12 +4824,12 @@ free          &F217 - &FFF9 , 3555 bytes
      E2B9   64
      E2BA   00 00 00 ...
      E2BF   64
-     E2C0   21 
-     E2C1   6D
+     E2C0   6D
+     E2C1   71
      E2C2   6A
-     E2C3   6D
+     E2C3   71
      E2C4   6B
-     E2C5   6D
+     E2C5   71
      E2C6   6C
      E2C7   64
      E2C8   FF
@@ -7550,7 +7550,7 @@ free          &F217 - &FFF9 , 3555 bytes
 
 .initScreenPalette
      F1B3   3F
-     F1B4   12
+     F1B4   13
      F1B5   24
      F1B6   2A
      F1B7   3F
@@ -7639,7 +7639,7 @@ free          &F217 - &FFF9 , 3555 bytes
 
 
 
-     E000   FF FF DF ... INCBIN "img/sprite.bin"
+     E000   00 00 00 ... INCBIN "img/sprite.bin"
      F000   00 00 00 ... INCBIN "img/background.bin"
 Saving file 'LadyBug.nes'
 

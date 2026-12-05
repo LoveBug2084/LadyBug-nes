@@ -23,7 +23,7 @@
 
 .initScreenPalette
 
-	equb &3f, &12, &24, &2a			; background 0 black,blue,purple,green
+	equb &3f, &13, &24, &2a			; background 0 black,dark-purple,purple,green
 	equb &3f, &2c, &24, &2a			; background 1 black,hearts/letters (cyan/red/light-yellow),purple, green
 	equb &3f, &30, &24, &2a			; background 2 black,skull (flashing),purple,green
 	equb &3f, &26, &39, &2c			; background 3 black,red,light-yellow,cyan

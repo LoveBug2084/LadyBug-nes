@@ -309,18 +309,22 @@
 	mapTileYR	= objectTileIndex + 25	; R
 	mapTileYA	= objectTileIndex + 26	; A
 
-	mapTileBonusP	= objectTileIndex + 27
-	mapTileBonusL	= objectTileIndex + 28
-	mapTileBonusM	= objectTileIndex + 29
-	mapTileBonusR	= objectTileIndex + 30
-	mapTileBonusT	= objectTileIndex + 31
+	mapTileBonusP	= objectTileIndex + 27	; bonus top post
+	mapTileBonusL	= objectTileIndex + 28	; bonus top left
+	mapTileBonusM	= objectTileIndex + 29	; bonus top middle
+	mapTileBonusR	= objectTileIndex + 30	; bonus top right
+	mapTileBonusT	= objectTileIndex + 31	; bonus top top
 
-	mapTileBonus1	= objectTileIndex + 32
-	mapTileBonus2	= objectTileIndex + 33
-	mapTileBonus3	= objectTileIndex + 34
-	mapTileBonus5	= objectTileIndex + 35
-	mapTileBonusHH	= objectTileIndex + 36
-	mapTileBonusHF	= objectTileIndex + 37
+	mapTileBonusC1	= objectTileIndex + 32	; bonus top cyan 1
+	mapTileBonusC2	= objectTileIndex + 33	; bonus top cyan 2
+	mapTileBonusC3	= objectTileIndex + 34	; bonus top cyan 3
+	mapTileBonusC5	= objectTileIndex + 35	; bonus top cyan 5
+	mapTileBonusY1	= objectTileIndex + 36	; bonus top yellow 1
+	mapTileBonusY2	= objectTileIndex + 37	; bonus top yellow 2
+	mapTileBonusY3	= objectTileIndex + 38	; bonus top yellow 3
+	mapTileBonusY5	= objectTileIndex + 39	; bonus top yellow 5
+	mapTileBonusHH	= objectTileIndex + 40	; bonus top heart hollow
+	mapTileBonusHF	= objectTileIndex + 41	; bonus top heart filled
 
 	dotAttr		= %00000000
 	heartAttr	= %00010000
