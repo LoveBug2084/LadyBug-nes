@@ -309,6 +309,12 @@
 	mapTileYR	= objectTileIndex + 25	; R
 	mapTileYA	= objectTileIndex + 26	; A
 
+	mapTileBonusP	= objectTileIndex + 27
+	mapTileBonusL	= objectTileIndex + 28
+	mapTileBonusM	= objectTileIndex + 29
+	mapTileBonusR	= objectTileIndex + 30
+	mapTileBonusT	= objectTileIndex + 31
+
 	dotAttr		= %00000000
 	heartAttr	= %00010000
 	letterAttr	= %00010000

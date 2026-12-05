@@ -394,7 +394,8 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawPlayfieldUpper				draws the top red, yellow and cyan boxes with text "special" "extra" "x2 x3 x5"
+; drawPlayfieldUpper				draws the boxes that surround the special, extra and multiplier
+;						followed by the actual bonus bit tiles
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -403,82 +404,30 @@
 ;			Y			preserved
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-;~ .drawPlayfieldUpperBoxData
-
-	;~ equw screenAddr + 0			; screen position
-	;~ equb 1					; tile count
-	;~ equb extraTileUpper + 0			; red left
-
-	;~ equw screenAddr + 1 * chrColumn
-	;~ equb 7
-	;~ equb extraTileUpper + 1			; red center
-
-	;~ equw screenAddr + 16 + 7 * chrColumn
-	;~ equb 1
-	;~ equb extraTileUpper + 2			; red right
-
-	;~ equw screenAddr + 16 + 8 * chrColumn
-	;~ equb 1
-	;~ equb extraTileUpper + 3			; yellow left
-
-	;~ equw screenAddr + 16 + 9 * chrColumn
-	;~ equb 5
-	;~ equb extraTileUpper + 4			; yellow center
-
-	;~ equw screenAddr + 8 + 14 * chrColumn
-	;~ equb 1
-	;~ equb extraTileUpper + 5			; yellow right
-
-	;~ equw screenAddr + 8 + 15 * chrColumn
-	;~ equb 1
-	;~ equb extraTileUpper + 6			; cyan left
-
-	;~ equw screenAddr + 8 + 16 * chrColumn
-	;~ equb 6
-	;~ equb extraTileUpper + 7			; cyan center
-
-	;~ equw screenAddr + 22 * chrColumn
-	;~ equb 1
-	;~ equb extraTileUpper + 8			; cyan right
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; draw the red, yellow and cyan boxes plus the 3 'x' multiplier characters
-;-------------------------------------------------------------------------------------------------------------------------------
-
 .drawPlayfieldUpper
 
-	;~ ldy #0					; draw the red, yellow, cyan boxes
+	jsr drawString				; set screen address for top boxes
+	equw screenAddr
+	equb mapTileBonusL
+	equb mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT
+	equb mapTileBonusM
+	equb mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT
+	equb mapTileBonusM
+	equb mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT
+	equb mapTileBonusR
+	equb end
 
-;~ .drawPlayfieldUpperGetData			; repeat
-
-	;~ lda drawPlayfieldUpperBoxData + 0, y	; get screen address
-	;~ sta drawMapTileAddr + 0
-	;~ lda drawPlayfieldUpperBoxData + 1, y
-	;~ sta drawMapTileAddr + 1
-
-	;~ ldx drawPlayfieldUpperBoxData + 2, y	; get tile count
-
-	;~ lda drawPlayfieldUpperBoxData + 3, y	; get tile
-
-;~ .drawPlayfieldUpperLoop				; repeat
-
-	;~ jsr drawExtraTile			; draw the tile
-
-	;~ dex					; until tilecount done
-	;~ bne drawPlayfieldUpperLoop
-
-	;~ iny					; move to next entry in list
-	;~ iny
-	;~ iny
-	;~ iny
-
-	;~ cpy #9 * 4				; until all done
-	;~ bne drawPlayfieldUpperGetData
-
-	;~ jsr drawString				; draw the 3 'x' multipliers in cyan
-	;~ equw screenAddr + 2 + 16 * chrColumn
-	;~ equs colorCyan, chrMultiplierX, ' ', chrMultiplierX, ' ', chrMultiplierX, end
-
+	jsr drawString				; set screen address for posts
+	equw screenAddr + chrRow
+	equb mapTileBonusP
+	equb "       "
+	equb mapTileBonusP
+	equb "     "
+	equb mapTileBonusP
+	equb "       "
+	equb mapTileBonusP
+	equb end
+	
 	; contine to drawPlayfieldUpperBonus
 
 
