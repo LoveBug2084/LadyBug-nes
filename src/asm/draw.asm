@@ -507,23 +507,19 @@
 	rol a
 	sta bonusBitsCopy + 1
 
-	ldx #0					; index 0 for special
-	ldy #7					; 7 letters
-
-	jsr drawString				; setup screen address for first letter of "SPECIAL"
+	jsr drawString				; setup screen address for bonus bit display
 	equw screenAddr + 1 + 1 * chrRow
 	equb end
 
+	ldx #0					; index 0 for special
+	ldy #7					; 7 letters
 	jsr drawPlayfieldUpperText		; draw letters for bonus bits in special
 	
+	lda ppuData				; skip one chr position
+
 	ldy #5					; 5 letters
-
-	jsr drawString				; setup screen address for first letter of "EXTRA"
-	equw screenAddr + 9 + 1 * chrRow
-	equb end
-
 	jsr drawPlayfieldUpperText		; draw letters for bonus bits in extra
-	
+
 	rts
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -550,10 +546,10 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.upperBonusText1				; regular cyan text when not illuminated
+.upperBonusText1				; red special and yellow extra when not illuminated
 
-	equs "SPECIAL"
-	equs "EXTRA"
+	equb mapTileRS, mapTileRP, mapTileRE, mapTileRC, mapTileRI, mapTileRA, mapTileRL
+	equb mapTileYE, mapTileYX, mapTileYT, mapTileYR, mapTileYA
 
 .upperBonusText0				; red special and yellow extra when illuminated
 

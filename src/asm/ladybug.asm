@@ -878,7 +878,7 @@
 	bpl initAttributesColumn
 
 	dey
-	bne initAttributesRow
+	bpl initAttributesRow
 	
 	rts					; return
 

@@ -288,11 +288,26 @@
 	mapTileX	= objectTileIndex + 7	; X
 	mapTileT	= objectTileIndex + 8	; T
 	mapTileR	= objectTileIndex + 9	; R
+
 	mapTileBE	= objectTileIndex + 10	; E 
 	mapTileBX	= objectTileIndex + 11	; X
 	mapTileBT	= objectTileIndex + 12	; T
 	mapTileBR	= objectTileIndex + 13	; R
 	mapTileBA	= objectTileIndex + 14	; A
+
+	mapTileRS	= objectTileIndex + 15	; S
+	mapTileRP	= objectTileIndex + 16	; P
+	mapTileRE	= objectTileIndex + 17	; E
+	mapTileRC	= objectTileIndex + 18	; C
+	mapTileRI	= objectTileIndex + 19	; I
+	mapTileRA	= objectTileIndex + 20	; A
+	mapTileRL	= objectTileIndex + 21	; L
+
+	mapTileYE	= objectTileIndex + 22	; E 
+	mapTileYX	= objectTileIndex + 23	; X
+	mapTileYT	= objectTileIndex + 24	; T
+	mapTileYR	= objectTileIndex + 25	; R
+	mapTileYA	= objectTileIndex + 26	; A
 
 	dotAttr		= %00000000
 	heartAttr	= %00010000
