@@ -507,6 +507,16 @@
 	rol a
 	sta bonusBitsCopy + 1
 
+; test code - create random bits in bonus
+
+	jsr random
+	sta bonusBitsCopy
+	jsr random
+	sta bonusBitsCopy + 1
+	
+; test code end
+
+
 	jsr drawString				; setup screen address for bonus bit display
 	equw screenAddr + 1 + 1 * chrRow
 	equb end
@@ -529,7 +539,7 @@
 	lda upperBonusText1, x			; choose text chr from table
 	bit bonusBitsCopy + 1
 	bmi drawPlayfieldUpperTextChr
-	lda upperBonusText0
+	lda upperBonusText0, x
 
 .drawPlayfieldUpperTextChr
 
