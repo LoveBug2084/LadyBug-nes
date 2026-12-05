@@ -323,8 +323,9 @@
 	mapTileBonusY2	= objectTileIndex + 37	; bonus top yellow 2
 	mapTileBonusY3	= objectTileIndex + 38	; bonus top yellow 3
 	mapTileBonusY5	= objectTileIndex + 39	; bonus top yellow 5
-	mapTileBonusHH	= objectTileIndex + 40	; bonus top heart hollow
-	mapTileBonusHF	= objectTileIndex + 41	; bonus top heart filled
+
+	mapTileBonusHeart = objectTileIndex + 40
+						; bonus top cyan heart
 
 	dotAttr		= %00000000
 	heartAttr	= %00010000

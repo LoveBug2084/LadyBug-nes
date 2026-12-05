@@ -404,6 +404,12 @@
 ;			Y			preserved
 ;-------------------------------------------------------------------------------------------------------------------------------
 
+bonusBitsSpecial	= %01111111		; bit mask for special bits on bonusBits + 1
+bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
+bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusBits + 0
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
 .drawPlayfieldUpper
 
 	jsr drawString				; set screen address for top boxes
@@ -418,13 +424,13 @@
 	equb end
 
 	jsr drawString				; set screen address for posts
-	equw screenAddr + chrRow
+	equw screenAddr + 1 * chrRow
 	equb mapTileBonusP
 	equb "       "
 	equb mapTileBonusP
 	equb "     "
 	equb mapTileBonusP
-	equb mapTileBonusY1,mapTileBonusHH,mapTileBonusC2,mapTileBonusHH,mapTileBonusC3,mapTileBonusHH,mapTileBonusC5
+	equb "       "
 	equb mapTileBonusP
 	equb end
 	
@@ -465,6 +471,9 @@
 	
 ; test code end
 
+;-------------------------------------------------------------------------------------------------------------------------------
+; draw the SPECIAL tiles
+;-------------------------------------------------------------------------------------------------------------------------------
 
 	jsr drawString				; setup screen address for bonus bit display
 	equw screenAddr + 1 + 1 * chrRow
@@ -476,11 +485,64 @@
 	
 	lda ppuData				; skip one chr position
 
+;-------------------------------------------------------------------------------------------------------------------------------
+; draw the EXTRA tiles
+;-------------------------------------------------------------------------------------------------------------------------------
+
 	ldy #5					; 5 letters
 	jsr drawPlayfieldUpperText		; draw letters for bonus bits in extra
 
+;-------------------------------------------------------------------------------------------------------------------------------
+; draw the Multiplier tiles
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.drawPlayfieldUpperBonusMultiplier
+
+; test code set multiplier to random value 0 - 3
+	jsr random
+	and #3
+	sta scoreMultiplier
+; test code end
+
+
+	jsr drawString				; set screen address multiplier
+	equw screenAddr + 15 + 1 * chrRow
+	equb end
+
+	ldy #0					; check the multiplier starting at 0 and ending at 3
+
+.drawPlayfieldUpperBonusMultiplierLoop
+
+	tya					; get multiplier value (0-3)
+	clc
+	adc #mapTileBonusY1			; if this is the current multiplier then display multiplier number in yellow
+	cpy scoreMultiplier
+	beq drawPlayfieldUpperBonusMultiplierTile
+	tya					; else display it in cyan
+	clc
+	adc #mapTileBonusC1
+
+.drawPlayfieldUpperBonusMultiplierTile
+
+	sta ppuData
+	
+	cpy #3					; if we're not on the last number then also display a cyan heart
+	beq drawPlayfieldUpperBonusMultiplierNext
+
+	lda #mapTileBonusHeart
+	sta ppuData
+	
+.drawPlayfieldUpperBonusMultiplierNext
+
+	iny					; next digit
+
+	cpy #4					; until all 4 done
+	bne drawPlayfieldUpperBonusMultiplierLoop
+
 	rts
 
+;-------------------------------------------------------------------------------------------------------------------------------
+; drawPlayfieldUpperText			draw the illuminated/non-illuminated SPECIAL and EXTRA tiles
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .drawPlayfieldUpperText
@@ -514,12 +576,6 @@
 
 	equb mapTileS, mapTileP, mapTileE, mapTileC, mapTileI, mapTileA, mapTileL
 	equb mapTileBE, mapTileBX, mapTileBT, mapTileBR, mapTileBA
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-bonusBitsSpecial	= %01111111		; bit mask for special bits on bonusBits + 1
-bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
-bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusBits + 0
 
 
 
@@ -612,7 +668,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 .drawDemoModeOrName
 
-	lda demoMode				; if demo mode then draw " GAME OVER"
+	lda demoMode				; if demo mode then draw "GAME OVER "
 	beq drawHighScoreName
 
 	jsr drawString
