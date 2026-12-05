@@ -4814,7 +4814,13 @@ free          &F203 - &FFF9 , 3575 bytes
      E2A5   64
      E2A6   00 00 00 ...
      E2AB   64
-     E2AC   00 00 00 ...
+     E2AC   21 
+     E2AD   6D
+     E2AE   6A
+     E2AF   6D
+     E2B0   6B
+     E2B1   6D
+     E2B2   6C
      E2B3   64
      E2B4   FF
 .drawPlayfieldUpperBonus
