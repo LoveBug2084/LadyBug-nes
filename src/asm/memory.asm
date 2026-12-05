@@ -265,6 +265,8 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 
 .demoMapAddr		skip 2			; used to search map for dots and skulls (2 tiles away on next grid position)
 
+.placeAttributeSave	skip 1			; preserve attribute value for object placement
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; end of pageZero
 ;-------------------------------------------------------------------------------------------------------------------------------

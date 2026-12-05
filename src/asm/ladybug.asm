@@ -1128,8 +1128,19 @@
 	lda tileMapAttr
 	sta ppuAddr
 	
-	pla					; get the attribute and write into the atttribute table
-	sta ppuData
+	lda ppuData				; dummy read ppuData (stale) and throw it way
+
+	lda ppuData				; get the current attribute and save it
+	sta placeAttributeSave
+
+	lda tileMapAttr + 1			; set the attribute address
+	sta ppuAddr
+	lda tileMapAttr
+	sta ppuAddr
+	
+	pla					; get the new attribute
+	ora placeAttributeSave			; combine with the old attribute
+	sta ppuData				; store the new attribute
 
 	rts					; return
 
