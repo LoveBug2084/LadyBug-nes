@@ -504,7 +504,7 @@
 
 .objectTimerUpdatePalette			; palette colors for letters and hearts
 
-	equb &21				; light-blue
+	equb &2c				; cyan
 	equb &26				; red
 	equb &39				; light-yellow
 

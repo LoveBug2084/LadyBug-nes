@@ -24,9 +24,9 @@
 .initScreenPalette
 
 	equb &3f, &12, &24, &2a			; background 0 black,blue,purple,green
-	equb &3f, &21, &24, &2a			; background 1 black,hearts/letters (light-blue/red/light-yellow),purple, green
+	equb &3f, &2c, &24, &2a			; background 1 black,hearts/letters (cyan/red/light-yellow),purple, green
 	equb &3f, &30, &24, &2a			; background 2 black,skull (flashing),purple,green
-	equb &3f, &26, &39, &21			; background 3 black,red,light-yellow,light-blue
+	equb &3f, &26, &39, &2c			; background 3 black,red,light-yellow,cyan
 	
 	equb &3f, &0c, &1c, &2c			; sprite 0 ladybug
 	equb &3f, &04, &14, &24			; sprite 1 enemy

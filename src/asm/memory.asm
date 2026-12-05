@@ -135,6 +135,8 @@
 
 .drawPlayfieldUpperBonusSaveX
 			skip 1			; preserve register
+.drawPlayfieldUpperBonusSaveY
+			skip 1			; preserve register
 
 .drawPlayfieldMiddleRead
 			skip 2			; map address to read from

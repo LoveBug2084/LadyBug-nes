@@ -497,79 +497,68 @@
 
 .drawPlayfieldUpperBonus
 
-	;~ stx drawPlayfieldUpperBonusSaveX	; preserve register
+	stx drawPlayfieldUpperBonusSaveX	; preserve registers
+	sty drawPlayfieldUpperBonusSaveY
 
-	;~ jsr drawString				; setup screen address to the bonus first letter position 'S'
-	;~ equw screenAddr + 2 + 16
-	;~ equb end
+	lda bonusBits + 0			; copy bonus bits (shifting everything left one bit to drop the unused bit 15)
+	asl a
+	sta bonusBitsCopy + 0
+	lda bonusBits + 1
+	rol a
+	sta bonusBitsCopy + 1
 
-	;~ lda bonusBits + 0			; copy bonus bits (shifting everything left one bit to drop the unused bit 15)
-	;~ asl a
-	;~ sta bonusBitsCopy + 0
-	;~ lda bonusBits + 1
-	;~ rol a
-	;~ sta bonusBitsCopy + 1
+	ldx #0					; index 0 for special
+	ldy #7					; 7 letters
 
-	;~ ldx #0					; index for bonus tables
+	jsr drawString				; setup screen address for first letter of "SPECIAL"
+	equw screenAddr + 1 + 1 * chrRow
+	equb end
 
-;~ .drawPlayfieldUpperText				; repeat
+	jsr drawPlayfieldUpperText		; draw letters for bonus bits in special
+	
+	ldy #5					; 5 letters
 
-	;~ lda #pixelsWhite			; if bit = 1 use white
-	;~ bit bonusBitsCopy + 1
-	;~ bmi drawPlayfieldUpperTextChr
-	;~ lda upperBonusColor, x			; else bit = 0 so use color from table
+	jsr drawString				; setup screen address for first letter of "EXTRA"
+	equw screenAddr + 9 + 1 * chrRow
+	equb end
 
-;~ .drawPlayfieldUpperTextChr
+	jsr drawPlayfieldUpperText		; draw letters for bonus bits in extra
+	
+	rts
 
-	;~ sta drawChrColor			; store color
+;-------------------------------------------------------------------------------------------------------------------------------
 
-	;~ lda upperBonusText, x			; get chr from table and print it
-	;~ jsr drawChr
+.drawPlayfieldUpperText
 
-	;~ lda upperBonusOffset, x			; add address offset from table to screen position
-	;~ clc
-	;~ adc drawChrAddr
-	;~ sta drawChrAddr
-	;~ bcc drawPlayfieldUpperTextShiftBits
-	;~ inc drawChrAddr + 1
+	lda upperBonusText1, x			; choose text chr from table
+	bit bonusBitsCopy + 1
+	bmi drawPlayfieldUpperTextChr
+	lda upperBonusText0
 
-;~ .drawPlayfieldUpperTextShiftBits
+.drawPlayfieldUpperTextChr
 
-	;~ asl bonusBitsCopy + 0			; shift to next bonus bit
-	;~ rol bonusBitsCopy + 1
+	sta ppuData				; write chr to screen
 
-	;~ inx					; until all bonus bits processed
-	;~ cpx #15
-	;~ bne drawPlayfieldUpperText
+	asl bonusBitsCopy + 0			; shift to next bonus bit
+	rol bonusBitsCopy + 1
 
-	;~ ldx drawPlayfieldUpperBonusSaveX	; restore register
-
+	inx					; next letter
+	dey
+	bne drawPlayfieldUpperText
+	
 	rts					; return
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-;~ .upperBonusText
+.upperBonusText1				; regular cyan text when not illuminated
 
-	;~ equs "SPECIAL"
-	;~ equs "EXTRA"
-	;~ equs chrMultiplier2, chrMultiplier3, chrMultiplier5
+	equs "SPECIAL"
+	equs "EXTRA"
 
-;-------------------------------------------------------------------------------------------------------------------------------
+.upperBonusText0				; red special and yellow extra when illuminated
 
-;~ .upperBonusOffset
-
-	;~ equb 0,0,0,0,0,0,40			; special offsets
-	;~ equb 0,0,0,0,64				; extra offsets
-	;~ equb 24,24				; *2 *3 offsets only
-						;~ ; (*5 offset is read out of bounds from below but no chrs are printed so the incorrect offset doesn't matter)
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-;~ .upperBonusColor				; colors for special, extra, 235
-
-	;~ equb pixelsSpecial0, pixelsSpecial1, pixelsSpecial0, pixelsSpecial1, pixelsSpecial0, pixelsSpecial1, pixelsSpecial0
-	;~ equb pixelsExtra1, pixelsExtra0, pixelsExtra1, pixelsExtra0, pixelsExtra1
-	;~ equb pixelsCyan, pixelsCyan, pixelsCyan
+	equb mapTileS, mapTileP, mapTileE, mapTileC, mapTileI, mapTileA, mapTileL
+	equb mapTileBE, mapTileBX, mapTileBT, mapTileBR, mapTileBA
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 

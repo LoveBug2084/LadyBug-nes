@@ -16,70 +16,10 @@
 ; default settings
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-defaultLives		= 3			; default game settings, also used for demo game
-defaultDifficulty	= 1
+	defaultLives		= 3		; default game settings, also used for demo game
+	defaultDifficulty	= 1
 
 
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; special game characters
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	chrSpace		= &00		; space
-	chr0			= &20		; digits
-	chr1			= &21
-	chr2			= &22
-	chr3			= &23
-	chr4			= &24
-	chr5			= &25
-	chr6			= &26
-	chr7			= &27
-	chr8			= &28
-	chr9			= &29
-	chrA			= &2a		; letters
-	chrB			= &2b
-	chrC			= &2d
-	chrD			= &2d
-	chrE			= &2e
-	chrF			= &2f
-	chrG			= &30
-	chrH			= &31
-	chrI			= &32
-	chrJ			= &33
-	chrK			= &34
-	chrL			= &35
-	chrM			= &36
-	chrN			= &37
-	chrO			= &38
-	chrP			= &39
-	chrQ			= &3a
-	chrR			= &3b
-	chrS			= &3c
-	chrT			= &3d
-	chrU			= &3e
-	chrV			= &3f
-	chrW			= &40
-	chrX			= &41
-	chrY			= &42
-	chrZ			= &43
-	chrPoint		= &44		; .
-	chrPling		= &45		; !
-	chrHeart		= &46		; heart
-	chrCopyright		= &47		; copyright
-	end			= &ff		; string terminator
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; remap ascii to ladybugs custom font
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	mapchar ' ', chrSpace
-	mapchar '0', '9', chr0
-	mapchar 'A', 'Z', chrA
-	mapchar '.', chrPoint
-	mapchar '!', chrPling
-	mapchar 'h', chrHeart
-	mapchar 'c', chrCopyright
-	mapchar 'd', 41
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; bonus constants (bcd)
@@ -264,13 +204,78 @@ defaultDifficulty	= 1
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
+; special game characters
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	chrSpace		= &00		; space
+	chr0			= &20		; digits
+	chr1			= &21
+	chr2			= &22
+	chr3			= &23
+	chr4			= &24
+	chr5			= &25
+	chr6			= &26
+	chr7			= &27
+	chr8			= &28
+	chr9			= &29
+	chrA			= &2a		; letters
+	chrB			= &2b
+	chrC			= &2d
+	chrD			= &2d
+	chrE			= &2e
+	chrF			= &2f
+	chrG			= &30
+	chrH			= &31
+	chrI			= &32
+	chrJ			= &33
+	chrK			= &34
+	chrL			= &35
+	chrM			= &36
+	chrN			= &37
+	chrO			= &38
+	chrP			= &39
+	chrQ			= &3a
+	chrR			= &3b
+	chrS			= &3c
+	chrT			= &3d
+	chrU			= &3e
+	chrV			= &3f
+	chrW			= &40
+	chrX			= &41
+	chrY			= &42
+	chrZ			= &43
+	chrCopyright		= &44		; copyright
+	chrPoint		= &45		; .
+	chrPling		= &46		; !
+	chrHeart		= &47		; heart
+
+	end			= &ff		; string terminator
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; remap ascii to ladybugs custom font
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	mapchar ' ', chrSpace
+	mapchar '0', '9', chr0
+	mapchar 'A', 'Z', chrA
+	mapchar '.', chrPoint
+	mapchar '!', chrPling
+	mapchar 'h', chrHeart
+	mapchar 'c', chrCopyright
+	mapchar 'd', 41
+
+;-------------------------------------------------------------------------------------------------------------------------------
 ; object tile codes
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	objectTileIndex		= &48		; object tile images start at this index
+	mapTileHeart	= chrHeart		; heart
+
+	mapTileSkull	= mapTileHeart + 1	; skull
+
+	objectTileIndex	= mapTileSkull + 1	; letter object tiles start here
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; letters, skull, heart (color changing objects)
+; letters, skull, heart (color changing objects), also used in top bonus display
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	mapTileS	= objectTileIndex + 0	; S
@@ -283,8 +288,11 @@ defaultDifficulty	= 1
 	mapTileX	= objectTileIndex + 7	; X
 	mapTileT	= objectTileIndex + 8	; T
 	mapTileR	= objectTileIndex + 9	; R
-	mapTileSkull	= objectTileIndex + 10	; skull
-	mapTileHeart	= chrHeart		; heart
+	mapTileBE	= objectTileIndex + 10	; E 
+	mapTileBX	= objectTileIndex + 11	; X
+	mapTileBT	= objectTileIndex + 12	; T
+	mapTileBR	= objectTileIndex + 13	; R
+	mapTileBA	= objectTileIndex + 14	; A
 
 	dotAttr		= %00000000
 	heartAttr	= %00010000
