@@ -4783,45 +4783,45 @@ free          &F22A - &FFF9 , 3536 bytes
 .drawPlayfieldUpper
      E27C   20 55 E9   JSR &E955
      E27F   00 20
-     E281   65
-     E282   68
-     E283   68
-     E284   68
-     E285   68
-     E286   68
-     E287   68
-     E288   68
-     E289   66
-     E28A   68
-     E28B   68
-     E28C   68
-     E28D   68
-     E28E   68
-     E28F   66
-     E290   68
-     E291   68
-     E292   68
-     E293   68
-     E294   68
-     E295   68
-     E296   68
-     E297   67
+     E281   6D
+     E282   6E
+     E283   6E
+     E284   6E
+     E285   6E
+     E286   6E
+     E287   6E
+     E288   6E
+     E289   6F
+     E28A   70
+     E28B   70
+     E28C   70
+     E28D   70
+     E28E   70
+     E28F   71
+     E290   72
+     E291   72
+     E292   72
+     E293   72
+     E294   72
+     E295   72
+     E296   72
+     E297   73
      E298   FF
      E299   20 55 E9   JSR &E955
      E29C   20 20
-     E29E   64
+     E29E   74
      E29F   00 00 00 ...
-     E2A6   64
+     E2A6   75
      E2A7   00 00 00 ...
-     E2AC   64
+     E2AC   76
      E2AD   00 
-     E2AE   71
+     E2AE   6C
      E2AF   00 
-     E2B0   71
+     E2B0   6C
      E2B1   00 
-     E2B2   71
+     E2B2   6C
      E2B3   00 
-     E2B4   64
+     E2B4   77
      E2B5   FF
 .drawPlayfieldUpperBonus
      E2B6   86 51      STX &51
@@ -4856,12 +4856,12 @@ free          &F22A - &FFF9 , 3536 bytes
 .drawPlayfieldUpperBonusMultiplierLoop
      E2F2   98         TYA
      E2F3   18         CLC
-     E2F4   69 6D      ADC #&6D
+     E2F4   69 68      ADC #&68
      E2F6   C4 30      CPY &30
      E2F8   F0 04      BEQ &E2FE
      E2FA   98         TYA
      E2FB   18         CLC
-     E2FC   69 69      ADC #&69
+     E2FC   69 64      ADC #&64
 .drawPlayfieldUpperBonusMultiplierTile
      E2FE   8D 07 20   STA &2007
      E301   AD 07 20   LDA &2007

@@ -414,24 +414,24 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 	jsr drawString				; set screen address for top boxes
 	equw screenAddr
-	equb mapTileBonusL
-	equb mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT
-	equb mapTileBonusM
-	equb mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT
-	equb mapTileBonusM
-	equb mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT,mapTileBonusT
-	equb mapTileBonusR
+	equb mapTileBonusRL
+	equb mapTileBonusRT,mapTileBonusRT,mapTileBonusRT,mapTileBonusRT,mapTileBonusRT,mapTileBonusRT,mapTileBonusRT
+	equb mapTileBonusRYM
+	equb mapTileBonusYT,mapTileBonusYT,mapTileBonusYT,mapTileBonusYT,mapTileBonusYT
+	equb mapTileBonusYCM
+	equb mapTileBonusCT,mapTileBonusCT,mapTileBonusCT,mapTileBonusCT,mapTileBonusCT,mapTileBonusCT,mapTileBonusCT
+	equb mapTileBonusCR
 	equb end
 
 	jsr drawString				; set screen address for posts
 	equw screenAddr + 1 * chrRow
-	equb mapTileBonusP
+	equb mapTileBonusRP
 	equb "       "
-	equb mapTileBonusP
+	equb mapTileBonusRYP
 	equb "     "
-	equb mapTileBonusP
-	equb " ",mapTileBonusHeart," ",mapTileBonusHeart," ",mapTileBonusHeart," "
-	equb mapTileBonusP
+	equb mapTileBonusYCP
+	equb " ",mapTileBonusH," ",mapTileBonusH," ",mapTileBonusH," "
+	equb mapTileBonusCP
 	equb end
 	
 	; contine to drawPlayfieldUpperBonus
