@@ -1762,9 +1762,9 @@
 
 .gameLoop
 
-	lda #- 36 and 255			; set x,y scroll to -36,-8
+	lda #-xscroll and 255			; set x,y scroll offsets to center the screen
 	sta ppuScroll
-	lda #- 8 and 255
+	lda #-yscroll and 255
 	sta ppuScroll
 
 	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
@@ -3444,17 +3444,11 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .initLevelSettings
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; set number of skulls
+; set number of skulls
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	lda level				; get current level (bcd)
 
@@ -3476,20 +3470,15 @@
 
 	inx					; 6 skulls
 						; level 18-99
-
 .initLevelSettingsSkulls
 
 	stx levelSkulls				; set the number of skulls
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; set enemy skill setting		use user set skill for regular game or default difficulty for demo game
+; set enemy skill setting			use user set skill for regular game or default difficulty for demo game
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
-	ldx optionSkill			; for regular game use skill option
+	ldx optionSkill				; for regular game use skill option
 	lda demoMode
 	beq initLevelSettingsSkill
 	ldx #defaultDifficulty			; for demo game use default difficulty
@@ -3499,14 +3488,10 @@
 	stx enemySkill
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; set enemy speed			use user set speed option for regular game or default speed for demo
+; set enemy speed				use user set speed option for regular game or default speed for demo
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
-	ldx optionSpeed			; for regular game use speed option
+	ldx optionSpeed				; for regular game use speed option
 	lda demoMode
 	beq initLevelSettingsSpeed
 	ldx #defaultDifficulty			; for demo game use default difficulty
@@ -3538,12 +3523,8 @@
 	sta enemySpeed
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; set enemy timer speed (number of vsync frames per timer tick)
+; set enemy timer speed 			number of vsync frames per timer tick
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	lda level				; get current level (bcd)
 
@@ -3563,12 +3544,8 @@
 	stx enemyTimerSpeedCounter
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; zero timer position, clear timer zero, enemy release, diamond/special/extra active, level ended, game paused flags
+; zero timer position, clear timer zero, enemy release, diamond/special/extra active, level ended, game paused flags
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	lda #0					; zero enemy timer position
 	sta enemyTimer
@@ -3586,24 +3563,16 @@
 	sta pauseGame				; unpause game
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; clear the x2 x3 x5 flags
+; clear the x2 x3 x5 flags
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	lda bonusBits + 0			; clear the x2 x3 x5 bits of bonusBits
 	ora #bonusBitsMultiplier
 	sta bonusBits + 0
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; no turnstile to be drawn
+; no turnstile to be drawn
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	lda #&ff				; no pending turnstile to be drawn
 	sta drawTurnstileAddr + 1
@@ -5555,7 +5524,7 @@
 	eor #%00000001
 
 	sta ppuData				; write the tile back to the screen
-	
+
 	rts
 
 

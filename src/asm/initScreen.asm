@@ -28,7 +28,7 @@
 	equb &3f, &30, &24, &2a			; background 2 black,skull (flashing),purple,green
 	equb &3f, &26, &39, &2c			; background 3 black,red,light-yellow,cyan
 	
-	equb &3f, &0c, &1c, &2c			; sprite 0 ladybug
+	equb &3f, &26, &2a, &39			; sprite 0 ladybug black,red,light-yellow,green
 	equb &3f, &04, &14, &24			; sprite 1 enemy
 	equb &3f, &0a, &1a, &2a			; sprite 2 center/lower bonus fruit / diamond
 	equb &3f, &08, &18, &39			; sprite 3 object points

@@ -577,9 +577,16 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; drawPlayfieldLower				draws the bottom info panel showing
-;						ladybug, lives, bonus object/score, level, score, highScore, highScore name
+;
+;						ladybug sprite
+;						2 digit lives value (no leading zero blanking)
+;						bonus object sprite (vegetable/diamond)
+;						4 digit bonus object score (no leading zero blanking)
+;						2 digit level number with 'L' prefix (no leading zero blanking)
+;						7 digit score (with leading zero blanking)
+;						7 digit highScore (with leading zero blanking)
+;						then continue through to the next function to draw highScore name or game over (during demo game)
 ;						bonus object/score will be either a vegetable and vegetable score or
-;                                               a diamond with the score as ****
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -590,27 +597,42 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 .drawPlayfieldLower
 
-	;~ lda spriteBaseImg + 0			; ladybug sprite image
-	;~ clc
-	;~ adc #10
-	;~ sta drawSpriteImg
+; test code - a quick and dirty and extremely inefficient way to place a sprite !!!
 
-	;~ lda #3					; at lower left corner
-	;~ sta drawSpriteX
-	;~ lda #(screenHeight - 3) * 8 + spriteToAddrOffset
-	;~ sta drawSpriteY
+	lda #25 * 8 + yscroll			; y position a ladybug sprite at the bottom left
+	sta spriteTable + 0
+	sta spriteTable + 4
+	lda #26 * 8 + yscroll
+	sta spriteTable + 8
+	sta spriteTable + 12
 
-	;~ jsr drawSprite
+	lda #4					; index
+	sta spriteTable + 1
+	sta spriteTable + 9
+	lda #5
+	sta spriteTable + 5
+	sta spriteTable + 13
 
-;-------------------------------------------------------------------------------------------------------------------------------
+	lda #0					; attributes
+	sta spriteTable + 2
+	sta spriteTable + 6
+	lda #128
+	sta spriteTable + 10
+	sta spriteTable + 14
+
+	lda #0 + xscroll			; x position
+	sta spriteTable + 3
+	sta spriteTable + 11
+	lda #8 + xscroll
+	sta spriteTable + 7
+	sta spriteTable + 15
+
+; test code end
+
 
 	jsr drawPlayfieldLowerLives			; draw 2 digit lives value
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
-;	jsr drawPlayfieldLowerDiamond			; draw a diamond if enabled else draw a space (see loader.asm)
-
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ jsr drawPlayfieldLowerDiamond			; draw a diamond if enabled else draw a space (see loader.asm)
 
 	;~ lda #34						; draw vegetable image to the right of ladybug
 	;~ sta drawSpriteX
@@ -619,9 +641,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 	;~ jsr drawBonusItemVegetable
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	jsr drawString				; position just to the right of the vegetable in the lower panel
+	jsr drawString				; position just to the right of the bonus item
 	equw screenAddr + 6 + 25 * chrRow
 	equb end
 
@@ -630,8 +650,6 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 	lda #&00				; draw 2 digit 00
 	jsr drawHex
-
-;-------------------------------------------------------------------------------------------------------------------------------
 
 	jsr drawString				; position for the level
 	equw screenAddr + 11 + 25 * chrRow
@@ -643,9 +661,8 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	lda level				; draw 2 digits level number
 	jsr drawHex
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
 	jsr drawScore				; draw score
+
 	jsr drawHighScore			; draw high score
 
 	; continue down to draw demo mode or highscore name
