@@ -430,7 +430,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	equb mapTileBonusP
 	equb "     "
 	equb mapTileBonusP
-	equb "       "
+	equb " ",mapTileBonusHeart," ",mapTileBonusHeart," ",mapTileBonusHeart," "
 	equb mapTileBonusP
 	equb end
 	
@@ -526,12 +526,8 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 	sta ppuData
 	
-	cpy #3					; if we're not on the last number then also display a cyan heart
-	beq drawPlayfieldUpperBonusMultiplierNext
+	lda ppuData				; advance screen position 1 character
 
-	lda #mapTileBonusHeart
-	sta ppuData
-	
 .drawPlayfieldUpperBonusMultiplierNext
 
 	iny					; next digit

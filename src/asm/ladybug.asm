@@ -27,7 +27,7 @@
 
 	lda ppuStatus
 	bpl waitPpuVblank
-	
+
 	rts
 
 
@@ -97,12 +97,12 @@
 
 ;~ ;	lda #%01111111				; set port A bit 7 as input ( from keyboard output )
 ;~ ;	sta via1PortDdrA
-	
+
 ;~ ;	lda #sbKeyboard + sbLow			; keyboard -enable low (enable keyboard output to port a bit 7 input)
 ;~ ;	sta via1PortB
-	
+
 ;~ ;	ldx #(keyScanCodesEnd - keyScanCodes) - 1; start at end of table
-	
+
 ;~ .keyboardScanLoop				; repeat
 
 ;~ ;	lda keyScanCodes, x			; get key scan code from table
@@ -122,7 +122,7 @@
 
 ;~ ;	lda #sbKeyboard + sbHigh		; keyboard -enable high (disable keyboard output)
 ;~ ;	sta via1PortB
-	
+
 ;~ ;	lda #%11111111				; set port A all bits output
 ;~ ;	sta via1PortDdrA
 
@@ -135,7 +135,7 @@
 ;~ .keyboardScanPressed
 
 ;~ ;	sec					; key pressed so set true status
-	
+
 ;~ ;	bcs keyboardScanExit			; return with keyboard scan code
 
 
@@ -171,7 +171,7 @@
 	lda ladybugUpdateGridX			; if ladybug is off grid then use current demo direction and return
 	ora ladybugUpdateGridY
 	bne demoSetDir
-	
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -300,7 +300,7 @@
 
 	ldy #1					; if all directions are blocked by a solid wall then give up and stay on current direction
 	lda (tileMapAddr), y			; this test prevents an infinite loop that would occur while searching for a random direction
-	ldy #23					; if ladybug was boxed in at starting position (unplayable map) 
+	ldy #23					; if ladybug was boxed in at starting position (unplayable map)
 	and (tileMapAddr), y
 	ldy #25
 	and (tileMapAddr), y
@@ -344,7 +344,7 @@
 	lda (demoMapAddr), y			; check for skull tile and return with result
 	cmp #mapTileSkull
 
-	rts					
+	rts
 
 
 
@@ -377,7 +377,7 @@
 .demoCheckTileEdibleTrue			; its neither a blank or a skull so it must be a dot/heart/letter so exit with true
 
 	sec
-	rts					
+	rts
 
 .demoCheckTileEdibleFalse
 
@@ -482,12 +482,12 @@
 .waitNmi					; repeat
 
 	lda vsyncCounter
-	
+
 .waitNmiLoop
 
 	cmp vsyncCounter
 	beq waitNmiLoop
-	
+
 	rts
 
 
@@ -579,7 +579,7 @@
 
 	lda #0
 	sta playerInput
-	
+
 	rts
 
 
@@ -766,7 +766,7 @@
 ;						place hearts in the map replacing dots (hearts are edible so no change to levelEdibles)
 ;						place letters in the map replacing dots (letters are edible so no change to levelEdibles)
 ;						place skulls in map replacing dots
-;						(skulls are not edible so decrease levelEdibles by the number of skulls (in .placeTileMapSkulls))
+;						(skulls are not edible so decrease levelEdibles by the number of skulls (in placeTileMapSkulls))
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -815,7 +815,7 @@
 	bne initPlayfieldMiddleContinue
 
 	inc levelEdibles			; then increment levelEdibles (count the dots)
-	
+
 .initPlayfieldMiddleContinue
 
 	dey					; until all columns done
@@ -828,7 +828,7 @@
 	lda #0
 	adc initPlayfieldMiddleRead + 1
 	sta initPlayfieldMiddleRead + 1
-	
+
 	lda #23					; add 23 to tileMap address
 	clc
 	adc initPlayfieldMiddleWrite + 0
@@ -836,7 +836,7 @@
 	lda #0
 	adc initPlayfieldMiddleWrite + 1
 	sta initPlayfieldMiddleWrite + 1
-	
+
 	dex					; until all rows done
 	bpl initPlayfieldMiddleRow
 
@@ -873,13 +873,13 @@
 .initAttributesColumn
 
 	sta ppuData
-	
+
 	dex
 	bpl initAttributesColumn
 
 	dey
 	bpl initAttributesRow
-	
+
 	rts					; return
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -994,13 +994,13 @@
 ;			tileMapAttr		contains the attribute address of the location
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.tileMapFindDotAddrLo				; tileMap row low byte addresses
+.tileMapFindDotLo					; tileMap row low byte addresses
 
 	for y,0,5
 	equb <(tileMap + y * 4 * 23)
 	next
 
-.tileMapFindDotAddrHi				; tileMap row high byte address
+.tileMapFindDotHi				; tileMap row high byte address
 
 	for y,0,5
 	equb >(tileMap + y * 4 * 23)
@@ -1018,13 +1018,13 @@
 
 	tay
 
-	lda tileMapFindDotAddrLo, y		; convert to tileMap row address
+	lda tileMapFindDotLo, y			; convert to tileMap row address
 	sta tileMapAddr
-	lda tileMapFindDotAddrHi, y
+	lda tileMapFindDotHi, y
 	sta tileMapAddr + 1
 
 	tya					; convert to attribute row address
-	
+
 	asl a
 	asl a
 	asl a
@@ -1127,7 +1127,7 @@
 	sta ppuAddr
 	lda tileMapAttr
 	sta ppuAddr
-	
+
 	lda ppuData				; dummy read ppuData (stale) and throw it way
 
 	lda ppuData				; get the current attribute and save it
@@ -1137,7 +1137,7 @@
 	sta ppuAddr
 	lda tileMapAttr
 	sta ppuAddr
-	
+
 	pla					; get the new attribute
 	ora placeAttributeSave			; combine with the old attribute
 	sta ppuData				; store the new attribute
@@ -1564,7 +1564,7 @@
 	lda #8					; 50% chance of picking level 1-8
 	sta gameLevelChooseMaxValue + 1
 	jsr random
-	bpl gameLevelChoose	
+	bpl gameLevelChoose
 	lda #24					; 50% chance of picking level 1-24
 	sta gameLevelChooseMaxValue + 1
 
@@ -1855,7 +1855,7 @@
 
 
 
-	;~ jsr enemyTimerUpdate			; update the enemy timer and draw the new timer tile when needed
+	jsr enemyTimerUpdate			; update the enemy timer and draw the new timer tile when needed
 
 	;~ jsr enemyRelease			; release an enemy (if enabled)
 
@@ -2685,8 +2685,6 @@
 
 .addScore
 
-	sed					; bcd mode
-
 	clc					; add the tens/hundreds
 	adc score
 	sta score
@@ -2713,8 +2711,6 @@
 	sta score + 2
 
 .addScoreExit
-
-	cld					; binary mode
 
 	rts					; return
 
@@ -5529,60 +5525,38 @@
 
 	lda enemyTimer				; get current timer position * 2
 	asl a
-
-	tay					; get tileMap x and y position
-
-	ldx timerXYTable + 0, y
-	lda timerXYTable + 1, y
 	tay
 
-	clc					; convert x and y to tileMap Address
-	txa
-	adc tileMapRowsLo, y
-	sta changeTimerTileFlip + 1
-	sta changeTimerTileFlip + 4
+	ldx timerXYTable + 1, y			; x = timer tile y
+
+	lda timerXYTable + 0, y			; a = timer tile x
+
+	clc					; add timer tile x to screenRow(timer tile y + 1)
+	adc screenRowLo + 1, x
+	sta changeTimerTileAddr + 0
 	lda #0
-	adc tileMapRowsHi, y
-	sta changeTimerTileFlip + 2
-	sta changeTimerTileFlip + 5
+	adc screenRowHi + 1, x
+	sta changeTimerTileAddr + 1
 
-	lda #%00000001				; invert bit 0 of tile id in tileMap timer position (switches tile green<->blue)
+	sta ppuAddr				; set ppuAddr to screen address for timer tile
+	lda changeTimerTileAddr
+	sta ppuAddr
+	lda ppuData				; dummy read ignore stale data
 
-.changeTimerTileFlip
+	lda ppuData				; get current tile from screen and save it
+	pha
 
-;	eor dummy16				; (tilemap address previously setup)
-;	sta dummy16
+	lda changeTimerTileAddr + 1		; set ppuAdde to screen address for time tile
+	sta ppuAddr
+	lda changeTimerTileAddr
+	sta ppuAddr
 
-	sta changeTimerTileDraw + 1		; store tile number for drawing
+	pla					; flip bit 0 of the tile value to flip the tile color
+	eor #%00000001
 
-	clc
-	lda screenRowLo, y			; convert x and y to screen address
-	adc screenColumnLo, x
-	sta drawMapTileAddr
-	lda screenRowHi, y
-	adc screenColumnHi, x
-	sta drawMapTileAddr + 1
-
-.changeTimerTileDraw
-
-;	lda #dummy8				; (tile number previously setup)
-
-	cpx #0					; if tile is column 0
-	bne changeTimerTileDraw6
-
-	cpy #0					; and tile row is not 0 or 22
-	beq changeTimerTileDraw6
-
-	cpy #22
-	beq changeTimerTileDraw6
-
-.changeTimerTileDraw4
-
-	jmp drawMapTile4Pixel			; then draw 4 pixel wide tile to not erase objects in column 1 and return
-
-.changeTimerTileDraw6
-
-	jmp drawMapTile				; else draw 6 pixel wide tile and return
+	sta ppuData				; write the tile back to the screen
+	
+	rts
 
 
 
@@ -6231,11 +6205,11 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 						; keep just the direction bits
 	and #moveUp or moveDown or moveLeft or moveRight
 	tay
-	
+
 	lda redrawSpritesImgDir, y		; get img offset for direction
-	
+
 	bpl redrawSpritesDirOffset		; if negative
-	
+
 	jsr drawSpriteFlipped			; then draw vertically flipped sprite
 	jmp redrawSpritesDrawn
 
@@ -7769,9 +7743,9 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 	txa
 
 	clc					; convert raw grid coordinates to background buffer (tileMap) address
-	adc tileMapRowsLo, y
+	adc tileMapRowLo, y
 	sta tileMapAddr
-	lda tileMapRowsHi, y
+	lda tileMapRowHi, y
 	adc #0
 	sta tileMapAddr + 1
 
@@ -8091,7 +8065,7 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 .screenRowLo
 
 	for n, 1, 25				; generate screen row low byte lookup table
-	equb lo(screenAddr + n * chrRow)
+	equb <(screenAddr + n * chrRow)
 	next
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -8099,7 +8073,7 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 .screenRowHi
 
 	for n, 1, 25				; generate screen row high byte lookup table
-	equb hi(screenAddr + n * chrRow)
+	equb >(screenAddr + n * chrRow)
 	next
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -8165,13 +8139,13 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 ; tileMap row address table
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.tileMapRowsLo					; tileMap row low byte addresses
+.tileMapRowLo					; tileMap row low byte addresses
 
 	for y,0,22
 	equb lo(tileMap + y * 23)
 	next
 
-.tileMapRowsHi					; tileMap row high byte address
+.tileMapRowHi					; tileMap row high byte address
 
 	for y,0,22
 	equb hi(tileMap + y * 23)
