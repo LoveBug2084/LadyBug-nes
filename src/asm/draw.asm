@@ -649,10 +649,10 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 ; test code - a quick and dirty and extremely inefficient way to place a sprite !!!
 
-	lda #<(27 * 8 + yscroll)			; y position a ladybug sprite at the bottom left
+	lda #<(27 * 8 - yscroll)			; y position a ladybug sprite at the bottom left
 	sta spriteTable + 0
 	sta spriteTable + 4
-	lda #<(28 * 8 + yscroll)
+	lda #<(28 * 8 - yscroll)
 	sta spriteTable + 8
 	sta spriteTable + 12
 
@@ -670,17 +670,17 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	sta spriteTable + 10
 	sta spriteTable + 14
 
-	lda #0 + xscroll			; x position
+	lda #<(0 - xscroll)			; x position
 	sta spriteTable + 3
 	sta spriteTable + 11
-	lda #8 + xscroll
+	lda #<(8 - xscroll)
 	sta spriteTable + 7
 	sta spriteTable + 15
 
 ; test code end
 
 
-	jsr drawPlayfieldLowerLives			; draw 2 digit lives value
+	jsr drawPlayfieldLowerLives		; draw 2 digit lives value
 
 	;~ jsr drawPlayfieldLowerDiamond			; draw a diamond if enabled else draw a space (see loader.asm)
 

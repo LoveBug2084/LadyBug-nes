@@ -1759,9 +1759,9 @@
 
 .gameLoop
 
-	lda #<(-xscroll)			; set x,y scroll offsets to center the screen
+	lda #<(xscroll)			; set x,y scroll offsets to center the screen
 	sta ppuScroll
-	lda #<(-yscroll)
+	lda #<(yscroll)
 	sta ppuScroll
 
 	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
@@ -2804,7 +2804,8 @@
 
 .levelAdvance
 
-	sed					; bcd mode
+; todo no bcd mode, I need to simulate this
+;	sed					; bcd mode
 
 	lda level				; if level < &99
 	cmp #&99
@@ -2823,7 +2824,7 @@
 
 .levelAdvanceVegetableImage
 
-	cld					; binary mode
+;	cld					; binary mode
 
 	inc centerImage			; add 1 to vegetable image
 

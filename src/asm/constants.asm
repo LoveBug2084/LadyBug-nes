@@ -16,8 +16,8 @@
 ; x and y scroll offsets			amount to scroll the screen to center it, also amount to offset spites to align with this
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	xscroll = 36
-	yscroll = -8
+	xscroll = -36
+	yscroll = 8
 
 
 
@@ -92,9 +92,9 @@
 	enemyTimerTopLeft	= 78		; top left tile index for enemy timer for triggering enemy release warning
 	enemyTimerMax		= 87		; highest index for enemy timer, index reset to 0 when it increments to enemyTimerMax + 1
 
-	enemyTimerSlow		= 8		; slow enemy timer	= 8 vsyncs per tick
-	enemyTimerMedium	= 5		; medium enemy timer	= 5 vsyncs per tick
-	enemyTimerFast		= 3		; fast enemy timer	= 3 vsyncs per tick
+	enemyTimerSlow		= frame * 0.17	; 0.17 second slow enemy timer tick
+	enemyTimerMedium	= frame * 0.10	; 0.10 second medium enemy timer tick
+	enemyTimerFast		= frame * 0.07	; 0.07 second fast enemy timer tick
 
 	idleTimeScoreTable	= idle * 12	; high score table returns to menu after 12 seconds idle time
 	idleTimeDemo		= idle * 8	; demo starts after 22 seconds idle time
