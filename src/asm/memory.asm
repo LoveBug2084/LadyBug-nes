@@ -267,7 +267,7 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 
 .placeAttributeSave	skip 1			; preserve attribute value for object placement
 
-.changeTimerTileAddr	skip 2			; screen addr for timer tile
+.drawTimerTileAddr	skip 2			; screen addr for timer tile
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; end of pageZero

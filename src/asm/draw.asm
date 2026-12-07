@@ -23,6 +23,55 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
+; drawTimerTile					change timer tile in tileMap (invert bit 0) and redraw tile on screen
+;-------------------------------------------------------------------------------------------------------------------------------
+; entry parameters	none
+;-------------------------------------------------------------------------------------------------------------------------------
+; exit			A			destroyed
+;			X			destroyed
+;			Y			destroyed
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.drawTimerTile
+
+	lda enemyTimer				; get current timer position * 2
+	asl a
+	tay
+
+	ldx timerXYTable + 1, y			; x = timer tile y
+
+	lda timerXYTable + 0, y			; a = timer tile x
+
+	clc					; add timer tile x to screenRow(timer tile y + 4)
+	adc screenRowLo + 4, x
+	sta drawTimerTileAddr + 0
+	lda #0
+	adc screenRowHi + 4, x
+	sta drawTimerTileAddr + 1
+
+	sta ppuAddr				; set ppuAddr to screen address for timer tile
+	lda drawTimerTileAddr
+	sta ppuAddr
+	lda ppuData				; dummy read ignore stale data
+
+	lda ppuData				; get current tile from screen and save it
+	pha
+
+	lda drawTimerTileAddr + 1		; set ppuAdde to screen address for time tile
+	sta ppuAddr
+	lda drawTimerTileAddr
+	sta ppuAddr
+
+	pla					; flip bit 0 of the tile value to flip the tile color
+	eor #%00000001
+
+	sta ppuData				; write the tile back to the screen
+
+	rts
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
 ; drawcenterScore				draws vegetable score in the center box (if enabled)
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
@@ -163,9 +212,9 @@
 	lda #score				; set address to score location
 	sta drawScoreAddr
 
-	lda #>(screenAddr + 16 + 25 * chrRow)	; set screen address to lower panel for score
+	lda #>(screenAddr + 16 + 27 * chrRow)	; set screen address to lower panel for score
 	sta ppuAddr
-	lda #<(screenAddr + 16 + 25 * chrRow)
+	lda #<(screenAddr + 16 + 27 * chrRow)
 	sta ppuAddr
 
 .drawScoreDigits
@@ -207,9 +256,9 @@
 	lda #highScore				; set address to highScore location
 	sta drawScoreAddr
 
-	lda #>(screenAddr + 16 + 26 * chrRow)	; set screen address to lower panel for high score
+	lda #>(screenAddr + 16 + 28 * chrRow)	; set screen address to lower panel for high score
 	sta ppuAddr
-	lda #<(screenAddr + 16 + 26 * chrRow)
+	lda #<(screenAddr + 16 + 28 * chrRow)
 	sta ppuAddr
 
 	jmp drawScoreDigits
@@ -413,7 +462,8 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 .drawPlayfieldUpper
 
 	jsr drawString				; set screen address for top boxes
-	equw screenAddr
+	;~ equw screenAddr
+	equw screenAddr + 2 * chrRow
 	equb mapTileBonusRL
 	equb mapTileBonusRT,mapTileBonusRT,mapTileBonusRT,mapTileBonusRT,mapTileBonusRT,mapTileBonusRT,mapTileBonusRT
 	equb mapTileBonusRYM
@@ -424,7 +474,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	equb end
 
 	jsr drawString				; set screen address for posts
-	equw screenAddr + 1 * chrRow
+	equw screenAddr + 3 * chrRow
 	equb mapTileBonusRP
 	equb "       "
 	equb mapTileBonusRYP
@@ -476,7 +526,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	jsr drawString				; setup screen address for bonus bit display
-	equw screenAddr + 1 + 1 * chrRow
+	equw screenAddr + 1 + 3 * chrRow
 	equb end
 
 	ldx #0					; index 0 for special
@@ -506,7 +556,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 
 	jsr drawString				; set screen address multiplier
-	equw screenAddr + 15 + 1 * chrRow
+	equw screenAddr + 15 + 3 * chrRow
 	equb end
 
 	ldy #0					; check the multiplier starting at 0 and ending at 3
@@ -599,10 +649,10 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 ; test code - a quick and dirty and extremely inefficient way to place a sprite !!!
 
-	lda #<(25 * 8 + yscroll)			; y position a ladybug sprite at the bottom left
+	lda #<(27 * 8 + yscroll)			; y position a ladybug sprite at the bottom left
 	sta spriteTable + 0
 	sta spriteTable + 4
-	lda #<(26 * 8 + yscroll)
+	lda #<(28 * 8 + yscroll)
 	sta spriteTable + 8
 	sta spriteTable + 12
 
@@ -642,7 +692,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	;~ jsr drawBonusItemVegetable
 
 	jsr drawString				; position just to the right of the bonus item
-	equw screenAddr + 6 + 25 * chrRow
+	equw screenAddr + 6 + 27 * chrRow
 	equb end
 
 	lda centerScore				; draw 2 digit vegetable score value (no need to disable leading zero blanking, value >= &10)
@@ -652,7 +702,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	jsr drawHex
 
 	jsr drawString				; position for the level
-	equw screenAddr + 11 + 25 * chrRow
+	equw screenAddr + 11 + 27 * chrRow
 	equb "L", end
 
 	lda #255				; disable leading zero blanking
@@ -685,7 +735,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	beq drawHighScoreName
 
 	jsr drawString
-	equw screenAddr + 6 + 26 * chrRow
+	equw screenAddr + 6 + 28 * chrRow
 	equs "GAME OVER ", end
 
 	rts
@@ -693,7 +743,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 .drawHighScoreName
 
 	jsr drawString				; else draw high score name
-	equw screenAddr + 6 + 26 * chrRow
+	equw screenAddr + 6 + 28 * chrRow
 	equb end
 
 	lda #lo(highScoreTable + 3)
@@ -717,9 +767,9 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 .drawPlayfieldLowerLives
 
-	lda #>(screenAddr + 2 + 25 * chrRow)	; position just to the right of the ladybug in the lower info pane;
+	lda #>(screenAddr + 2 + 27 * chrRow)	; position just to the right of the ladybug in the lower info pane;
 	sta ppuAddr
-	lda #<(screenAddr + 2 + 25 * chrRow)
+	lda #<(screenAddr + 2 + 27 * chrRow)
 	sta ppuAddr
 	
 	lda #255				; disable leading zero blanking
@@ -747,9 +797,14 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	lda #>tileMap
 	sta drawPlayfieldMiddleRead + 1
 
-	lda #<(screenAddr + 2 * chrRow)		; start at screen column 0 row 2
+	;~ lda #<(screenAddr + 2 * chrRow)		; start at screen column 0 row 2
+	;~ sta drawPlayfieldMiddleWrite + 0
+	;~ lda #>(screenAddr + 2 * chrRow)
+	;~ sta drawPlayfieldMiddleWrite + 1
+
+	lda #<(screenAddr + 4 * chrRow)		; start at screen column 0 row 4
 	sta drawPlayfieldMiddleWrite + 0
-	lda #>(screenAddr + 2 * chrRow)
+	lda #>(screenAddr + 4 * chrRow)
 	sta drawPlayfieldMiddleWrite + 1
 
 	ldx #23					; 23 rows to copy

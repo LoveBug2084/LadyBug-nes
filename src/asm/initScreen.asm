@@ -42,6 +42,31 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
+	lda #>screenAddr			; set ppu address to screen address
+	sta ppuAddr
+	lda #<screenAddr
+	sta ppuAddr
+
+	lda #chrSpace				; fill screen with spaces
+
+	ldy #128				; 128 rows (fill the complete 4K space including mirrors)
+
+.initScreenRow
+
+	ldx #32					; of 32 columns
+	
+.initScreenColumn
+
+	sta ppuData				; write space character
+	
+	dex					; write all columns
+	bne initScreenColumn
+	
+	dey					; write all rows
+	bne initScreenRow
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
 	lda #>paletteAddr			; set PPU address to palette
 	sta ppuAddr
 	lda #<paletteAddr
@@ -73,31 +98,6 @@
 	inx
 	
 	bne initScreenSprites
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	lda #>screenAddr			; set ppu address to screen address
-	sta ppuAddr
-	lda #<screenAddr
-	sta ppuAddr
-
-	lda #chrSpace				; fill screen with spaces
-
-	ldy #30					; 30 rows
-
-.initScreenRow
-
-	ldx #32					; of 32 columns
-	
-.initScreenColumn
-
-	sta ppuData				; write space character
-	
-	dex					; write all columns
-	bne initScreenColumn
-	
-	dey					; write all rows
-	bne initScreenRow
 
 	rts					; return
 

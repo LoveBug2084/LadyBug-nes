@@ -17,7 +17,7 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	xscroll = 36
-	yscroll = 8
+	yscroll = -8
 
 
 
@@ -342,10 +342,9 @@
 	mapTileBonusYCP	= objectTileIndex + 45	; bonus yellow cyan post
 	mapTileBonusCP	= objectTileIndex + 46	; bonus cyan post right
 
-	dotAttr		= %00000000
-	heartAttr	= %00010000
-	letterAttr	= %00010000
-	skullAttr	= %00100000
+	heartAttr	= %00000001
+	letterAttr	= %00000001
+	skullAttr	= %00000010
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; heart and letters with fixed color (used on level intro screen)

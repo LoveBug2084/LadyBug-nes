@@ -707,8 +707,8 @@
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; exit			A			destroyed
-;			X			destroyed (call to changeTimerTile)
-;			Y			destroyed (call to changeTimerTile)
+;			X			destroyed (call to drawTimerTile)
+;			Y			destroyed (call to drawTimerTile)
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .enemyTimerUpdate
@@ -722,7 +722,7 @@
 	lda enemyTimerSpeed			; reset the enemy timer speed counter
 	sta enemyTimerSpeedCounter
 
-	jsr changeTimerTile			; change enemy timer tile color
+	jsr drawTimerTile			; change enemy timer tile color
 
 	inc enemyTimer				; bump enemy timer position
 
@@ -884,14 +884,11 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.initAttributesTable				; top 2 rows color 3
-						; next 24 rows color 0
-						; next 2 rows color 3
-						; last 4 rows color 0
-						; note: table bytes in reverse order
+.initAttributesTable				; 3300 0000 0000 0000 0000 0000 0033 0000
+						; 0033 3300 0000 0000 0000 0000 0000 3300
 
-	equb %00000000, %11110000, %00000000, %00000000, %00000000, %00000000, %00000000, %00001111
-
+;	equb %00000000, %11110000, %00000000, %00000000, %00000000, %00000000, %00000000, %00001111
+	equb %00001111, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %11110000
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -1030,9 +1027,9 @@
 	asl a
 
 	clc
-	adc #<attributeAddr
+	adc #<(attributeAddr + 8)
 	sta tileMapAttr + 0
-	lda #>attributeAddr
+	lda #>(attributeAddr + 8)
 	sta tileMapAttr + 1
 
 
@@ -5481,55 +5478,6 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; changeTimerTile				change timer tile in tileMap (invert bit 0) and redraw tile on screen
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed
-;			Y			destroyed
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.changeTimerTile
-
-	lda enemyTimer				; get current timer position * 2
-	asl a
-	tay
-
-	ldx timerXYTable + 1, y			; x = timer tile y
-
-	lda timerXYTable + 0, y			; a = timer tile x
-
-	clc					; add timer tile x to screenRow(timer tile y + 1)
-	adc screenRowLo + 1, x
-	sta changeTimerTileAddr + 0
-	lda #0
-	adc screenRowHi + 1, x
-	sta changeTimerTileAddr + 1
-
-	sta ppuAddr				; set ppuAddr to screen address for timer tile
-	lda changeTimerTileAddr
-	sta ppuAddr
-	lda ppuData				; dummy read ignore stale data
-
-	lda ppuData				; get current tile from screen and save it
-	pha
-
-	lda changeTimerTileAddr + 1		; set ppuAdde to screen address for time tile
-	sta ppuAddr
-	lda changeTimerTileAddr
-	sta ppuAddr
-
-	pla					; flip bit 0 of the tile value to flip the tile color
-	eor #%00000001
-
-	sta ppuData				; write the tile back to the screen
-
-	rts
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
 ; spriteToScreen				convert x y coordinates to screen address
 ;						adjust sprite image number for 1 pixel shifted alternate image if x = odd
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -8033,7 +7981,7 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 
 .screenRowLo
 
-	for n, 1, 25				; generate screen row low byte lookup table
+	for n, 0, 29				; generate screen row low byte lookup table
 	equb <(screenAddr + n * chrRow)
 	next
 
@@ -8041,7 +7989,7 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 
 .screenRowHi
 
-	for n, 1, 25				; generate screen row high byte lookup table
+	for n, 0, 29				; generate screen row high byte lookup table
 	equb >(screenAddr + n * chrRow)
 	next
 
