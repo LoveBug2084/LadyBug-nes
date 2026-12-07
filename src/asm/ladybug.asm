@@ -840,7 +840,8 @@
 	dex					; until all rows done
 	bpl initPlayfieldMiddleRow
 
-	jsr initAttributes			; fill attributes with the default colors
+	ldx #attrMainGame			; choose attributes for game
+	jsr initAttributes
 
 	jsr placeTileMapHearts			; place 3 hearts at random positions in the tileMap (replacing dots)
 
@@ -861,35 +862,49 @@
 	lda #<attributeAddr
 	sta ppuAddr
 
-
-	ldy #7					; fill the attribute table
+	ldy #8					; fill the attribute table
 
 .initAttributesRow
 
-	ldx #7
+	lda initAttributesTable, x
 
-	lda initAttributesTable, y
-
-.initAttributesColumn
-
+	sta ppuData
+	sta ppuData
+	sta ppuData
+	sta ppuData
+	sta ppuData
+	sta ppuData
+	sta ppuData
 	sta ppuData
 
 	dex
-	bpl initAttributesColumn
 
 	dey
-	bpl initAttributesRow
+	bne initAttributesRow
 
 	rts					; return
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.initAttributesTable				; 3300 0000 0000 0000 0000 0000 0033 0000
-						; 0033 3300 0000 0000 0000 0000 0000 3300
+.initAttributesTable
 
-;	equb %00000000, %11110000, %00000000, %00000000, %00000000, %00000000, %00000000, %00001111
+	attrMainMenu = 7
+	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
+
+	attrHighScoreTable = 15
 	equb %00001111, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %11110000
 
+	attrIntro = 23
+	equb %00001111, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %11110000
+
+	attrMainGame = 31
+	equb %00001111, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %11110000
+
+	attrBonus = 39
+	equb %00001111, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %11110000
+
+	attrGameOver = 47
+	equb %00001111, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %11110000
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; initTimerTiles				fill the outer edges of tileMap with timer tiles and initialize enemyTimer to 0
@@ -1556,23 +1571,19 @@
 	lda #defaultLives			; override the menu lives and use the default lives for the demo
 	sta lives
 
-.gameLevelLoHi
-
 	lda #8					; 50% chance of picking level 1-8
-	sta gameLevelChooseMaxValue + 1
+	sta demoGameLevelRange
 	jsr random
 	bpl gameLevelChoose
 	lda #24					; 50% chance of picking level 1-24
-	sta gameLevelChooseMaxValue + 1
+	sta demoGameLevelRange
 
 .gameLevelChoose
 
 	jsr random				; pick random number 0 - 255
 	beq gameLevelExit			; if = 0 then exit (no need to advance level)
 
-.gameLevelChooseMaxValue
-
-	cmp #0					; <- max value stored here from 50/50 code above, if chosen number >= this value then choose another
+	cmp demoGameLevelRange			; if chosen number >= this value then choose another
 	bcs gameLevelChoose
 
 ;-------------------------------------------------------------------------------------------------------------------------------

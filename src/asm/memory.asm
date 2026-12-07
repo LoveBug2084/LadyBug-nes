@@ -269,6 +269,8 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 
 .drawTimerTileAddr	skip 2			; screen addr for timer tile
 
+.demoGameLevelRange	skip 1			; used when choosing the game level
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; end of pageZero
 ;-------------------------------------------------------------------------------------------------------------------------------

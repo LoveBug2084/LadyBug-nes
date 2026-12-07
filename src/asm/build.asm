@@ -55,9 +55,17 @@
 ; shift everything down 8K to make room for the graphics data
 ;-------------------------------------------------------------------------------------------------------------------------------
 
+	print "----------------------------------------------------"
+	print " shifting prg rom down 8K to make room for chr rom"
+	print "----------------------------------------------------"
+
 	copyblock inesHeader, romEnd, inesHeader - 8192
 	clear programEnd - 8192, cpuVectors - 8192
 	clear romEnd - 8192, romEnd
+
+	print
+	print
+	print
 
 
 
@@ -69,11 +77,20 @@
 	incbin "img/sprite.bin"			; load test sprite pattern table
 	incbin "img/background.bin"		; load test background pattern table
 
+	print
+	print
+	print
+
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; save the complete rom (header + prg + chr)
 ;-------------------------------------------------------------------------------------------------------------------------------
+
+	print "----------------------------------------------------"
+	print " saving project"
+	print "----------------------------------------------------"
+	print
 
 	save projectName, inesHeader - 8192, romEnd
 
