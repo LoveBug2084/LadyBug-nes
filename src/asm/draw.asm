@@ -599,10 +599,10 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 ; test code - a quick and dirty and extremely inefficient way to place a sprite !!!
 
-	lda #25 * 8 + yscroll			; y position a ladybug sprite at the bottom left
+	lda #<(25 * 8 + yscroll)			; y position a ladybug sprite at the bottom left
 	sta spriteTable + 0
 	sta spriteTable + 4
-	lda #26 * 8 + yscroll
+	lda #<(26 * 8 + yscroll)
 	sta spriteTable + 8
 	sta spriteTable + 12
 

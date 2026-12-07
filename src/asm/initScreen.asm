@@ -91,15 +91,15 @@
 	
 .initScreenColumn
 
-	sta ppuData
+	sta ppuData				; write space character
 	
-	dex
+	dex					; write all columns
 	bne initScreenColumn
 	
-	dey
+	dey					; write all rows
 	bne initScreenRow
 
-	rts
+	rts					; return
 
 
 
