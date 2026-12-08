@@ -2,9 +2,7 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; initScreen					setup initial palette
-;						hide all spries (y=255)
-;						fill name table with blank
+; initScreen functions
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	print "----------------------------------------------------"
@@ -27,7 +25,7 @@
 	equb &3f, &2c, &24, &2a			; background 1 black,hearts/letters (cyan/red/light-yellow),purple, green
 	equb &3f, &30, &24, &2a			; background 2 black,skull (flashing),purple,green
 	equb &3f, &26, &39, &2c			; background 3 black,red,light-yellow,cyan
-	
+
 	equb &3f, &26, &2a, &39			; sprite 0 ladybug black,red,light-yellow,green
 	equb &3f, &04, &14, &24			; sprite 1 enemy
 	equb &3f, &0a, &1a, &2a			; sprite 2 center/lower bonus fruit / diamond
@@ -54,14 +52,14 @@
 .initScreenRow
 
 	ldx #32					; of 32 columns
-	
+
 .initScreenColumn
 
 	sta ppuData				; write space character
-	
+
 	dex					; write all columns
 	bne initScreenColumn
-	
+
 	dey					; write all rows
 	bne initScreenRow
 
@@ -78,7 +76,7 @@
 
 	lda initScreenPalette, x
 	sta ppuData
-	
+
 	inx
 	cpx #32
 	bne initScreenCopyPalette
@@ -91,12 +89,12 @@
 .initScreenSprites
 
 	sta spriteTable, x
-	
+
 	inx
 	inx
 	inx
 	inx
-	
+
 	bne initScreenSprites
 
 	rts					; return

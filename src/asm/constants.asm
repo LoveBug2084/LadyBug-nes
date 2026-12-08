@@ -92,9 +92,9 @@
 	enemyTimerTopLeft	= 78		; top left tile index for enemy timer for triggering enemy release warning
 	enemyTimerMax		= 87		; highest index for enemy timer, index reset to 0 when it increments to enemyTimerMax + 1
 
-	enemyTimerSlow		= frame * 0.17	; 0.17 second slow enemy timer tick
+	enemyTimerSlow		= frame * 0.16	; 0.16 second slow enemy timer tick
 	enemyTimerMedium	= frame * 0.10	; 0.10 second medium enemy timer tick
-	enemyTimerFast		= frame * 0.07	; 0.07 second fast enemy timer tick
+	enemyTimerFast		= frame * 0.06	; 0.06 second fast enemy timer tick
 
 	idleTimeScoreTable	= idle * 12	; high score table returns to menu after 12 seconds idle time
 	idleTimeDemo		= idle * 8	; demo starts after 22 seconds idle time
@@ -298,7 +298,7 @@
 	mapTileT	= objectTileIndex + 8	; T
 	mapTileR	= objectTileIndex + 9	; R
 
-	mapTileBE	= objectTileIndex + 10	; E 
+	mapTileBE	= objectTileIndex + 10	; E
 	mapTileBX	= objectTileIndex + 11	; X
 	mapTileBT	= objectTileIndex + 12	; T
 	mapTileBR	= objectTileIndex + 13	; R
@@ -312,7 +312,7 @@
 	mapTileRA	= objectTileIndex + 20	; A
 	mapTileRL	= objectTileIndex + 21	; L
 
-	mapTileYE	= objectTileIndex + 22	; E 
+	mapTileYE	= objectTileIndex + 22	; E
 	mapTileYX	= objectTileIndex + 23	; X
 	mapTileYT	= objectTileIndex + 24	; T
 	mapTileYR	= objectTileIndex + 25	; R
@@ -336,7 +336,7 @@
 	mapTileBonusYCM	= objectTileIndex + 40	; bonus yellow cyan top middle
 	mapTileBonusCT	= objectTileIndex + 41	; bonus cyan top
 	mapTileBonusCR	= objectTileIndex + 42	; bonus cyan top right
-	
+
 	mapTileBonusRP	= objectTileIndex + 43	; bonus red post left
 	mapTileBonusRYP	= objectTileIndex + 44	; bonus red yellow post
 	mapTileBonusYCP	= objectTileIndex + 45	; bonus yellow cyan post
@@ -614,7 +614,7 @@
 	pageStorage		= &0300		; storage for high score table and user adjustable game settings
 	prgRom			= &c000		; nes program rom c000-ffff
 	inesHeader		= prgRom - 16	; ines header for emulators
-	vectors			= &fffa		; 6502 vectors
+	cpuVectors			= &fffa		; 6502 vectors
 
 
 
@@ -625,14 +625,6 @@
 	imgVegetables		= 0			; todo
 	ImgPoints		= 0			; todo
 	ImgLadybugEnemiesAngel	= 0			; todo
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; 6502 vectors
-;-------------------------------------------------------------------------------------------------------------------------------
-
-cpuVectors		= &fffa
 
 
 

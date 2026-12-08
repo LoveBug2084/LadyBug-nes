@@ -142,7 +142,7 @@
 
 	;~ lda #spriteLowerDiamond			; set sprite to diamond image
 	;~ sta drawSpriteImg
-	
+
 	;~ lda bonusDiamondEnable			; if diamond bonus not enabled
 	;~ bne drawPlayfieldLowerDiamondExit
 
@@ -236,7 +236,7 @@
 
 	lda #chr0				; draw the final 0 digit
 	sta ppuData
-	
+
 	rts					; return
 
 
@@ -455,15 +455,13 @@
 
 bonusBitsSpecial	= %01111111		; bit mask for special bits on bonusBits + 1
 bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
-bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusBits + 0
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .drawPlayfieldUpper
 
 	jsr drawString				; set screen address for top boxes
-	;~ equw screenAddr
-	equw screenAddr + 2 * chrRow
+	bw screenAddr + 2 * chrRow
 	equb mapTileBonusRL
 	equb mapTileBonusRT,mapTileBonusRT,mapTileBonusRT,mapTileBonusRT,mapTileBonusRT,mapTileBonusRT,mapTileBonusRT
 	equb mapTileBonusRYM
@@ -474,7 +472,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	equb end
 
 	jsr drawString				; set screen address for posts
-	equw screenAddr + 3 * chrRow
+	bw screenAddr + 3 * chrRow
 	equb mapTileBonusRP
 	equb "       "
 	equb mapTileBonusRYP
@@ -483,7 +481,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	equb " ",mapTileBonusH," ",mapTileBonusH," ",mapTileBonusH," "
 	equb mapTileBonusCP
 	equb end
-	
+
 	; contine to drawPlayfieldUpperBonus
 
 
@@ -518,7 +516,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	sta bonusBitsCopy
 	jsr random
 	sta bonusBitsCopy + 1
-	
+
 ; test code end
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -526,13 +524,13 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	jsr drawString				; setup screen address for bonus bit display
-	equw screenAddr + 1 + 3 * chrRow
+	bw screenAddr + 1 + 3 * chrRow
 	equb end
 
 	ldx #0					; index 0 for special
 	ldy #7					; 7 letters
 	jsr drawPlayfieldUpperText		; draw letters for bonus bits in special
-	
+
 	lda ppuData				; skip one chr position
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -556,7 +554,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 
 	jsr drawString				; set screen address multiplier
-	equw screenAddr + 15 + 3 * chrRow
+	bw screenAddr + 15 + 3 * chrRow
 	equb end
 
 	ldy #0					; check the multiplier starting at 0 and ending at 3
@@ -575,7 +573,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 .drawPlayfieldUpperBonusMultiplierTile
 
 	sta ppuData
-	
+
 	lda ppuData				; advance screen position 1 character
 
 .drawPlayfieldUpperBonusMultiplierNext
@@ -608,7 +606,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	inx					; next letter
 	dey
 	bne drawPlayfieldUpperText
-	
+
 	rts					; return
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -649,10 +647,10 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 
 ; test code - a quick and dirty and extremely inefficient way to place a sprite !!!
 
-	lda #<(27 * 8 - yscroll)			; y position a ladybug sprite at the bottom left
+	lda #<(27 * 8 - yscroll - 1)		; y position a ladybug sprite at the bottom left
 	sta spriteTable + 0
 	sta spriteTable + 4
-	lda #<(28 * 8 - yscroll)
+	lda #<(28 * 8 - yscroll - 1)
 	sta spriteTable + 8
 	sta spriteTable + 12
 
@@ -692,7 +690,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	;~ jsr drawBonusItemVegetable
 
 	jsr drawString				; position just to the right of the bonus item
-	equw screenAddr + 6 + 27 * chrRow
+	bw screenAddr + 6 + 27 * chrRow
 	equb end
 
 	lda centerScore				; draw 2 digit vegetable score value (no need to disable leading zero blanking, value >= &10)
@@ -702,7 +700,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	jsr drawHex
 
 	jsr drawString				; position for the level
-	equw screenAddr + 11 + 27 * chrRow
+	bw screenAddr + 11 + 27 * chrRow
 	equb "L", end
 
 	lda #255				; disable leading zero blanking
@@ -735,7 +733,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	beq drawHighScoreName
 
 	jsr drawString
-	equw screenAddr + 6 + 28 * chrRow
+	bw screenAddr + 6 + 28 * chrRow
 	equs "GAME OVER ", end
 
 	rts
@@ -743,7 +741,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 .drawHighScoreName
 
 	jsr drawString				; else draw high score name
-	equw screenAddr + 6 + 28 * chrRow
+	bw screenAddr + 6 + 28 * chrRow
 	equb end
 
 	lda #lo(highScoreTable + 3)
@@ -771,7 +769,7 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	sta ppuAddr
 	lda #<(screenAddr + 2 + 27 * chrRow)
 	sta ppuAddr
-	
+
 	lda #255				; disable leading zero blanking
 	sta drawDigitBlanking
 
@@ -823,12 +821,12 @@ bonusBitsMultiplier	= %00000111		; bit mask for x2x3x5 multiplier bits on bonusB
 	lda (drawPlayfieldMiddleRead), y	; get tile from tileMap
 
 	bpl drawPlayfieldMiddleColumnTile	; if bit = 0 then draw it
-	
+
 	and #%00111111				; otherwise remove bits 7 and 6 then draw
 
 .drawPlayfieldMiddleColumnTile
 	sta ppuData
-	
+
 	iny					; repeat until column done
 	cpy #23
 	bne drawPlayfieldMiddleColumnLoop
@@ -1381,13 +1379,13 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
 
 	jsr drawString				; draw 3 red hearts, "BEST PLAYERS" in skull color, 3 red hearts
-	equw screenAddr + 2 + 8 + 1 * chrColumn + 3 * chrRow
+	bw screenAddr + 2 + 8 + 1 * chrColumn + 3 * chrRow
 	equs colorRed, chrHeart,chrHeart,chrHeart, colorSkull, " BEST PLAYERS ", colorRed, chrHeart,chrHeart,chrHeart, end
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	jsr drawString				; position cursor for start of high score table
-	equw screenAddr + 2 + 8 + 2 * chrColumn + 5 * chrRow
+	bw screenAddr + 2 + 8 + 2 * chrColumn + 5 * chrRow
 	equb end
 
 	ldx #8					; 8 high scores and names to display
@@ -1439,7 +1437,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	jsr drawString				; draw "> MENU <"
-	equw screenAddr + 2 + 8 + 7 * chrColumn + 21 * chrRow
+	bw screenAddr + 2 + 8 + 7 * chrColumn + 21 * chrRow
 ;	equs colorSpecial0, chrRight, colorSkull, " MENU ", colorSpecial0, chrLeft, end
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -1604,7 +1602,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	jsr drawString				; draw level text
-	equw screenAddr + 2 + 8 + 7 * chrColumn + 4 * chrRow
+	bw screenAddr + 2 + 8 + 7 * chrColumn + 4 * chrRow
 	equs colorGreen, "LEVEL ", colorMagenta, end
 
 	lda level				; draw 2 digit level number
@@ -1621,7 +1619,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	jsr drawBonusItemVegetable
 
 	jsr drawString				; draw vegetable score value in white
-	equw screenAddr + 2 + 8 + 10 * chrColumn + 6 * chrRow
+	bw screenAddr + 2 + 8 + 10 * chrColumn + 6 * chrRow
 	equb colorWhite, end
 
 	lda centerScore			; draw top 2 digits vegetable score
@@ -1744,7 +1742,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	beq drawLevelIntroGoodLuck
 
 	jsr drawString				; draw "SHIELD " in red and number of shields in white
-	equw screenAddr + 2 + 7 * chrColumn + 20 * chrRow
+	bw screenAddr + 2 + 7 * chrColumn + 20 * chrRow
 	equs colorRed, "SHIELD ", colorWhite, end
 
 	lda shield
@@ -1759,7 +1757,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 .drawLevelIntroGoodLuck
 
 	jsr drawString				; else draw "GOOD LUCK" in red
-	equw screenAddr + 2 + 7 * chrColumn + 20 * chrRow
+	bw screenAddr + 2 + 7 * chrColumn + 20 * chrRow
 	equs colorRed, "GOOD LUCK", end
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -1900,7 +1898,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 .drawBonusScreenSpecialActive
 
 	jsr drawString
-	equw screenAddr + 2 + 8 + 2 * chrColumn + 18 * chrRow
+	bw screenAddr + 2 + 8 + 2 * chrColumn + 18 * chrRow
 	equs colorMagenta, "YOU WIN ", colorWhite, end
 
 	lda #(bonusSpecialScore and 15) + '0'
@@ -1913,24 +1911,24 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	jsr drawChr
 
 	jsr drawString
-	equw screenAddr + 2 + 8 + 17 * chrColumn + 18 * chrRow
+	bw screenAddr + 2 + 8 + 17 * chrColumn + 18 * chrRow
 	equs colorMagenta, "PTS", end
 
 	jsr drawString
-	equw screenAddr + 2 + 8 + 4 * chrColumn + 20 * chrRow
+	bw screenAddr + 2 + 8 + 4 * chrColumn + 20 * chrRow
 	equs colorYellow, "AND", end
 
 	if (bonusSpecialShield and 15) = 1
 
 		jsr drawString
-		equw screenAddr + 2 + 8 + 8 * chrColumn + 20 * chrRow
+		bw screenAddr + 2 + 8 + 8 * chrColumn + 20 * chrRow
 		equb colorWhite, end
 
 		lda #(bonusSpecialShield and 15) + '0'
 		jsr drawChr
 
 		jsr drawString
-		equw screenAddr + 2 + 8 + 10 * chrColumn + 20 * chrRow
+		bw screenAddr + 2 + 8 + 10 * chrColumn + 20 * chrRow
 		equs colorYellow, "SHIELD", end
 
 		lda #lo(screenAddr + 8 + 17 * chrColumn + 20 * chrRow)
@@ -1944,14 +1942,14 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	else
 
 		jsr drawString
-		equw screenAddr + 2 + 8 * chrColumn + 20 * chrRow
+		bw screenAddr + 2 + 8 * chrColumn + 20 * chrRow
 		equb colorWhite, end
 
 		lda #(bonusSpecialShield and 15) + '0'
 		jsr drawChr
 
 		jsr drawString
-		equw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
+		bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
 		equs colorYellow, "SHIELDS", end
 
 		lda #lo(screenAddr + 18 * chrColumn + 20 * chrRow)
@@ -1984,7 +1982,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	beq drawBonusScreenDiamond
 
 	jsr drawString
-	equw screenAddr + 2 + 7 * chrColumn + 18 * chrRow
+	bw screenAddr + 2 + 7 * chrColumn + 18 * chrRow
 	equs colorMagenta, "YOU WIN ", colorWhite, end
 
 	lda #(bonusExtraLives and 15) + '0'
@@ -1993,13 +1991,13 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	if (bonusExtraLives and 15) = 1
 
 		jsr drawString
-		equw screenAddr + 2 + 8 + 4 * chrColumn + 20 * chrRow
+		bw screenAddr + 2 + 8 + 4 * chrColumn + 20 * chrRow
 		equs colorYellow, "EXTRA LADY BUG", end
 
 	else
 
 		jsr drawString
-		equw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
+		bw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
 		equs colorYellow, "EXTRA LADY BUGS", end
 
 	endif
@@ -2067,11 +2065,11 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	bne drawBonusScreenDiamondGraphicsLoop3
 
 	jsr drawString
-	equw screenAddr + 2 + 5 * chrColumn + 18 * chrRow
+	bw screenAddr + 2 + 5 * chrColumn + 18 * chrRow
 	equs colorYellow, "DIAMOND BONUS", end
 
 	jsr drawString
-	equw screenAddr + 2 + 2 * chrColumn + 20 * chrRow
+	bw screenAddr + 2 + 2 * chrColumn + 20 * chrRow
 	equs colorMagenta, "YOU WIN ", colorWhite, end
 
 	lda #bonusDiamondScore
@@ -2084,7 +2082,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	jsr drawChr
 
 	jsr drawString
-	equw screenAddr + 2 + 18 * chrColumn + 20 * chrRow
+	bw screenAddr + 2 + 18 * chrColumn + 20 * chrRow
 	equs colorMagenta, "PTS", end
 
 	lda #sfxMusicExtra			; play extra bonus music
@@ -2193,13 +2191,11 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	adc #0
 	sta drawTextAddr + 1
 
-	ldy #0					; get screen address
-	lda (drawTextAddr), y
-	pha
-	iny
+	ldy #0					; get screen address (big endian)
 	lda (drawTextAddr), y
 	sta ppuAddr
-	pla
+	iny
+	lda (drawTextAddr), y
 	sta ppuAddr
 
 	tya					; add 2 (y + 1) to drawTextAddr to point to the text string

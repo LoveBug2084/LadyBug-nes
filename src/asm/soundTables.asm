@@ -79,7 +79,7 @@
 .sfxDataTwinkle
 
 	; sfx type 0, psg channel 0
-	
+
 	equb 0
 
 	equb &8b, &06, &90
@@ -150,7 +150,7 @@
 
 	equb &9f, &bf
 	equb &40
-	
+
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -283,7 +283,7 @@
 
 	equb &ff
 	equb &40
-	
+
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -299,12 +299,12 @@
 
 
 
-.sfxDataEnemyWarning							
+.sfxDataEnemyWarning
 
 	; sfx type 2, psg channel 2
-	
+
 	equb 2
-	
+
 	equb &c6, &35, &d0
 	equb &41
 
@@ -789,7 +789,7 @@
 .sfxDataMusicEntry
 
 	; sfx type 0, psg channels 0,1,2
-	
+
 	equb 0
 
 	equb &8e, &0f, &92
@@ -888,7 +888,7 @@
 
 	equb &9f, &bf, &df
 	equb &40
-	
+
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -1219,7 +1219,7 @@
 	equb &8f, &08, &90
 	equb &ad, &11, &b0
 	equb &44
-	
+
 	equb &8f, &07
 	equb &a0, &14
 	equb &44
@@ -1230,7 +1230,7 @@
 	equb &8f, &07, &90
 	equb &a0, &14, &b0
 	equb &44
-	
+
 	equb &81, &07
 	equb &ad, &17
 	equb &44
@@ -1245,7 +1245,7 @@
 	equb &8b, &06
 	equb &ab, &1a
 	equb &44
-	
+
 	equb &9f, &bf
 	equb &48
 	equb &40
@@ -1265,7 +1265,7 @@
 	; sfx type 0, psg channel 0, 1
 
 	equb 0
-	
+
 	equb &8b, &06, &91
 	equb &ab, &1a, &b1
 	equb &4E
@@ -1424,7 +1424,7 @@
 
 	equb &b4
 	equb &4d
-	
+
 	equb &bf
 	equb &41
 
@@ -1455,7 +1455,7 @@
 	; sfx type 0, psg channel 0, 1
 
 	equb 0
-	
+
 	equb &8e, &0f, &92
 	equb &a0, &28, &b4
 	equb &4e

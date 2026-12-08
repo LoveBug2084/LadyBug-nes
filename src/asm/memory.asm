@@ -30,15 +30,15 @@
 
 .drawScoreAddr		equw 0			; pointer for drawing score and highscore
 
-.gameSettings					; start of game settings
+.gameSettings					; start of user adjustable game settings
 
-.optionLives		equb defaultLives	; user option setting
-.optionSpeed		equb defaultDifficulty	; user option setting
-.optionSkill		equb defaultDifficulty	; user option setting
+.optionLives		equb defaultLives	; number of ladybugs per game
+.optionSpeed		equb defaultDifficulty	; enemy ai speed
+.optionSkill		equb defaultDifficulty	; enemy ai skill
+
+.gameSettingsEnd				; end of game settings
 
 .randomSeed		equw 0			; random number generator seed = 0 at start (cold boot)
-
-.gameSettingsEnd
 
 .endOfInitializedVariables
 			skip 0
@@ -242,7 +242,7 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 
 .initPlayfieldMiddleRead
 			skip 2			; maze data source address
-			
+
 .initPlayfieldMiddleWrite
 			skip 2			; map data destination address
 
@@ -296,9 +296,9 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 
 .highScoreTable
 	skip 0					; show this address in listing
-	
+
 	for i,1,8				; 8 entrys in table 1st to 8th
-	
+
 	skip 3					; reserve space for score 3 bytes
 	skip 9					; reserve space for name 8 characters + string terminator
 

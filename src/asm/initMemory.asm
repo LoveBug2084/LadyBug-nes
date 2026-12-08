@@ -65,13 +65,13 @@
 	lda warmBoot + 0			; if warmboot detected
 	cmp #<magicNumber
 	bne initMemoryCopyVar
-	
+
 	lda warmBoot + 1
 	cmp #>magicNumber
 	bne initMemoryCopyVar
-	
+
 	ldx #endOfInitializedVariables - 3	; then initialize all except the randomSeed
-	
+
 .initMemoryCopyVar
 
 	lda initMemoryVar, x
@@ -88,10 +88,10 @@
 
 	lda initMemoryHighScoreTable, x
 	sta highScoreTable, x
-	
+
 	dex
 	bpl initMemoryCopyHighScoreTable
-	
+
 	rts
 
 
@@ -101,4 +101,4 @@
 	print
 	print
 	print
-	
+

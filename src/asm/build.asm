@@ -20,6 +20,7 @@
 	include "asm/memory.asm"		; zero page variables, counters, flags, storage etc
 
 	include "asm/inesHeader.asm"		; ines header
+	include "asm/macro.asm"			; various support macros
 	include "asm/ladybug.asm"		; game code
 	include "asm/draw.asm"			; graphic functions
 	include "asm/sound.asm"			; sound/music functions

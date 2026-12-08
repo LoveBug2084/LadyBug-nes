@@ -55,91 +55,6 @@
 
 
 
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-;~ ; keyboardScan			scan all keys (used when redefining input keys)
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-;~ ; entry parameters	none
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-;~ ; exit			C		set if key pressed, clear if no key pressed
-;~ ;			A		key index if key was pressed, &ff if no key pressed
-;~ ;			X		preserved
-;~ ;			Y		preserved
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-
-;~ .keyScanAscii
-
-	;~ equs "0123456789-^\", chrLeft, chrRight
-	;~ equs "QWERTYUIOP@[_", chrUp, chrDown
-	;~ equs "ASDFGHJKL;:]"
-	;~ equs "ZXCVBNM,./"
-
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-;~ .keyScanCodes
-
-	;~ equb key0, key1, key2, key3, key4, key5, key6, key7, key8, key9, keyMinus, keyRaise, keyBackslash, keyLeft, keyRight
-	;~ equb keyQ, keyW, keyE, keyR, keyT, keyY, keyU, keyI, keyO, keyP, keyAt, keyBracketOpen, keyUnderscore, keyUp, keyDown
-	;~ equb keyA, keyS, keyD, keyF, keyG, keyH, keyJ, keyK, keyL, keySemicolon, keyColon, keyBracketClosed
-	;~ equb keyZ, keyX, keyC, keyV, keyB, keyN, keyM, keyComma, keyPeriod, keySlash
-
-;~ .keyScanCodesEnd
-
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-;~ .keyboardScan
-
-	;~ clc
-	;~ rts
-
-;~ ;	stx keyboardScanSaveX			; save register
-
-;~ ;	lda #%01111111				; set port A bit 7 as input ( from keyboard output )
-;~ ;	sta via1PortDdrA
-
-;~ ;	lda #sbKeyboard + sbLow			; keyboard -enable low (enable keyboard output to port a bit 7 input)
-;~ ;	sta via1PortB
-
-;~ ;	ldx #(keyScanCodesEnd - keyScanCodes) - 1; start at end of table
-
-;~ .keyboardScanLoop				; repeat
-
-;~ ;	lda keyScanCodes, x			; get key scan code from table
-
-;~ ;	sta via1PortA				; select key in keyboard matrix
-
-;~ ;	lda via1PortA				; read key pressed status from bit 7
-
-;~ ;	bmi keyboardScanPressed			; if pressed then return with scancode
-
-;~ ;	dex					; until all tested
-;~ ;	bpl keyboardScanLoop
-
-;~ ;	clc					; no key pressed so return with false
-
-;~ .keyboardScanExit
-
-;~ ;	lda #sbKeyboard + sbHigh		; keyboard -enable high (disable keyboard output)
-;~ ;	sta via1PortB
-
-;~ ;	lda #%11111111				; set port A all bits output
-;~ ;	sta via1PortDdrA
-
-;~ ;	txa					; A = scan index or ff (no key pressed)
-
-;~ ;	ldx keyboardScanSaveX			; restore register
-
-;~ ;	rts					; return
-
-;~ .keyboardScanPressed
-
-;~ ;	sec					; key pressed so set true status
-
-;~ ;	bcs keyboardScanExit			; return with keyboard scan code
-
-
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; demo						move ladybug for demo mode
 ;						avoid skulls
@@ -165,15 +80,11 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
 .demoCheckGrid
 
 	lda ladybugUpdateGridX			; if ladybug is off grid then use current demo direction and return
 	ora ladybugUpdateGridY
 	bne demoSetDir
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
 
 	sec					; ladybug is on grid so
 	lda tileMapAddr + 0			; set demoMapAddr to tileMapAddr - 24 to be able to search a 5x5 square for tiles
@@ -182,9 +93,6 @@
 	lda tileMapAddr + 1
 	sbc #0
 	sta demoMapAddr + 1
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
 
 .demoCheckSides
 
@@ -207,9 +115,6 @@
 	jsr demoCheckSide1			; check side 1 for tile
 	bcs demoSetDir
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
 .demoCheckFront
 
 	ldx demoDir				; get current demo direction
@@ -217,19 +122,13 @@
 	jsr ladybugUpdateCheckPath		; if 1 tile in front of ladybug is a wall
 	beq demoRandomDir			; then choose a random direction
 
-	jsr demoCheckTileEdible		; check 2 tiles in front for dot/heart/letters
-	bcs demoSetDir			; if tile found then continue going forward
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
+	jsr demoCheckTileEdible			; check 2 tiles in front for dot/heart/letters
+	bcs demoSetDir				; if tile found then continue going forward
 
 .demoCheckSkull
 
-	jsr demoCheckTileSkull		; if 2 tiles in front of ladybug is a skull
+	jsr demoCheckTileSkull			; if 2 tiles in front of ladybug is a skull
 	beq demoRandomDir			; then choose random direction
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
 
 .demoSetDir
 
@@ -239,17 +138,11 @@
 	ora demoDirBits, x
 	sta playerInput
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
 .demoExit
 
 	rts					; return
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
 
 .demoCheckSide1
 
@@ -259,10 +152,10 @@
 	tax
 
 	jsr ladybugUpdateCheckPath		; if 1 tile to the side is a solid wall
-	beq demoCheckSideFalse		; then return false
+	beq demoCheckSideFalse			; then return false
 
-	jsr demoCheckTileEdible		; check 2 tiles to the side for dot/heart/letters
-	bcc demoCheckSideFalse		; then return false
+	jsr demoCheckTileEdible			; check 2 tiles to the side for dot/heart/letters
+	bcc demoCheckSideFalse			; then return false
 
 	stx demoDir				; tile found so set turn direction
 	rts					; return true
@@ -272,10 +165,6 @@
 	clc					; return false
 	rts
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
 .demoCheckSide2
 
 	lda demoDir				; get current demo direction
@@ -284,41 +173,21 @@
 	tax
 
 	jsr ladybugUpdateCheckPath		; if 1 tile to the side is a solid wall
-	beq demoCheckSideFalse		; then return false
+	beq demoCheckSideFalse			; then return false
 
-	jsr demoCheckTileEdible		; check 2 tiles to the side for dot/heart/letters
-	bcc demoCheckSideFalse		; then return false
+	jsr demoCheckTileEdible			; check 2 tiles to the side for dot/heart/letters
+	bcc demoCheckSideFalse			; then return false
 
 	stx demoDir				; tile found so set turn direction
 	rts					; return true
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
 .demoRandomDir
-
-	ldy #1					; if all directions are blocked by a solid wall then give up and stay on current direction
-	lda (tileMapAddr), y			; this test prevents an infinite loop that would occur while searching for a random direction
-	ldy #23					; if ladybug was boxed in at starting position (unplayable map)
-	and (tileMapAddr), y
-	ldy #25
-	and (tileMapAddr), y
-	ldy #47
-	and (tileMapAddr), y
-	bmi demoSetDir
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
-.demoRandomDirLoop
 
 	jsr random				; pick a random direction that is not a solid wall
 	and #%11
 	tax
 	jsr ladybugUpdateCheckPath
-	beq demoRandomDirLoop
+	beq demoRandomDir
 
 	stx demoDir				; set chosen random direction
 	jmp demoCheckSkull			; and check there is no skull in this direction
@@ -349,7 +218,7 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; demoCheckTileEdible			check for edible tiles 2 tiles from ladybug at supplied direction
+; demoCheckTileEdible				check for edible tiles 2 tiles from ladybug at supplied direction
 ;						returns carry set if found, clear if not found
 ;						also 23% chance of returning carry set if no tile found to add a bit of random walking to the mix
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -458,10 +327,6 @@
 
 	dec pauseCounter			; then pauseCounter -= 1
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
  .irqVsyncExit
 
 	pla					; restore A
@@ -508,15 +373,11 @@
 	equb &26				; red
 	equb &39				; light-yellow
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
 .objectTimerUpdateDuration			; duration of the colors for letters and hearts
 
 	equb objectModeBlueTime
 	equb objectModeRedTime
 	equb objectModeYellowTime
-
-
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; decrement timer and if = 0 then change object mode/object color and reset timer for new mode
@@ -862,12 +723,11 @@
 	lda #<attributeAddr
 	sta ppuAddr
 
-	ldy #8					; fill the attribute table
+	ldy #8					; 8 rows to fill
 
 .initAttributesRow
 
-	lda initAttributesTable, x
-
+	lda initAttributesTable, x		; fill 8 columns
 	sta ppuData
 	sta ppuData
 	sta ppuData
@@ -877,7 +737,7 @@
 	sta ppuData
 	sta ppuData
 
-	dex
+	inx
 
 	dey
 	bne initAttributesRow
@@ -888,23 +748,25 @@
 
 .initAttributesTable
 
-	attrMainMenu = 7
+	attrMainGame = 0 * 8
+	equb %11110000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00001111
+
+	attrMainMenu = 1 * 8
 	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
 
-	attrHighScoreTable = 15
-	equb %00001111, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %11110000
+	attrHighScoreTable = 2 * 8
+	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
 
-	attrIntro = 23
-	equb %00001111, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %11110000
+	attrIntro = 3 * 8
+	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
 
-	attrMainGame = 31
-	equb %00001111, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %11110000
+	attrBonus = 4 * 8
+	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
 
-	attrBonus = 39
-	equb %00001111, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %11110000
+	attrGameOver = 5 * 8
+	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
 
-	attrGameOver = 47
-	equb %00001111, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %11110000
+
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; initTimerTiles				fill the outer edges of tileMap with timer tiles and initialize enemyTimer to 0
@@ -1943,7 +1805,7 @@
 	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
 
 	jsr drawString				; draw game over message
-	equw screenAddr + 7 + 13 * chrRow
+	bw screenAddr + 7 + 13 * chrRow
 	equs "GAME OVER", end
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -3005,7 +2867,7 @@
 	jsr drawFlowers
 
 	jsr drawString				; draw "instructions" in red
-	equw screenAddr + 2 + 8 + 5 * chrColumn + 4 * chrRow
+	bw screenAddr + 2 + 8 + 5 * chrColumn + 4 * chrRow
 	equs colorRed, "INSTRUCTIONS", end
 
 						; position ready for the 3 blue hearts objects
@@ -3029,7 +2891,7 @@
 	bne instructionsHeartsLoop
 
 	jsr drawString				; draw "multiply score" in green
-	equw screenAddr + 2 + 16 + 6 * chrColumn + 7 * chrRow
+	bw screenAddr + 2 + 16 + 6 * chrColumn + 7 * chrRow
 	equs colorGreen, "MULTIPLY SCORE", end
 
 						; position ready for drawing special and extra letter object tiles
@@ -3060,27 +2922,27 @@
 	bne instructionsLettersLoop		; until done
 
 	jsr drawString				; draw "collect for bonus" in green
-	equw screenAddr + 2 + 3 * chrColumn + 11 * chrRow
+	bw screenAddr + 2 + 3 * chrColumn + 11 * chrRow
 	equs colorGreen, "COLLECT FOR BONUS", end
 
 	jsr drawString				; draw "garden prizes" in green
-	equw screenAddr + 2 + 5 * chrColumn + 12 * chrRow
+	bw screenAddr + 2 + 5 * chrColumn + 12 * chrRow
 	equs "GARDEN PRIZES", end
 
 	jsr drawString				; draw "return pauses" in magenta
-	equw screenAddr + 2 + 5 * chrColumn + 15 * chrRow
+	bw screenAddr + 2 + 5 * chrColumn + 15 * chrRow
 	equs colorMagenta, "RETURN PAUSES", end
 
 	jsr drawString				; draw "move to unpause" in yellow
-	equw screenAddr + 2 + 4 * chrColumn + 16 * chrRow
+	bw screenAddr + 2 + 4 * chrColumn + 16 * chrRow
 	equs colorYellow, "MOVE TO UNPAUSE", end
 
 	jsr drawString				; draw "hold esc to quit!" in red
-	equw screenAddr + 2 + 3 * chrColumn + 17 * chrRow
+	bw screenAddr + 2 + 3 * chrColumn + 17 * chrRow
 	equs colorRed, "HOLD ESC TO QUIT!", end
 
 	jsr drawString				; draw "> START GAME <" in flashing red/magenta, skull color, flashing red/magenta
-	equw screenAddr + 2 + 8 + 4 * chrColumn + 20 * chrRow
+	bw screenAddr + 2 + 8 + 4 * chrColumn + 20 * chrRow
 ;	equs colorSpecial0, chrRight, colorSkull, " START GAME ", colorSpecial0, chrLeft, end
 
 	lda #sfxObject				; play object sound effect
@@ -3570,14 +3432,6 @@
 	sta levelEndActive			; disable level end (level still active)
 
 	sta pauseGame				; unpause game
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; clear the x2 x3 x5 flags
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	lda bonusBits + 0			; clear the x2 x3 x5 bits of bonusBits
-	ora #bonusBitsMultiplier
-	sta bonusBits + 0
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; no turnstile to be drawn
@@ -4100,7 +3954,7 @@
 
 
 	jsr drawString				; draw text
-	equw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
+	bw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
 	equs colorSpecial1, "PRESS ", colorMultiplier1,"UP       ", end
 
 	jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
@@ -4111,7 +3965,7 @@
 ;	sta optionKeys + 3			; store up key scan code
 
 	jsr drawString				; position for printing and set color to white
-	equw screenAddr + 2 + 15 * chrColumn + 20 * chrRow
+	bw screenAddr + 2 + 15 * chrColumn + 20 * chrRow
 	equb colorWhite, end
 
 ;	lda keyScanAscii, y			; get ascii chr of key
@@ -4128,7 +3982,7 @@
 	jsr playSound
 
 	jsr drawString				; draw text
-	equw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
+	bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
 	equs colorMultiplier1, "DOWN", end
 
 .mainMenuProcessKeyboardDown
@@ -4144,7 +3998,7 @@
 ;	sta optionKeys + 2			; store down key scan code
 
 	jsr drawString				; position for printing
-	equw screenAddr + 2 + 16 * chrColumn + 20 * chrRow
+	bw screenAddr + 2 + 16 * chrColumn + 20 * chrRow
 	equb colorWhite, end
 
 ;	lda keyScanAscii, y			; get ascii chr of key
@@ -4161,7 +4015,7 @@
 	jsr playSound
 
 	jsr drawString				; draw text
-	equw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
+	bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
 	equs colorMultiplier1, "LEFT", end
 
 .mainMenuProcessKeyboardLeft
@@ -4179,7 +4033,7 @@
 ;	sta optionKeys + 1			; store left key scan code
 
 	jsr drawString				; position for printing
-	equw screenAddr + 2 + 17 * chrColumn + 20 * chrRow
+	bw screenAddr + 2 + 17 * chrColumn + 20 * chrRow
 	equb colorWhite, end
 
 ;	lda keyScanAscii, y			; get ascii chr of key
@@ -4196,7 +4050,7 @@
 	jsr playSound
 
 	jsr drawString				; draw text
-	equw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
+	bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
 	equs colorMultiplier1, "RIGHT", end
 
 .mainMenuProcessKeyboardRight
@@ -6604,10 +6458,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 ; workspace		none
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.bonusBitsMultiplierFlags			; multiplier bit flags
-
-	equb %11111011, %11111101, %11111110	; x2 x3 x5
-
 .objectScore
 
 	equb &10, &80, &30			; object multiplier score blue 100, red 800, yellow 300
@@ -6764,12 +6614,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	lda objectMode				; if object mode is blue then update the multiplier
 	bne checkForObjectScore
-
-	ldx scoreMultiplier			; get the current score multiplier
-
-	lda bonusBitsMultiplierFlags, x		; enable multiplier bit in bonus bits
-	and bonusBits + 0
-	sta bonusBits + 0
 
 	jsr drawPlayfieldUpperBonus		; update playfield upper to show the multiplier changes
 

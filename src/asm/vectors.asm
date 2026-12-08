@@ -11,7 +11,7 @@
 	print
 
 	org cpuVectors
-	
+
 .nmi	equw nmiInterrupt
 .reset	equw main
 .irqBrk	equw main
