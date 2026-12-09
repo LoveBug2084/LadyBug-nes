@@ -24,7 +24,7 @@
 *                     *
 ***********************
 ll03ff1500 L03  0000000
-ll  ffXXXXXXXXXX0000000
+ll  ffHHHHHHHHHH0000000
 
 ll = ladybug sprite
 ll
@@ -32,7 +32,7 @@ ll
 ff = bonus fruit, changes to a diamond on level 6 and points
 ff
 
-XXXXXXXXXX = high score name or "GAME OVER " when a demo game is playing
+HHHHHHHHHH = high score name or "GAME OVER " when a demo game is playing
 
 4 background palettes are available
 
@@ -58,3 +58,18 @@ valid palette colors are
 &10-&1c
 &20-&2d
 &30-&3d
+
+
+
+
+sprites 8x8 mode
+
+00-03 ladybug
+04-07 enemy 1
+08-11 enemy 2
+12-15 enemy 3
+16-19 enemy 4
+20-23 info panel ladybug
+24-27 info panel vegetable/diamond
+28-31 center vegetable/diamond
+...

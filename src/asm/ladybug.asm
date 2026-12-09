@@ -1632,7 +1632,7 @@
 
 .gameLoop
 
-	lda #<(xscroll)			; set x,y scroll offsets to center the screen
+	lda #<(xscroll)				; set x,y scroll offsets to center the screen
 	sta ppuScroll
 	lda #<(yscroll)
 	sta ppuScroll
@@ -1657,6 +1657,15 @@
 ; now process game logic
 ;-------------------------------------------------------------------------------------------------------------------------------
 
+; test code
+
+	lda #1
+	jsr addScore
+
+	jsr drawScore
+	
+; test code end
+
 	;~ jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
 
 	;~ jsr checkBonus				; check if special, extra or diamond bonus screens are required
@@ -1670,7 +1679,7 @@
 	;~ jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
 	;~ bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed
 
-	;~ jsr drawcenterScore			; draw the vegetable bonus score in center (if enabled)
+	;~ jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
 
 	;~ jsr drawObjectScore			; draw object score (if enabled)
 
@@ -1694,7 +1703,7 @@
 	;~ jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
 	;~ bcs gameLevelContinue			; continue current level if ladbug death animation has just completed
 
-	;~ jsr drawcenterScore			; draw the vegetable bonus score in center (if enabled)
+	;~ jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
 
 	;~ jsr drawObjectScore			; draw object score (if enabled)
 
@@ -2337,13 +2346,11 @@
 
 	jmp moveSpritesNext			; skip to next sprite
 
+
+
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; enemy ai
+; enemy ai
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .moveSpritesEnemyAi
 
@@ -2516,8 +2523,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .addScoreMultiply
 
 	sta addScoreMultiplySaveA		; preserve score
@@ -2543,8 +2548,8 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; addScore					add A to score in bcd mode
-;						score is stored as 6 digits in 3 bcd bytes, last digit (units) not stored and is always 0 on screen
+; addScore					add A to score
+;						score is stored as 3 bytes of binary (base 100)
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	A			LSB
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -2557,31 +2562,40 @@
 
 	clc					; add the tens/hundreds
 	adc score
-	sta score
+	cmp #100				; if >= 100 then subtract 100
+	bcc addScoreStore
+	sbc #100
 
+.addScoreStore
+
+	sta score
 	lda #0
 
 .addScoreMiddle
 
 	adc score + 1				; add the thousands/ten thousands (with carry)
-	sta score + 1
+	cmp #100
+	bcc addScoreMiddleStore
+	sbc #100
 
+.addScoreMiddleStore
+
+	sta score + 1
 	lda #0
 
 .addScoreTop
 
 	adc score + 2				; add the hundred thousands/millions (with carry)
-	sta score + 2
+	cmp #100				; if >= 100
+	bcc addScoreTopStore
 
-	bcc addScoreExit			; if no score overflow ( > 999999 ) then return
-
-	lda #&99				; else set score to 999999
+	lda #99					; then set score to 999999
 	sta score
 	sta score + 1
+
+.addScoreTopStore
+
 	sta score + 2
-
-.addScoreExit
-
 	rts					; return
 
 
@@ -2682,12 +2696,12 @@
 
 	lda level				; if level < &99
 	cmp #&99
-	bcs levelAdvancecenterScore
+	bcs levelAdvanceCenterScore
 
 	adc #&01				; add &01 to level (carry already clear from previous cmp result)
 	sta level
 
-.levelAdvancecenterScore
+.levelAdvanceCenterScore
 
 	lda centerScore			; if centerScore < &9500
 	cmp #&95
@@ -2749,7 +2763,7 @@
 	sta spritesDir + 0
 
 	lda objectScoreImg			; if there is currently an object score being displayed
-	beq pauseTimersUpdatecenterScore
+	beq pauseTimersUpdateCenterScore
 
 	lda #0					; then disable it
 	sta objectScoreImg
@@ -2766,7 +2780,7 @@
 
 
 
-.pauseTimersUpdatecenterScore
+.pauseTimersUpdateCenterScore
 
 	lda centerScoreActive		; if vegetable score was also active then
 	beq pauseTimersUpdateEnemy
@@ -6484,11 +6498,11 @@ animateLadybugInstructions	= 6		; instructions animation index
 	sta bonusItemActive
 
 	lda bonusDiamondEnable			; if diamond is enabled then
-	beq checkForObjectcenterScore
+	beq checkForObjectCenterScore
 
 	lda level				; if level >= bonusDiamondLevel
 	cmp #bonusDiamondLevel
-	bcc checkForObjectcenterScore
+	bcc checkForObjectCenterScore
 
 	lda #&ff				; enable diamond bonus
 	sta bonusDiamondActive
@@ -6506,7 +6520,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 ; vegetable score
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.checkForObjectcenterScore			; we got here so diamond is not active, its a vegetable so we
+.checkForObjectCenterScore			; we got here so diamond is not active, its a vegetable so we
 
 	lda #&ff				; activate the center score display
 	sta centerScoreActive

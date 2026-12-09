@@ -72,7 +72,7 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawcenterScore				draws vegetable score in the center box (if enabled)
+; drawCenterScore				draws vegetable score in the center box (if enabled)
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -81,10 +81,10 @@
 ;			Y			preserved
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawcenterScore
+.drawCenterScore
 
 	lda centerScoreActive		; if centerScoreActive != 0 (active)
-	beq drawcenterScoreExit
+	beq drawCenterScoreExit
 
 						; set draw position to the center box
 
@@ -94,12 +94,12 @@
 	sta drawChrMiniAddr + 1
 
 	lda centerScore			; draw the top 2 digits of vegetable bonus
-;todo	jsr drawHexMini
+;todo	jsr drawDecMini
 
 ;todo	lda #&00				; draw "00" and return
-;todo	jmp drawHexMini
+;todo	jmp drawDecMini
 
-.drawcenterScoreExit
+.drawCenterScoreExit
 
 	rts					; return
 
@@ -198,6 +198,81 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
+; drawDec					draw A (binary base 100) as 2 digit decimal with leading zero blanking
+;-------------------------------------------------------------------------------------------------------------------------------
+; entry parameters	A			value to display
+;-------------------------------------------------------------------------------------------------------------------------------
+; exit			ppuAddr			points to next chr position on screen
+;			A			destroyed
+;			X			preserved
+;			Y			preserved
+;-------------------------------------------------------------------------------------------------------------------------------
+; workspace		stack			1 byte stack space
+;			drawDecTens		counter for tens digit
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.drawDec
+
+	pha					; save value
+
+	lda #<(-1)				; set tens to -1
+	sta drawDecTens
+
+	sec					; set carry (-borrow) ready for subtraction
+
+	pla					; get value
+
+.drawDecLoop
+
+	inc drawDecTens				; incremement tens
+
+	sbc #10					; subtract 10
+	bcs drawDecLoop
+
+	adc #10
+
+	pha					; save units
+
+	lda drawDecTens				; draw tens
+	jsr drawDigit
+
+	pla					; get units
+
+						; continue down to draw digit
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; drawDigit					draw A digit, if blanking = 0 and digit = 0 draw a space
+;						else set the blanking flag and draw the digit
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.drawDigit
+
+	beq drawDigitCheckBlanking		; if digit != 0 then disable leading zero blanking
+	dec drawDigitBlanking
+
+.drawDigitCheckBlanking
+
+	bit drawDigitBlanking			; if leading zero blanking enabled
+	bmi drawDigitNext
+
+	lda #chrSpace				; then print a blank tile instead of digit 0
+	beq drawDigitPrint			; !! beq used as bra, works because chrSpace = 0 !!
+
+.drawDigitNext
+
+	ora #chr0
+
+.drawDigitPrint
+
+	sta ppuData				; print digit or blank tile
+
+	rts					; return
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
 ; drawScore					draw player score on screen
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
@@ -224,15 +299,15 @@
 
 	ldy #2					; draw top digits
 	lda (drawScoreAddr), y
-	jsr drawHex
+	jsr drawDec
 
 	dey					; draw middle digits
 	lda (drawScoreAddr), y
-	jsr drawHex
+	jsr drawDec
 
 	dey					; draw lower digits
 	lda (drawScoreAddr), y
-	jsr drawHex
+	jsr drawDec
 
 	lda #chr0				; draw the final 0 digit
 	sta ppuData
@@ -694,10 +769,10 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	equb end
 
 	lda centerScore				; draw 2 digit vegetable score value (no need to disable leading zero blanking, value >= &10)
-	jsr drawHex
+	jsr drawDec
 
 	lda #&00				; draw 2 digit 00
-	jsr drawHex
+	jsr drawDec
 
 	jsr drawString				; position for the level
 	bw screenAddr + 11 + 27 * chrRow
@@ -707,7 +782,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	sta drawDigitBlanking
 
 	lda level				; draw 2 digits level number
-	jsr drawHex
+	jsr drawDec
 
 	jsr drawScore				; draw score
 
@@ -774,7 +849,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	sta drawDigitBlanking
 
 	lda lives				; draw 2 digit lives value
-	jmp drawHex
+	jmp drawDec
 
 
 
@@ -1126,7 +1201,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawHexMini					draw 2 digits of BCD mini chr tiles
+; drawDecMini					draw 2 digits of BCD mini chr tiles
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	A			value to display
 ;			drawChrMiniAddr		screen address to draw
@@ -1139,7 +1214,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ; workspace		stack			1 byte stack space
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawHexMini
+.drawDecMini
 
 	pha					; save value
 
@@ -1606,7 +1681,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	equs colorGreen, "LEVEL ", colorMagenta, end
 
 	lda level				; draw 2 digit level number
-	jsr drawHex
+	jsr drawDec
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; draw the vegetable image and value
@@ -1623,10 +1698,10 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	equb colorWhite, end
 
 	lda centerScore			; draw top 2 digits vegetable score
-	jsr drawHex
+	jsr drawDec
 
 	lda #&00				; draw 00
-	jsr drawHex
+	jsr drawDec
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; draw vegetable name centered
@@ -1746,7 +1821,7 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	equs colorRed, "SHIELD ", colorWhite, end
 
 	lda shield
-	jsr drawHex
+	jsr drawDec
 
 	jmp drawLevelIntroWait
 
@@ -1904,9 +1979,9 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	lda #(bonusSpecialScore and 15) + '0'
 	jsr drawChr
 	lda #&00
-	jsr drawHex
+	jsr drawDec
 	lda #&00
-	jsr drawHex
+	jsr drawDec
 	lda #'0'
 	jsr drawChr
 
@@ -2073,11 +2148,11 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	equs colorMagenta, "YOU WIN ", colorWhite, end
 
 	lda #bonusDiamondScore
-	jsr drawHex
+	jsr drawDec
 	lda #&00
-	jsr drawHex
+	jsr drawDec
 	lda #&00
-	jsr drawHex
+	jsr drawDec
 	lda #'0'
 	jsr drawChr
 
@@ -2412,66 +2487,6 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 	lda #mapTileBlank			; draw blank tile
 	jmp drawMapTile				; and exit
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; drawHex					draw A as 2 digit hexadecimal with leading zero blanking
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	A			value to display
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			ppuAddr			points to next chr position on screen
-;			A			destroyed
-;			X			preserved
-;			Y			preserved
-;-------------------------------------------------------------------------------------------------------------------------------
-; workspace		stack			1 byte stack space
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.drawHex
-
-	pha					; save value
-
-	lsr a					; draw high nybble hex digit
-	lsr a
-	lsr a
-	lsr a
-	jsr drawDigit
-
-	pla					; get value
-	and #%00001111				; draw low nybble hex digit
-
-	; continue down to draw digit
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; drawDigit					draw A digit, if blanking = 0 and digit = 0 draw a space
-;						else set the blanking flag and draw the digit
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.drawDigit
-
-	beq drawDigitCheckBlanking		; if digit != 0 then disable leading zero blanking
-	dec drawDigitBlanking
-
-.drawDigitCheckBlanking
-
-	bit drawDigitBlanking			; if leading zero blanking enabled
-	bmi drawDigitNext
-
-	lda #chrSpace				; then print a blank tile instead of digit 0
-	beq drawDigitPrint			; !! beq used as bra, works because chrSpace = 0 !!
-
-.drawDigitNext
-
-	ora #chr0
-
-.drawDigitPrint
-
-	sta ppuData				; print digit or blank tile
-
-	rts					; return
 
 
 

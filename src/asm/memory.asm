@@ -271,6 +271,8 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 
 .demoGameLevelRange	skip 1			; used when choosing the game level
 
+.drawDecTens		skip 1			; tens digit when converting binary base 100 to decimal
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; end of pageZero
 ;-------------------------------------------------------------------------------------------------------------------------------
