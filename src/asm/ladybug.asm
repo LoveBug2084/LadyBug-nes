@@ -1393,12 +1393,12 @@
 
 .initGameLevel
 
-	lda #&01				; start with level 1
+	lda #1					; start with level 1
 	sta level
 
 	lda #centerCucumber			; start with a cucumber at 1000 points
 	sta centerImage
-	lda #&10
+	lda #10
 	sta centerScore
 
 	lda #0					; no shield at start, ladybug is vulnerable to skulls
@@ -1663,7 +1663,7 @@
 	jsr addScore
 
 	jsr drawScore
-	
+
 ; test code end
 
 	;~ jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
@@ -2673,10 +2673,10 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; levelAdvance					note: !!! all values are BCD except vegetableImage and mazeMap
+; levelAdvance
 ;-------------------------------------------------------------------------------------------------------------------------------
-;						if level < &99 then level = level + &01
-;						if centerScore < &9500 then centerScore = centerScore + &0500
+;						if level < 99 then level += 1
+;						if centerScore < 95 then centerScore += 5
 ;						vegetableImage = vegetableImage + 1
 ;						if vegetableImage >= horseradish + 1 then vegetableImage = cucumber
 ;						mazeMap = mazeMap + 1
@@ -2691,31 +2691,24 @@
 
 .levelAdvance
 
-; todo no bcd mode, I need to simulate this
-;	sed					; bcd mode
-
-	lda level				; if level < &99
-	cmp #&99
+	lda level				; if level < 99 then add 1
+	cmp #99
 	bcs levelAdvanceCenterScore
-
-	adc #&01				; add &01 to level (carry already clear from previous cmp result)
-	sta level
+	inc level
 
 .levelAdvanceCenterScore
 
-	lda centerScore			; if centerScore < &9500
-	cmp #&95
+	lda centerScore				; if centerScore < 95 then add 5
+	cmp #95
 	bcs levelAdvanceVegetableImage
-	adc #&05				; then add &0500 to centerScore
+	adc #5
 	sta centerScore
 
 .levelAdvanceVegetableImage
 
-;	cld					; binary mode
+	inc centerImage				; add 1 to vegetable image
 
-	inc centerImage			; add 1 to vegetable image
-
-	lda centerImage			; if centerImage >= horseRadish + 1 (last vegetable horse radish)
+	lda centerImage				; if centerImage >= horseRadish + 1 (last vegetable horse radish)
 	cmp #centerHorseradish + 1
 	bcc levelAdvanceMazeMap
 
