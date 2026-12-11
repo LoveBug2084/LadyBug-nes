@@ -12,282 +12,6 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; program rom
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	org prgRom
-
-.romStart
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; wait for ppu vblank
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.waitPpuVblank
-
-	lda ppuStatus
-	bpl waitPpuVblank
-
-	rts
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; random					generate an 8 bit random number
-;						random sequence length = 29462
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			8 bit random number from randomSeed + 1
-;			X			preserved
-;			Y			preserved
-;			randomSeed		updated 16 bit seed value
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.random
-
-	lda randomSeed + 1
-	asl a
-	rol randomSeed
-	sbc randomSeed
-	sta randomSeed + 1
-	rts
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; demo						move ladybug for demo mode
-;						avoid skulls
-;						turn towards dots/hearts/letters
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.demoDirBits					; used to simulate key presses, convert demo direction 0-3 to key bit
-
-	equb keyBitUp, keyBitDown, keyBitLeft, keyBitRight
-
-.demoMapDir
-
-	equb 2, 94, 46, 50			; tileMap 2 tile offset from top left corner of 5x5 square for up, down, left, right
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.demo
-
-	lda demoMode				; if demo mode is enabled
-	bne demoCheckGrid
-
-	rts
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.demoCheckGrid
-
-	lda ladybugUpdateGridX			; if ladybug is off grid then use current demo direction and return
-	ora ladybugUpdateGridY
-	bne demoSetDir
-
-	sec					; ladybug is on grid so
-	lda tileMapAddr + 0			; set demoMapAddr to tileMapAddr - 24 to be able to search a 5x5 square for tiles
-	sbc #24
-	sta demoMapAddr + 0
-	lda tileMapAddr + 1
-	sbc #0
-	sta demoMapAddr + 1
-
-.demoCheckSides
-
-	bit vsyncCounter			; choose to test side1/side2 or reversed side2/side1
-	bmi demoCheckSidesReversed
-
-	jsr demoCheckSide1			; check side 1 for tile
-	bcs demoSetDir
-
-	jsr demoCheckSide2			; check side 2 for tile
-	bcs demoSetDir
-
-	bcc demoCheckFront			; check front for tile
-
-.demoCheckSidesReversed
-
-	jsr demoCheckSide2			; check side 2 for tile
-	bcs demoSetDir
-
-	jsr demoCheckSide1			; check side 1 for tile
-	bcs demoSetDir
-
-.demoCheckFront
-
-	ldx demoDir				; get current demo direction
-
-	jsr ladybugUpdateCheckPath		; if 1 tile in front of ladybug is a wall
-	beq demoRandomDir			; then choose a random direction
-
-	jsr demoCheckTileEdible			; check 2 tiles in front for dot/heart/letters
-	bcs demoSetDir				; if tile found then continue going forward
-
-.demoCheckSkull
-
-	jsr demoCheckTileSkull			; if 2 tiles in front of ladybug is a skull
-	beq demoRandomDir			; then choose random direction
-
-.demoSetDir
-
-	lda playerInput				; remove all inputs except esc and combine with demo direction
-	and #keyBitEsc
-	ldx demoDir
-	ora demoDirBits, x
-	sta playerInput
-
-.demoExit
-
-	rts					; return
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.demoCheckSide1
-
-	lda demoDir				; get current demo direction
-
-	eor #%10				; check side 1 of ladybug
-	tax
-
-	jsr ladybugUpdateCheckPath		; if 1 tile to the side is a solid wall
-	beq demoCheckSideFalse			; then return false
-
-	jsr demoCheckTileEdible			; check 2 tiles to the side for dot/heart/letters
-	bcc demoCheckSideFalse			; then return false
-
-	stx demoDir				; tile found so set turn direction
-	rts					; return true
-
-.demoCheckSideFalse
-
-	clc					; return false
-	rts
-
-.demoCheckSide2
-
-	lda demoDir				; get current demo direction
-
-	eor #%11				; check side 2 of ladybug
-	tax
-
-	jsr ladybugUpdateCheckPath		; if 1 tile to the side is a solid wall
-	beq demoCheckSideFalse			; then return false
-
-	jsr demoCheckTileEdible			; check 2 tiles to the side for dot/heart/letters
-	bcc demoCheckSideFalse			; then return false
-
-	stx demoDir				; tile found so set turn direction
-	rts					; return true
-
-.demoRandomDir
-
-	jsr random				; pick a random direction that is not a solid wall
-	and #%11
-	tax
-	jsr ladybugUpdateCheckPath
-	beq demoRandomDir
-
-	stx demoDir				; set chosen random direction
-	jmp demoCheckSkull			; and check there is no skull in this direction
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; demoCheckTileSkull				check for skull tile in 2 tiles from ladybug position at supplied direction
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	X			direction 0-3
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			preserved
-;			Y			preserved
-;			Z			= set (skull found), cleared (not found)
-;-------------------------------------------------------------------------------------------------------------------------------
-; workspace		none
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.demoCheckTileSkull
-
-	ldy demoMapDir, x			; set index to 2 tiles from ladybug
-	lda (demoMapAddr), y			; check for skull tile and return with result
-	cmp #mapTileSkull
-
-	rts
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; demoCheckTileEdible				check for edible tiles 2 tiles from ladybug at supplied direction
-;						returns carry set if found, clear if not found
-;						also 23% chance of returning carry set if no tile found to add a bit of random walking to the mix
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	X			direction 0-3
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			preserved
-;			Y			preserved
-;			C			set found, clear not found
-;-------------------------------------------------------------------------------------------------------------------------------
-; workspace		none
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.demoCheckTileEdible
-
-	ldy demoMapDir, x			; set index to 2 tiles from ladybug
-	lda (demoMapAddr), y			; get tile
-
-	cmp #mapTileBlank			; if its a blank tile then choose a 23% chance of exiting with true else exit with false
-	beq demoCheckTileEdibleRandom
-
-	cmp #mapTileSkull			; if its a skull tile then exit with false
-	beq demoCheckTileEdibleFalse
-
-.demoCheckTileEdibleTrue			; its neither a blank or a skull so it must be a dot/heart/letter so exit with true
-
-	sec
-	rts
-
-.demoCheckTileEdibleFalse
-
-	clc
-	rts
-
-.demoCheckTileEdibleRandom
-
-	jsr random
-	cmp #255-(0.23 * 256)
-	rts
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-; regular 3x3 box offset (** tileMapAddr)
-; ---------------
-; | ** | 01 |    |
-; ---------------
-; | 23 |    | 25 |
-; ---------------
-; |    | 47 |    |
-; ---------------
-
-; extended 5x5 box offset (@@ demoMapAddr) = tileMapAddr - 24
-; --------------------------
-; | @@ |    | 02 |    |    |
-; --------------------------
-; |    | ** | 01 |    |    |
-; --------------------------
-; | 46 | 23 |    | 25 | 50 |
-; --------------------------
-; |    |    | 47 |    |    |
-; --------------------------
-; |    |    | 94 |    |    |
-; --------------------------
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
 ; nmi interrupt					handle vblank
 ;						bump counters
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -332,28 +56,6 @@
 	pla					; restore A
 	rti					; return to main program
 
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; waitNmi					wait for nmi interrupt
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			preserved
-;			Y			preserved
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.waitNmi					; repeat
-
-	lda vsyncCounter
-
-.waitNmiLoop
-
-	cmp vsyncCounter
-	beq waitNmiLoop
-
-	rts
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -425,68 +127,6 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; inputScan					check up down left right start and esc keys
-;						combine with joystickInput so either keyboard or joystick can control the game
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed
-;			Y			destroyed
-;			playerInput		bit 0=start 1=left 2=down 3=up 4=right 5=esc
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.inputScan
-
-	lda #0
-	sta playerInput
-
-	rts
-
-
-;	lda #%01111111				; set port A bit 7 as input (from keyboard output)
-;	sta via1PortDdrA
-
-;	lda #sbKeyboard + sbLow			; keyboard output -enable low (connect keyboard output to port A bit 7)
-;	sta via1PortB
-
-;	lda #0					; clear player input flags
-;	sta playerInput
-
-;	lda #keyEsc				; read esc key into playerInput bits
-;	jsr readKey
-
-;	ldx #3					; read 4 user defined movement keys
-
-.inputScanLoop					; repeat
-
-;	inx					; change order from 3 2 1 0 to 0 3 2 1 so that key input order matches joystick order
-;	txa
-;	and #3
-;	tay
-;	dex
-
-;	lda optionKeys, y			; read user defined key matrix code from optionKeys
-
-;	jsr readKey				; read key into playerInput bits
-
-;	dex					; until all 4 keys are read in
-;	bpl inputScanLoop
-
-;	lda #keyReturn				; read start key (return) into playerInput bits
-;	jsr readKey
-
-;	lda #sbKeyboard + sbHigh		; slow bus keyboard -enable high (disconnect keyboard output)
-;	sta via1PortB
-
-;	lda #%11111111				; set port A all bits output
-;	sta via1PortDdrA
-
-;	rts
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
 ; chooseLetters					choose 3 random letters, make sure there are no duplicates
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
@@ -549,14 +189,6 @@
 	adc #objectTileIndex			; add object tile index for letters
 
 	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; move direction table squeezed in here
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.mapDir	equb 1, 47, 23, 25, 24	; tileMap offset from top left corner for up, down, left, right, center
 
 
 
@@ -624,10 +256,10 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; initPlayfieldMiddle				copy map maze tiles to tileMap, count the number of dots and store in levelEdibles
-;						place hearts in the map replacing dots (hearts are edible so no change to levelEdibles)
-;						place letters in the map replacing dots (letters are edible so no change to levelEdibles)
+;						place hearts in the map replacing dots
+;						place letters in the map replacing dots
 ;						place skulls in map replacing dots
-;						(skulls are not edible so decrease levelEdibles by the number of skulls (in placeTileMapSkulls))
+;						skulls are not edible so decrease levelEdibles by the number of skulls (in placeTileMapSkulls)
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -713,7 +345,38 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; initAttributes				fill the attribute table with the default colors
+; initAttributes				fill the attribute table with selected color set
+;-------------------------------------------------------------------------------------------------------------------------------
+; entry parameters	X			index to attribute table
+;-------------------------------------------------------------------------------------------------------------------------------
+; exit			A			destroyed
+;			X			destroyed
+;			Y			destroyed
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.initAttributesTable
+
+; todo	fill these tables with the correct attributes once the actual game functions are written !
+;	currently attrMainGame is correct
+
+	attrMainGame = 0 * 8
+	equb %11110000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00001111
+
+	attrMainMenu = 1 * 8
+	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
+
+	attrHighScoreTable = 2 * 8
+	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
+
+	attrIntro = 3 * 8
+	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
+
+	attrBonus = 4 * 8
+	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
+
+	attrGameOver = 5 * 8
+	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .initAttributes
@@ -737,34 +400,12 @@
 	sta ppuData
 	sta ppuData
 
-	inx
+	inx					; advance to next attribute in table
 
-	dey
+	dey					; bump row count and loop back until all 8 rows complete
 	bne initAttributesRow
 
 	rts					; return
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.initAttributesTable
-
-	attrMainGame = 0 * 8
-	equb %11110000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00001111
-
-	attrMainMenu = 1 * 8
-	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
-
-	attrHighScoreTable = 2 * 8
-	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
-
-	attrIntro = 3 * 8
-	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
-
-	attrBonus = 4 * 8
-	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
-
-	attrGameOver = 5 * 8
-	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
 
 
 
@@ -795,8 +436,6 @@
 	lda #mapTileTimerBottomRight + wallSolid; bottom right timer tile in tilemap
 	sta tileMap + 22 * 23 + 22
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
 	ldx #21					; 21 columns
 
 .initTimerTilesHorizontal			; repeat
@@ -809,10 +448,6 @@
 
 	dex					; next column
 	bne initTimerTilesHorizontal		; until all columns 21-1 are done
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	lda #lo(tileMap + 1 * 23)		; start at column 1 row 1 in tileMap
 	sta tileMapAddr
@@ -843,10 +478,6 @@
 	dex					; until rows 1-21 done
 	bne initTimerTilesVertical
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
 	lda #0
 	sta enemyTimer				; set enemy timer position to 0
 	sta enemyReleaseEnable			; clear enemy release enable
@@ -864,11 +495,11 @@
 ; exits			A			destroyed
 ;			X			preserved
 ;			Y			destroyed
-;			tileMapAddr		contains the address of the dot in the tileMap
-;			tileMapAttr		contains the attribute address of the location
+;			tileMapAddr		contains the tileMap address of the dot location
+;			tileMapAttr		contains the attribute address of the dot location
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.tileMapFindDotLo					; tileMap row low byte addresses
+.tileMapFindDotLo				; tileMap row low byte addresses
 
 	for y,0,5
 	equb <(tileMap + y * 4 * 23)
@@ -884,8 +515,8 @@
 
 .tileMapFindDot
 
-	jsr random				; get random value
-	and #%00000111				; mask bits to range 0-7
+	jsr random				; get random value 0-7 for the vertical position
+	and #7
 
 	cmp #6					; if its >= 6 then try again
 	bcs tileMapFindDot
@@ -909,13 +540,10 @@
 	lda #>(attributeAddr + 8)
 	sta tileMapAttr + 1
 
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
 .tileMapFindDotX
 
-	jsr random				; get random value
-	and #%00000111				; mask bits to range 0-7
+	jsr random				; get random value 0-7 for the horozintal position
+	and #%00000111
 
 	cmp #6					; if its >= 6 then try again
 	bcs tileMapFindDotX
@@ -930,11 +558,9 @@
 	bcc tileMapFindDotCheck
 	inc tileMapAddr + 1
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
 .tileMapFindDotCheck
 
-	tya					; adjust tileMapAttr address
+	tya					; add horizontal offset to tileMapAttr address
 	clc
 	adc tileMapAttr
 	sta tileMapAttr
@@ -995,16 +621,16 @@
 
 .placeAttribute
 
-	pha					; save the attribute
+	pha					; save the new attribute
 
 	lda tileMapAttr + 1			; set the attribute address
 	sta ppuAddr
 	lda tileMapAttr
 	sta ppuAddr
 
-	lda ppuData				; dummy read ppuData (stale) and throw it way
+	lda ppuData				; dummy read stale ppuData
 
-	lda ppuData				; get the current attribute and save it
+	lda ppuData				; get the current old attribute and save it
 	sta placeAttributeSave
 
 	lda tileMapAttr + 1			; set the attribute address
@@ -1012,9 +638,9 @@
 	lda tileMapAttr
 	sta ppuAddr
 
-	pla					; get the new attribute
-	ora placeAttributeSave			; combine with the old attribute
-	sta ppuData				; store the new attribute
+	pla					; get the saved new attribute
+	ora placeAttributeSave			; combine with the saved old attribute
+	sta ppuData				; store the updated attribute
 
 	rts					; return
 
@@ -1089,8 +715,10 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; placeTileMapSkulls				place skulls at random locations in the map, decrement edibles for each skull placed
-;						exit if location not found within 0.16 seconds
+; placeTileMapSkulls				place the correct number of skulls for the current level
+;						at random locations in the map
+;						also for each skull placed decrement the edible objects count because we are
+;						replacing an edible dot with an inedible skull
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -1186,8 +814,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .eraseSprite
 
 	stx eraseSpriteSaveX			; preserve registers
@@ -1236,8 +862,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .eraseSpriteCheckLeft
 
 	lda spritesEraseDir, x			; if sprite was moving left
@@ -1264,8 +888,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .eraseSpriteCheckUp
 
 	lda spritesEraseDir, x			; if sprite was moving up
@@ -1285,15 +907,15 @@
 	cmp #objectTileIndex			; if its an object tile
 	bcc eraseSpriteExit
 
-	lda drawMapTileAddr			; adjust screen address to 1 tile below
+	;~ lda drawMapTileAddr			; adjust screen address to 1 tile below
 	adc #lo(chrRow - chrColumn - 1)		; (carry is set here so use value - 1)
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
 	adc #hi(chrRow - chrColumn - 1)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
-	lda (tileMapAddr), y			; draw tile to prevent cropping the top of the object tile
-	jsr drawMapTile
+	;~ lda (tileMapAddr), y			; draw tile to prevent cropping the top of the object tile
+	;~ jsr drawMapTile
 
 	jmp eraseSpriteExit			; restore registers and return
 
@@ -1312,83 +934,92 @@
 
 .eraseBlock
 
-	jsr spriteToScreen			; convert sprite xy to screen address
+; todo - this will be deleted
+	rts
 
-	lda drawSpriteY				; setup screen address
-	and #7
-	ora drawSpriteScreenAddr
-	sta drawSpriteScreenAddr
-	sta eraseBlockWrite + 1
-	lda drawSpriteScreenAddr + 1
-	sta eraseBlockWrite + 2
+	;~ jsr spriteToScreen			; convert sprite xy to screen address
 
-	lda #spriteTileBytes			; store total number of bytes in sprite
-	sta eraseBlockBytes
+	;~ lda drawSpriteY				; setup screen address
+	;~ and #7
+	;~ ora drawSpriteScreenAddr
+	;~ sta drawSpriteScreenAddr
+	;~ sta eraseBlockWrite + 1
+	;~ lda drawSpriteScreenAddr + 1
+	;~ sta eraseBlockWrite + 2
 
-.eraseBlockColumn
+	;~ lda #spriteTileBytes			; store total number of bytes in sprite
+	;~ sta eraseBlockBytes
 
-	ldy #spriteTileHeight			; y = sprite height for this pixel column
+;~ .eraseBlockColumn
 
-	lda drawSpriteScreenAddr		; x = 7 - row adjust counter
-	and #7
-	eor #7
-	tax
+	;~ ldy #spriteTileHeight			; y = sprite height for this pixel column
 
-	lda #pixelsBlack			; fill byte = black
+	;~ lda drawSpriteScreenAddr		; x = 7 - row adjust counter
+	;~ and #7
+	;~ eor #7
+	;~ tax
 
-.eraseBlockWrite				; repeat
+	;~ lda #pixelsBlack			; fill byte = black
 
-;	sta dummy16				; write to screen (address previously setup)
+;~ .eraseBlockWrite				; repeat
 
-	dec eraseBlockBytes			; if all bytes written then return
-	beq eraseBlockExit
+;~ ;	sta dummy16				; write to screen (address previously setup)
 
-	inc eraseBlockWrite + 1			; inc screen write address
-	bne eraseBlockNext
-	inc eraseBlockWrite + 2
+	;~ dec eraseBlockBytes			; if all bytes written then return
+	;~ beq eraseBlockExit
 
-.eraseBlockNext
+	;~ inc eraseBlockWrite + 1			; inc screen write address
+	;~ bne eraseBlockNext
+	;~ inc eraseBlockWrite + 2
 
-	dex					; check if we need to adjust for next row
-	bpl eraseBlockContinue
+;~ .eraseBlockNext
 
-	clc					; adjust write address to next row
-	lda #lo(chrRow - 8)
-	adc eraseBlockWrite + 1
-	sta eraseBlockWrite + 1
-	lda #hi(chrRow - 8)
-	adc eraseBlockWrite + 2
-	sta eraseBlockWrite + 2
+	;~ dex					; check if we need to adjust for next row
+	;~ bpl eraseBlockContinue
 
-	ldx #7					; reset row adjust counter
+	;~ clc					; adjust write address to next row
+	;~ lda #lo(chrRow - 8)
+	;~ adc eraseBlockWrite + 1
+	;~ sta eraseBlockWrite + 1
+	;~ lda #hi(chrRow - 8)
+	;~ adc eraseBlockWrite + 2
+	;~ sta eraseBlockWrite + 2
 
-	lda #pixelsBlack			; reload A with black
+	;~ ldx #7					; reset row adjust counter
 
-.eraseBlockContinue
+	;~ lda #pixelsBlack			; reload A with black
 
-	dey					; until column done
-	bne eraseBlockWrite
+;~ .eraseBlockContinue
 
-	clc					; adjust write address to next column
-	lda drawSpriteScreenAddr
-	adc #8
-	sta drawSpriteScreenAddr
-	sta eraseBlockWrite + 1
-	lda drawSpriteScreenAddr + 1
-	adc #0
-	sta drawSpriteScreenAddr + 1
-	sta eraseBlockWrite + 2
+	;~ dey					; until column done
+	;~ bne eraseBlockWrite
 
-	bne eraseBlockColumn			; and do it again (bne used as branch always, high byte of addr is never 0)
+	;~ clc					; adjust write address to next column
+	;~ lda drawSpriteScreenAddr
+	;~ adc #8
+	;~ sta drawSpriteScreenAddr
+	;~ sta eraseBlockWrite + 1
+	;~ lda drawSpriteScreenAddr + 1
+	;~ adc #0
+	;~ sta drawSpriteScreenAddr + 1
+	;~ sta eraseBlockWrite + 2
 
-.eraseBlockExit
+	;~ bne eraseBlockColumn			; and do it again (bne used as branch always, high byte of addr is never 0)
 
-	rts					; return
+;~ .eraseBlockExit
+
+	;~ rts					; return
 
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; initGameLevel					choose level 1 for regular game or random level for demo game
+;-------------------------------------------------------------------------------------------------------------------------------
+; entry parameters	none
+;-------------------------------------------------------------------------------------------------------------------------------
+; exit			A			destroyed
+;			X			preserved
+;			Y			destroyed
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .initGameLevel
@@ -1412,10 +1043,10 @@
 
 	sta idleMode				; make sure that after a game (player or demo) that the main menu idle first shows score table
 
-	lda optionLives				; initialize player lives
+	lda settingsLives			; initialize player lives
 	sta lives
 
-	lda #&ff				; clear the special, extra and multiplier bonus flag bits
+	lda #&ff				; clear the special and extra bonus flag bits
 	sta bonusBits + 0
 	sta bonusBits + 1
 
@@ -1430,7 +1061,7 @@
 	lda demoMode				; if demo mode is active then
 	beq gameLevelExit
 
-	lda #defaultLives			; override the menu lives and use the default lives for the demo
+	lda #defaultLives			; override the lives setting and use the default lives for the demo
 	sta lives
 
 	lda #8					; 50% chance of picking level 1-8
@@ -1474,6 +1105,8 @@
 ;
 ;
 ;*******************************************************************************************************************************
+
+
 
 	_ppuCtrlNmiDisabled = %00010000		; (7)disable nmi, (6)slave mode, (5)8x8 sprite mode, (4)background pattern table 1
 						; (3)sprite pattern table 0, (2)vram address mode (+1), (10)base nametable ($2000)
@@ -1657,9 +1290,9 @@
 ; now process game logic
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-; test code
+; test code - increment score +99
 
-	lda #1
+	lda #99
 	jsr addScore
 
 	jsr drawScore
@@ -2505,10 +2138,14 @@
 
 	rts					; return
 
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.mapDir	equb 1, 47, 23, 25, 24	; tileMap offset from top left corner for up, down, left, right, center
+
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; addScoreMultiply				add A to score in bcd mode with multiplier
+; addScoreMultiply				add A to score with multiplier
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	A			score value
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -2530,7 +2167,7 @@
 
 	ldx scoreMultiplier			; get scoreMultiplier index
 
-	lda addScoreMultiplyTable, x		; get multiplier loop count from table
+	lda addScoreMultiplyTable, x		; get multiplier loop count from table (1,2,3,5)
 	tax
 
 .addScoreMultiplyLoop				; repeat
@@ -2549,9 +2186,10 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; addScore					add A to score
-;						score is stored as 3 bytes of binary (base 100)
+;						score is stored as 3 bytes of binary (base 100) stored as &0-&63
+;						score cannot overflow above 999999
 ;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	A			LSB
+; entry parameters	A			value to add to score
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; exit			A			destroyed
 ;			X			preserved
@@ -2612,23 +2250,27 @@
 
 .addScoreVegetable
 
-	lda centerScore			; shift vegetable tens to hundreds
-	asl a
-	asl a
-	asl a
-	asl a
-	jsr addScore				; and add to score
+	rts
 
-	lda centerScore			; shift vegetable hundreds to thousands
-	lsr a
-	lsr a
-	lsr a
-	lsr a
+; todo
 
-	sed					; bcd mode
+	;~ lda centerScore			; shift vegetable tens to hundreds
+	;~ asl a
+	;~ asl a
+	;~ asl a
+	;~ asl a
+	;~ jsr addScore				; and add to score
 
-	clc					; and add to score
-	bcc addScoreMiddle
+	;~ lda centerScore			; shift vegetable hundreds to thousands
+	;~ lsr a
+	;~ lsr a
+	;~ lsr a
+	;~ lsr a
+
+	;~ sed					; bcd mode
+
+	;~ clc					; and add to score
+	;~ bcc addScoreMiddle
 
 
 
@@ -2643,8 +2285,6 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .addScoreDiamond
-
-	sed					; bcd mode
 
 	clc					; add the diamond bonus to score
 	lda #bonusDiamondScore
@@ -2664,10 +2304,8 @@
 
 .addScoreSpecial
 
-	sed					; bcd mode
-
 	clc					; add the special bonus score to score
-	lda #bonusSpecialScore and 15
+	lda #bonusSpecialScore
 	bcc addScoreTop				; (bcc used as branch always)
 
 
@@ -2676,7 +2314,7 @@
 ; levelAdvance
 ;-------------------------------------------------------------------------------------------------------------------------------
 ;						if level < 99 then level += 1
-;						if centerScore < 95 then centerScore += 5
+;						if centerScore < 950 then centerScore += 50
 ;						vegetableImage = vegetableImage + 1
 ;						if vegetableImage >= horseradish + 1 then vegetableImage = cucumber
 ;						mazeMap = mazeMap + 1
@@ -2698,11 +2336,25 @@
 
 .levelAdvanceCenterScore
 
-	lda centerScore				; if centerScore < 95 then add 5
-	cmp #95
+	sec					; if centerScore < 950 then add 50
+	lda #50
+	sbc centerScore + 0
+	lda #9
+	sbc centerScore + 1
 	bcs levelAdvanceVegetableImage
-	adc #5
-	sta centerScore
+	
+	clc
+	lda #50
+	adc centerScore + 0
+	cmp #100
+	bcc levelAdvanceCenterScoreStore
+	sbc #100
+
+.levelAdvanceCenterScoreStore
+
+	sta centerScore + 0
+	bcc levelAdvanceVegetableImage
+	inc centerScore + 1
 
 .levelAdvanceVegetableImage
 
@@ -2784,9 +2436,9 @@
 						; position to 1 tile left of center box
 
 	lda #lo(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
-	sta drawMapTileAddr
+	;~ sta drawMapTileAddr
 	lda #hi(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	lda tileMap + centerBoxLeft		; redraw the 3 tiles that were over written by vegetable bonus score
 	jsr drawMapTile
@@ -2880,9 +2532,9 @@
 						; position ready for the 3 blue hearts objects
 
 	lda #lo(screenAddr + 8 + 2 * chrColumn + 7 * chrRow)
-	sta drawMapTileAddr
+	;~ sta drawMapTileAddr
 	lda #hi(screenAddr + 8 + 2 * chrColumn + 7 * chrRow)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	ldx #3					; draw 3 blue hearts
 
@@ -2904,9 +2556,9 @@
 						; position ready for drawing special and extra letter object tiles
 
 	lda #lo(screenAddr + 8 + 3 * chrColumn + 10 * chrRow)
-	sta drawMapTileAddr
+	;~ sta drawMapTileAddr
 	lda #hi(screenAddr + 8 + 3 * chrColumn + 10 * chrRow)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	ldx #0					; set index to special/extra object tile table
 
@@ -3210,11 +2862,11 @@
 
 	lda #lo(chrRow - 3 * chrColumn)		; move to next row
 	clc
-	adc drawMapTileAddr
-	sta drawMapTileAddr
+	;~ adc drawMapTileAddr
+	;~ sta drawMapTileAddr
 	lda #hi(chrRow - 3 * chrColumn)
-	adc drawMapTileAddr + 1
-	sta drawMapTileAddr + 1
+	;~ adc drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	dex
 	bne ladybugDeathAnimationDrawTiles
@@ -3356,7 +3008,7 @@
 ; set enemy skill setting			use user set skill for regular game or default difficulty for demo game
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	ldx optionSkill				; for regular game use skill option
+	ldx settingsSkill				; for regular game use skill option
 	lda demoMode
 	beq initLevelSettingsSkill
 	ldx #defaultDifficulty			; for demo game use default difficulty
@@ -3369,7 +3021,7 @@
 ; set enemy speed				use user set speed option for regular game or default speed for demo
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	ldx optionSpeed				; for regular game use speed option
+	ldx settionsSpeed				; for regular game use speed option
 	lda demoMode
 	beq initLevelSettingsSpeed
 	ldx #defaultDifficulty			; for demo game use default difficulty
@@ -3874,7 +3526,7 @@
 	cmp #3					; if cursor == 3 (ladybugLives) then
 	bne mainMenuProcessStartEnemySpeed
 
-	lda optionLives			; lives = optionLadybugLives (update the game lives value from the new optionLives value)
+	lda settingsLives			; lives = optionLadybugLives (update the game lives value from the new settingsLives value)
 	sta lives
 
 	jsr drawPlayfieldLowerLives		; draw the updated lives value in the lower playfield
@@ -4161,10 +3813,10 @@
 	clc					; calculate screen address for row
 	lda #lo(4 * chrColumn)
 	adc screenRowLo + 2, y
-	sta drawMapTileAddr
+	;~ sta drawMapTileAddr
 	lda #hi(4 * chrColumn)
 	adc screenRowHi + 2, y
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	ldx #0					; initialize column counter
 
@@ -4292,7 +3944,7 @@
 	equw screenAddr + 2 + 18 * chrColumn + 15 * chrRow
 	equb colorWhite, end
 
-	lda optionLives
+	lda settingsLives
 	ora #'0'
 	jsr drawChr
 
@@ -4302,7 +3954,7 @@
 	equw screenAddr + 2 + 15 * chrColumn + 16 * chrRow
 	equb end
 
-	lda optionSpeed
+	lda settionsSpeed
 	jsr mainMenuDrawEnemySetting
 
 .mainMenuDrawEnemySkill
@@ -4311,7 +3963,7 @@
 	equw screenAddr + 2 + 15 * chrColumn + 17 * chrRow
 	equb end
 
-	lda optionSkill
+	lda settingsSkill
 	jsr mainMenuDrawEnemySetting
 
 .mainMenuDrawTimerVolume
@@ -4987,34 +4639,34 @@
 	jsr drawExtraTile
 
 	clc
-	lda drawMapTileAddr
+	;~ lda drawMapTileAddr
 	adc #lo(chrRow - 3 * chrColumn)
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
 	adc #hi(chrRow - 3 * chrColumn)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	lda #extraTileBlank
 	jsr drawExtraTile
 
 	clc
-	lda drawMapTileAddr
+	;~ lda drawMapTileAddr
 	adc #lo(chrColumn)
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
 	adc #hi(chrColumn)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	lda #extraTileBlank
 	jsr drawExtraTile
 
 	clc
-	lda drawMapTileAddr
+	;~ lda drawMapTileAddr
 	adc #lo(chrRow - 3 * chrColumn)
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
 	adc #hi(chrRow - 3 * chrColumn)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	lda #extraTileBlank
 	jsr drawExtraTile
@@ -5039,34 +4691,34 @@
 	jsr drawExtraTile
 
 	clc
-	lda drawMapTileAddr
+	;~ lda drawMapTileAddr
 	adc #lo(chrRow - 3 * chrColumn)
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
 	adc #hi(chrRow - 3 * chrColumn)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	lda #registrationVL
 	jsr drawExtraTile
 
 	clc
-	lda drawMapTileAddr
+	;~ lda drawMapTileAddr
 	adc #lo(chrColumn)
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
 	adc #hi(chrColumn)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	lda #registrationVR
 	jsr drawExtraTile
 
 	clc
-	lda drawMapTileAddr
+	;~ lda drawMapTileAddr
 	adc #lo(chrRow - 3 * chrColumn)
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
 	adc #hi(chrRow - 3 * chrColumn)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	lda #registrationBL
 	jsr drawExtraTile
@@ -5094,10 +4746,10 @@
 	tax
 	lda screenRowLo, y
 	adc screenColumnLo, x			; (carry is clear here, no need for clc)
-	sta drawMapTileAddr
+	;~ sta drawMapTileAddr
 	lda screenRowHi, y
 	adc screenColumnHi, x
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	lda nameRegCursor			; copy new cursor to old
 	sta nameRegCursorOld
@@ -6000,7 +5652,7 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 
 	bpl redrawSpritesDirOffset		; if negative
 
-	jsr drawSpriteFlipped			; then draw vertically flipped sprite
+	;~ jsr drawSpriteFlipped			; then draw vertically flipped sprite
 	jmp redrawSpritesDrawn
 
 .redrawSpritesDirOffset
@@ -7339,9 +6991,9 @@ animateLadybugInstructions	= 6		; instructions animation index
 	sta spriteToAddrY
 	jsr spriteToAddr
 
-	lda drawMapTileAddr			; copy screen tile address to turnstile screen address
+	;~ lda drawMapTileAddr			; copy screen tile address to turnstile screen address
 	sta drawTurnstileAddr
-	lda drawMapTileAddr + 1
+	;~ lda drawMapTileAddr + 1
 	sta drawTurnstileAddr + 1
 
 	txa					; choose horizontal or vertical from ladybug direction
@@ -7468,11 +7120,11 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	lda #lo(chrRow + chrColumn)		; offset drawMapTileAddr to be under sprite
 	clc
-	adc drawMapTileAddr
-	sta drawMapTileAddr
+	;~ adc drawMapTileAddr
+	;~ sta drawMapTileAddr
 	lda #hi(chrRow + chrColumn)
-	adc drawMapTileAddr + 1
-	sta drawMapTileAddr + 1
+	;~ adc drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	rts					; return
 
@@ -7532,10 +7184,10 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 	clc					; convert raw grid coordinates to screen address (drawMapTile)
 	lda screenColumnLo, x
 	adc screenRowLo, y
-	sta drawMapTileAddr
+	;~ sta drawMapTileAddr
 	lda screenColumnHi, x
 	adc screenRowHi, y
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	ldy spriteToAddrSaveY			; restore registers
 	ldx spriteToAddrSaveX

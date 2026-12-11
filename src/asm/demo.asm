@@ -1,0 +1,251 @@
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; demo
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	print "----------------------------------------------------"
+	print " demo.asm"
+	print "----------------------------------------------------"
+	print
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; demo						move ladybug for demo mode
+;						avoid skulls
+;						turn towards dots/hearts/letters
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.demoDirBits					; used to simulate key presses, convert demo direction 0-3 to key bit
+
+	equb keyBitUp, keyBitDown, keyBitLeft, keyBitRight
+
+.demoMapDir
+
+	equb 2, 94, 46, 50			; tileMap 2 tile offset from top left corner of 5x5 square for up, down, left, right
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.demo
+
+	lda demoMode				; if demo mode is enabled
+	bne demoCheckGrid
+
+	rts
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.demoCheckGrid
+
+	lda ladybugUpdateGridX			; if ladybug is off grid then use current demo direction and return
+	ora ladybugUpdateGridY
+	bne demoSetDir
+
+	sec					; ladybug is on grid so
+	lda tileMapAddr + 0			; set demoMapAddr to tileMapAddr - 24 to be able to search a 5x5 square for tiles
+	sbc #24
+	sta demoMapAddr + 0
+	lda tileMapAddr + 1
+	sbc #0
+	sta demoMapAddr + 1
+
+.demoCheckSides
+
+	bit vsyncCounter			; choose to test side1/side2 or reversed side2/side1
+	bmi demoCheckSidesReversed
+
+	jsr demoCheckSide1			; check side 1 for tile
+	bcs demoSetDir
+
+	jsr demoCheckSide2			; check side 2 for tile
+	bcs demoSetDir
+
+	bcc demoCheckFront			; check front for tile
+
+.demoCheckSidesReversed
+
+	jsr demoCheckSide2			; check side 2 for tile
+	bcs demoSetDir
+
+	jsr demoCheckSide1			; check side 1 for tile
+	bcs demoSetDir
+
+.demoCheckFront
+
+	ldx demoDir				; get current demo direction
+
+	jsr ladybugUpdateCheckPath		; if 1 tile in front of ladybug is a wall
+	beq demoRandomDir			; then choose a random direction
+
+	jsr demoCheckTileEdible			; check 2 tiles in front for dot/heart/letters
+	bcs demoSetDir				; if tile found then continue going forward
+
+.demoCheckSkull
+
+	jsr demoCheckTileSkull			; if 2 tiles in front of ladybug is a skull
+	beq demoRandomDir			; then choose random direction
+
+.demoSetDir
+
+	lda playerInput				; remove all inputs except esc and combine with demo direction
+	and #keyBitEsc
+	ldx demoDir
+	ora demoDirBits, x
+	sta playerInput
+
+.demoExit
+
+	rts					; return
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.demoCheckSide1
+
+	lda demoDir				; get current demo direction
+
+	eor #%10				; check side 1 of ladybug
+	tax
+
+	jsr ladybugUpdateCheckPath		; if 1 tile to the side is a solid wall
+	beq demoCheckSideFalse			; then return false
+
+	jsr demoCheckTileEdible			; check 2 tiles to the side for dot/heart/letters
+	bcc demoCheckSideFalse			; then return false
+
+	stx demoDir				; tile found so set turn direction
+	rts					; return true
+
+.demoCheckSideFalse
+
+	clc					; return false
+	rts
+
+.demoCheckSide2
+
+	lda demoDir				; get current demo direction
+
+	eor #%11				; check side 2 of ladybug
+	tax
+
+	jsr ladybugUpdateCheckPath		; if 1 tile to the side is a solid wall
+	beq demoCheckSideFalse			; then return false
+
+	jsr demoCheckTileEdible			; check 2 tiles to the side for dot/heart/letters
+	bcc demoCheckSideFalse			; then return false
+
+	stx demoDir				; tile found so set turn direction
+	rts					; return true
+
+.demoRandomDir
+
+	jsr random				; pick a random direction that is not a solid wall
+	and #%11
+	tax
+	jsr ladybugUpdateCheckPath
+	beq demoRandomDir
+
+	stx demoDir				; set chosen random direction
+	jmp demoCheckSkull			; and check there is no skull in this direction
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; demoCheckTileSkull				check for skull tile in 2 tiles from ladybug position at supplied direction
+;-------------------------------------------------------------------------------------------------------------------------------
+; entry parameters	X			direction 0-3
+;-------------------------------------------------------------------------------------------------------------------------------
+; exit			A			destroyed
+;			X			preserved
+;			Y			preserved
+;			Z			= set (skull found), cleared (not found)
+;-------------------------------------------------------------------------------------------------------------------------------
+; workspace		none
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.demoCheckTileSkull
+
+	ldy demoMapDir, x			; set index to 2 tiles from ladybug
+	lda (demoMapAddr), y			; check for skull tile and return with result
+	cmp #mapTileSkull
+
+	rts
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; demoCheckTileEdible				check for edible tiles 2 tiles from ladybug at supplied direction
+;						returns carry set if found, clear if not found
+;						also 23% chance of returning carry set if no tile found to add a bit of random walking to the mix
+;-------------------------------------------------------------------------------------------------------------------------------
+; entry parameters	X			direction 0-3
+;-------------------------------------------------------------------------------------------------------------------------------
+; exit			A			destroyed
+;			X			preserved
+;			Y			preserved
+;			C			set found, clear not found
+;-------------------------------------------------------------------------------------------------------------------------------
+; workspace		none
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.demoCheckTileEdible
+
+	ldy demoMapDir, x			; set index to 2 tiles from ladybug
+	lda (demoMapAddr), y			; get tile
+
+	cmp #mapTileBlank			; if its a blank tile then choose a 23% chance of exiting with true else exit with false
+	beq demoCheckTileEdibleRandom
+
+	cmp #mapTileSkull			; if its a skull tile then exit with false
+	beq demoCheckTileEdibleFalse
+
+.demoCheckTileEdibleTrue			; its neither a blank or a skull so it must be a dot/heart/letter so exit with true
+
+	sec
+	rts
+
+.demoCheckTileEdibleFalse
+
+	clc
+	rts
+
+.demoCheckTileEdibleRandom
+
+	jsr random
+	cmp #255-(0.23 * 256)
+	rts
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
+; regular 3x3 box offset (** tileMapAddr)
+; ---------------
+; | ** | 01 |    |
+; ---------------
+; | 23 |    | 25 |
+; ---------------
+; |    | 47 |    |
+; ---------------
+
+; extended 5x5 box offset (@@ demoMapAddr) = tileMapAddr - 24
+; --------------------------
+; | @@ |    | 02 |    |    |
+; --------------------------
+; |    | ** | 01 |    |    |
+; --------------------------
+; | 46 | 23 |    | 25 | 50 |
+; --------------------------
+; |    |    | 47 |    |    |
+; --------------------------
+; |    |    | 94 |    |    |
+; --------------------------
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	print
+	print
+	print

@@ -11,12 +11,12 @@
 	print
 
 	print "----------------------------------------------------"
-	print "ram details"
+	print "ram"
 	print "----------------------------------------------------"
 	print "variables     ", ~pageZero, "- ", ~pageZeroEnd - 1, ", ", pageZeroEnd - pageZero, "bytes"
 	print "free          ", ~pageZeroEnd, "- ", ~pageZero + &100 - 1, ", ", pageZero + &100 - pageZeroEnd, "bytes"
 	print "----------------------------------------------------"
-	print "rom details"
+	print "rom"
 	print "----------------------------------------------------"
 	print "used          ", ~romStart, "- ", ~programEnd - 1, ", ", programEnd - romStart, "bytes"
 	print "free          ", ~programEnd, "- ", ~cpuVectors - 1, ", ", cpuVectors - programEnd, "bytes"

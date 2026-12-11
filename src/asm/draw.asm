@@ -83,25 +83,29 @@
 
 .drawCenterScore
 
-	lda centerScoreActive		; if centerScoreActive != 0 (active)
-	beq drawCenterScoreExit
+; todo
 
-						; set draw position to the center box
+	rts
 
-	lda #lo(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
-	sta drawChrMiniAddr
-	lda #hi(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
-	sta drawChrMiniAddr + 1
+	;~ lda centerScoreActive		; if centerScoreActive != 0 (active)
+	;~ beq drawCenterScoreExit
 
-	lda centerScore			; draw the top 2 digits of vegetable bonus
-;todo	jsr drawDecMini
+						;~ ; set draw position to the center box
 
-;todo	lda #&00				; draw "00" and return
-;todo	jmp drawDecMini
+	;~ lda #lo(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
+	;~ sta drawChrMiniAddr
+	;~ lda #hi(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
+	;~ sta drawChrMiniAddr + 1
 
-.drawCenterScoreExit
+	;~ lda centerScore			; draw the top 2 digits of vegetable bonus
+;~ ;todo	jsr drawDecMini
 
-	rts					; return
+;~ ;todo	lda #&00				; draw "00" and return
+;~ ;todo	jmp drawDecMini
+
+;~ .drawCenterScoreExit
+
+	;~ rts					; return
 
 
 
@@ -117,7 +121,11 @@
 ; workspace		none
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawPlayfieldLowerDiamond ; todo
+.drawPlayfieldLowerDiamond
+
+; todo
+
+	rts
 
 	;~ stx drawSpriteSaveX			; save registers
 	;~ sty drawSpriteSaveY
@@ -152,8 +160,6 @@
 
 ;~ ;	jmp drawSpriteGetAddr			; draw the diamond/blank image and return
 
-	rts
-
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -168,19 +174,23 @@
 
 .drawObjectScore
 
-	lda objectScoreX			; set position of object score
-	sta drawSpriteX
-	lda objectScoreY
-	sta drawSpriteY
+; todo
 
-	lda objectScoreImg			; if objectScoreImg != 0
-	beq drawObjectScoreExit
+	rts
 
-; todo	jmp drawSprite10x10			; then draw object score image
+	;~ lda objectScoreX			; set position of object score
+	;~ sta drawSpriteX
+	;~ lda objectScoreY
+	;~ sta drawSpriteY
 
-.drawObjectScoreExit
+	;~ lda objectScoreImg			; if objectScoreImg != 0
+	;~ beq drawObjectScoreExit
 
-	rts					; else return
+;~ ; todo	jmp drawSprite10x10			; then draw object score image
+
+;~ .drawObjectScoreExit
+
+	;~ rts					; else return
 
 
 
@@ -190,10 +200,14 @@
 
 .drawMapTileSpace
 
-; todo	jsr drawMapTile				; draw the tile
+; todo
 
-	lda #chrColumn				; leave space
-	jmp drawMapTileAddrAdvance
+	rts
+
+	;~ jsr drawMapTile				; draw the tile
+
+	;~ lda #chrColumn				; leave space
+	;~ jmp drawMapTileAddrAdvance
 
 
 
@@ -354,19 +368,23 @@
 
 .drawExtraTile
 
-	sta drawMapTileSaveA			; preserve registers
-	sty drawMapTileSaveY
+; todo
 
-	tay					; convert tile img number to extra tile address
-	lda extraTileAddrLo, y
-	sta drawMapTileRead + 1
-	lda extraTileAddrHi, y
-	sta drawMapTileRead + 2
+	rts
 
-	lda #mapTileBytes - 1			; regular 6 pixel map tile
-	sta drawMapTileTransfer + 1
+	;~ sta drawMapTileSaveA			; preserve registers
+	;~ sty drawMapTileSaveY
 
-	bne drawMapTileTransfer			; draw the extra tile
+	;~ tay					; convert tile img number to extra tile address
+	;~ lda extraTileAddrLo, y
+	;~ sta drawMapTileRead + 1
+	;~ lda extraTileAddrHi, y
+	;~ sta drawMapTileRead + 2
+
+	;~ lda #mapTileBytes - 1			; regular 6 pixel map tile
+	;~ sta drawMapTileTransfer + 1
+
+	;~ bne drawMapTileTransfer			; draw the extra tile
 
 
 
@@ -384,23 +402,27 @@
 
 .drawMapTile4Pixel
 
-	sta drawMapTileSaveA			; preserve registers
-	sty drawMapTileSaveY
+; todo
 
-	and #%00111111				; remove wall flags bits 7,6
+	rts
 
-.drawMapTileCalcAddr4pixel
+	;~ sta drawMapTileSaveA			; preserve registers
+	;~ sty drawMapTileSaveY
 
-	tay					; convert to mapTile index to address
-	lda mapTileAddrLo, y
-	sta drawMapTileRead + 1
-	lda mapTileAddrHi, y
-	sta drawMapTileRead + 2
+	;~ and #%00111111				; remove wall flags bits 7,6
 
-	lda #(mapTileBytes - 1) - 8		; 4 pixel wide map tile (regular tile size - 8 bytes)
-	sta drawMapTileTransfer + 1
+;~ .drawMapTileCalcAddr4pixel
 
-	jmp drawMapTileTransfer
+	;~ tay					; convert to mapTile index to address
+	;~ lda mapTileAddrLo, y
+	;~ sta drawMapTileRead + 1
+	;~ lda mapTileAddrHi, y
+	;~ sta drawMapTileRead + 2
+
+	;~ lda #(mapTileBytes - 1) - 8		; 4 pixel wide map tile (regular tile size - 8 bytes)
+	;~ sta drawMapTileTransfer + 1
+
+	;~ jmp drawMapTileTransfer
 
 
 
@@ -418,64 +440,68 @@
 
 .drawMapTile
 
-	sta drawMapTileSaveA			; preserve registers
-	sty drawMapTileSaveY
+; todo
 
-	and #%00111111				; remove wall flag bits 7,6
+	rts
 
-.drawMapTileCalcAddr
+	;~ sta drawMapTileSaveA			; preserve registers
+	;~ sty drawMapTileSaveY
 
-	cmp #objectTileIndex			; if its an object tile then use drawObjectTile instead
-	bcs drawObjectTile
+	;~ and #%00111111				; remove wall flag bits 7,6
 
-	tay					; convert to mapTile index to address
-	lda mapTileAddrLo, y
-	sta drawMapTileRead + 1
-	lda mapTileAddrHi, y
-	sta drawMapTileRead + 2
+;~ .drawMapTileCalcAddr
 
-	lda #mapTileBytes - 1			; regular 6 pixel map tile
-	sta drawMapTileTransfer + 1
+	;~ cmp #objectTileIndex			; if its an object tile then use drawObjectTile instead
+	;~ bcs drawObjectTile
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; transfer map tile data to screen
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ tay					; convert to mapTile index to address
+	;~ lda mapTileAddrLo, y
+	;~ sta drawMapTileRead + 1
+	;~ lda mapTileAddrHi, y
+	;~ sta drawMapTileRead + 2
 
-.drawMapTileTransfer
+	;~ lda #mapTileBytes - 1			; regular 6 pixel map tile
+	;~ sta drawMapTileTransfer + 1
 
-;	ldy #dummy8				; bytes to transfer (previously setup)
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; transfer map tile data to screen
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawMapTileRead				; repeat
+;~ .drawMapTileTransfer
 
-;	lda dummy16, y				; read byte from tile (address previously setup)
+;~ ;	ldy #dummy8				; bytes to transfer (previously setup)
 
-.drawMapTileWrite
+;~ .drawMapTileRead				; repeat
 
-;	sta dummy16, y				; write byte to screen (address previously setup)
+;~ ;	lda dummy16, y				; read byte from tile (address previously setup)
 
-.drawMapTileContinue
+;~ .drawMapTileWrite
 
-	dey					; until all bytes copied
-	bpl drawMapTileRead
+;~ ;	sta dummy16, y				; write byte to screen (address previously setup)
 
-.drawMapTileNext
+;~ .drawMapTileContinue
 
-	clc					; add tile bytes to screen address for next tile
-	lda drawMapTileTransfer + 1
-	adc #1
-	adc drawMapTileWrite + 1
-	sta drawMapTileWrite + 1
-	bcc drawMapTileExit
-	inc drawMapTileWrite + 2
+	;~ dey					; until all bytes copied
+	;~ bpl drawMapTileRead
 
-.drawMapTileExit
+;~ .drawMapTileNext
 
-	ldy drawMapTileSaveY			; restore registers
-	lda drawMapTileSaveA
+	;~ clc					; add tile bytes to screen address for next tile
+	;~ lda drawMapTileTransfer + 1
+	;~ adc #1
+	;~ adc drawMapTileWrite + 1
+	;~ sta drawMapTileWrite + 1
+	;~ bcc drawMapTileExit
+	;~ inc drawMapTileWrite + 2
 
-	rts					; return
+;~ .drawMapTileExit
 
-	drawMapTileAddr = drawMapTileWrite + 1
+	;~ ldy drawMapTileSaveY			; restore registers
+	;~ lda drawMapTileSaveA
+
+	;~ rts					; return
+
+	;~ drawMapTileAddr = drawMapTileWrite + 1
 
 
 
@@ -493,27 +519,31 @@
 
 .drawObjectTile
 
-	sec					; subtract starting index so that tile is indexed from 0
-	sbc #objectTileIndex
+; todo
 
-	tay					; convert to objectTile index to address
-	lda objectTileAddrLo, y
-	sta drawMapTileRead + 1
-	lda objectTileAddrHi, y
-	sta drawMapTileRead + 2
+	rts
 
-	sec					; offset drawMapTileAddress -1 column because object tiles are 8 pixels wide
-	lda drawMapTileAddr
-	sbc #8
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
-	sbc #0
-	sta drawMapTileAddr + 1
+	;~ sec					; subtract starting index so that tile is indexed from 0
+	;~ sbc #objectTileIndex
 
-	lda #objectTileBytes - 1		; number of bytes to transfer from tile to screen
-	sta drawMapTileTransfer + 1
+	;~ tay					; convert to objectTile index to address
+	;~ lda objectTileAddrLo, y
+	;~ sta drawMapTileRead + 1
+	;~ lda objectTileAddrHi, y
+	;~ sta drawMapTileRead + 2
 
-	bne drawMapTileTransfer			; go draw the tile (bne used as branch always)
+	;~ sec					; offset drawMapTileAddress -1 column because object tiles are 8 pixels wide
+	;~ lda drawMapTileAddr
+	;~ sbc #8
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
+	;~ sbc #0
+	;~ sta drawMapTileAddr + 1
+
+	;~ lda #objectTileBytes - 1		; number of bytes to transfer from tile to screen
+	;~ sta drawMapTileTransfer + 1
+
+	;~ bne drawMapTileTransfer			; go draw the tile (bne used as branch always)
 
 
 
@@ -638,7 +668,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	tya					; get multiplier value (0-3)
 	clc
-	adc #mapTileBonusY1			; if this is the current multiplier then display multiplier number in yellow
+	adc #mapTileBonusY1			; if this is the current multiplier then display multiplier number highlighted
 	cpy scoreMultiplier
 	beq drawPlayfieldUpperBonusMultiplierTile
 	tya					; else display it in cyan
@@ -870,11 +900,6 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	lda #>tileMap
 	sta drawPlayfieldMiddleRead + 1
 
-	;~ lda #<(screenAddr + 2 * chrRow)		; start at screen column 0 row 2
-	;~ sta drawPlayfieldMiddleWrite + 0
-	;~ lda #>(screenAddr + 2 * chrRow)
-	;~ sta drawPlayfieldMiddleWrite + 1
-
 	lda #<(screenAddr + 4 * chrRow)		; start at screen column 0 row 4
 	sta drawPlayfieldMiddleWrite + 0
 	lda #>(screenAddr + 4 * chrRow)
@@ -944,37 +969,41 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawBonusItemCenter
 
-	lda bonusItemActive			; if bonus item not active then return
-	bne drawBonusItemCenterActive
+; todo
 
 	rts
 
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ lda bonusItemActive			; if bonus item not active then return
+	;~ bne drawBonusItemCenterActive
 
-.drawBonusItemCenterActive
+	;~ rts
 
-	lda #centerBoxX				; else set screen position to center box
-	sta drawSpriteX
-	lda #centerBoxY + 2
-	sta drawSpriteY
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda bonusDiamondEnable			; if bonusDiamondEnable == true
-	beq drawBonusItemVegetable
+;~ .drawBonusItemCenterActive
 
-	lda level				; if level >= bonusDiamondLevel
-	cmp #bonusDiamondLevel
-	bcc drawBonusItemVegetable
+	;~ lda #centerBoxX				; else set screen position to center box
+	;~ sta drawSpriteX
+	;~ lda #centerBoxY + 2
+	;~ sta drawSpriteY
 
-	lda #centerDiamond			; then draw a diamond and return
-	bne drawSprite10x10			; (bne used as branch always)
+	;~ lda bonusDiamondEnable			; if bonusDiamondEnable == true
+	;~ beq drawBonusItemVegetable
 
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ lda level				; if level >= bonusDiamondLevel
+	;~ cmp #bonusDiamondLevel
+	;~ bcc drawBonusItemVegetable
 
-.drawBonusItemVegetable
+	;~ lda #centerDiamond			; then draw a diamond and return
+	;~ bne drawSprite10x10			; (bne used as branch always)
 
-	lda centerImage			; else get the vegetable img
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	; continue down to drawSprite10x10 to draw the vegetable
+;~ .drawBonusItemVegetable
+
+	;~ lda centerImage			; else get the vegetable img
+
+	;~ ; continue down to drawSprite10x10 to draw the vegetable
 
 
 
@@ -984,25 +1013,29 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawSprite10x10
 
-	sta drawSpriteImg			; store image number for sprite to be drawn
+; todo
 
-	stx drawSpriteSaveX			; save registers
-	sty drawSpriteSaveY
+	rts
 
-	lda #0					; draw column from 0
-	sta drawSpriteColumnVinit + 1
+	;~ sta drawSpriteImg			; store image number for sprite to be drawn
 
-	lda #sprite10x10Height			; set height for the 10x10 pixel sprite
-	sta drawSpriteColumnVtest + 1
-	sta drawSpriteColumnTileHeight + 1
+	;~ stx drawSpriteSaveX			; save registers
+	;~ sty drawSpriteSaveY
 
-;	lda #opcodeINX				; drawing normal so use INX instruction
-	sta drawSpriteNextLineInstruction
+	;~ lda #0					; draw column from 0
+	;~ sta drawSpriteColumnVinit + 1
 
-	lda #sprite10x10Bytes			; store number of bytes for sprite in counter
-	sta drawByteCount
+	;~ lda #sprite10x10Height			; set height for the 10x10 pixel sprite
+	;~ sta drawSpriteColumnVtest + 1
+	;~ sta drawSpriteColumnTileHeight + 1
 
-	bne drawSpriteGetAddr			; draw the 10x10 pixel sprite (bne used as branch always)
+;~ ;	lda #opcodeINX				; drawing normal so use INX instruction
+	;~ sta drawSpriteNextLineInstruction
+
+	;~ lda #sprite10x10Bytes			; store number of bytes for sprite in counter
+	;~ sta drawByteCount
+
+	;~ bne drawSpriteGetAddr			; draw the 10x10 pixel sprite (bne used as branch always)
 
 
 
@@ -1026,178 +1059,183 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawSprite
 
-	stx drawSpriteSaveX			; save registers
-	sty drawSpriteSaveY
+; todo
 
-	lda #0					; draw column from 0 to spriteTileHeight - 1
-	sta drawSpriteColumnVinit + 1
+	rts
 
-	lda #spriteTileHeight			; done when = spriteTileHeight
-	sta drawSpriteColumnVtest + 1
+	;~ stx drawSpriteSaveX			; save registers
+	;~ sty drawSpriteSaveY
 
-	sta drawSpriteColumnTileHeight + 1	; set tile height to spriteTileHeight
+	;~ lda #0					; draw column from 0 to spriteTileHeight - 1
+	;~ sta drawSpriteColumnVinit + 1
 
-;	lda #opcodeINX				; drawing normal so use INX instruction
-	sta drawSpriteNextLineInstruction
+	;~ lda #spriteTileHeight			; done when = spriteTileHeight
+	;~ sta drawSpriteColumnVtest + 1
 
-	lda #spriteTileBytes			; store number of bytes in sprite in counter
-	sta drawByteCount
+	;~ sta drawSpriteColumnTileHeight + 1	; set tile height to spriteTileHeight
 
-	bne drawSpriteGetAddr			; contine to drawSprite code
+;~ ;	lda #opcodeINX				; drawing normal so use INX instruction
+	;~ sta drawSpriteNextLineInstruction
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; setup drawing vertically mirrored sprite (flipped)
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ lda #spriteTileBytes			; store number of bytes in sprite in counter
+	;~ sta drawByteCount
 
-.drawSpriteFlipped
+	;~ bne drawSpriteGetAddr			; contine to drawSprite code
 
-	stx drawSpriteSaveX			; save registers
-	sty drawSpriteSaveY
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; setup drawing vertically mirrored sprite (flipped)
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda #spriteTileHeight - 1		; draw column from spriteTileHeight - 1 to 0
-	sta drawSpriteColumnVinit + 1
+;~ .drawSpriteFlipped
 
-	lda #&ff				; done when < 0
-	sta drawSpriteColumnVtest + 1
+	;~ stx drawSpriteSaveX			; save registers
+	;~ sty drawSpriteSaveY
 
-	lda #spriteTileHeight			; set tile height to spriteTileHeight
-	sta drawSpriteColumnTileHeight + 1
+	;~ lda #spriteTileHeight - 1		; draw column from spriteTileHeight - 1 to 0
+	;~ sta drawSpriteColumnVinit + 1
 
-;	lda #opcodeDEX				; drawing mirrored so use DEX instruction
-	sta drawSpriteNextLineInstruction
+	;~ lda #&ff				; done when < 0
+	;~ sta drawSpriteColumnVtest + 1
 
-	lda #spriteTileBytes			; store number of bytes in sprite in counter
-	sta drawByteCount
+	;~ lda #spriteTileHeight			; set tile height to spriteTileHeight
+	;~ sta drawSpriteColumnTileHeight + 1
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; convert sprite x and y coordinates to screen address
-;-------------------------------------------------------------------------------------------------------------------------------
+;~ ;	lda #opcodeDEX				; drawing mirrored so use DEX instruction
+	;~ sta drawSpriteNextLineInstruction
 
-.drawSpriteGetAddr
+	;~ lda #spriteTileBytes			; store number of bytes in sprite in counter
+	;~ sta drawByteCount
 
-	jsr spriteToScreen			; convert sprite XY to screen address
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; convert sprite x and y coordinates to screen address
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; setup address of sprite data from table
-;-------------------------------------------------------------------------------------------------------------------------------
+;~ .drawSpriteGetAddr
 
-	lda drawSpriteImg			; get sprite data address from spriteImg address table
+	;~ jsr spriteToScreen			; convert sprite XY to screen address
 
-	tay
-	lda spriteImgAddrLo, y
-	sta drawSpriteRead + 1
-	lda spriteImgAddrHi, y
-	sta drawSpriteRead + 2
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; setup address of sprite data from table
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; setup screen address and offset for drawing
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ lda drawSpriteImg			; get sprite data address from spriteImg address table
 
-.drawSpriteColumn
+	;~ tay
+	;~ lda spriteImgAddrLo, y
+	;~ sta drawSpriteRead + 1
+	;~ lda spriteImgAddrHi, y
+	;~ sta drawSpriteRead + 2
 
-	lda drawSpriteY				; set y index to lowest 3 bits of y position
-	and #7
-	tay
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; setup screen address and offset for drawing
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda drawSpriteScreenAddr		; setup screen address for writing
-	sta drawSpriteWrite + 1
-	lda drawSpriteScreenAddr + 1
-	sta drawSpriteWrite + 2
+;~ .drawSpriteColumn
 
-.drawSpriteColumnVinit
+	;~ lda drawSpriteY				; set y index to lowest 3 bits of y position
+	;~ and #7
+	;~ tay
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; data value of following instruction modified by drawSprite/drawSpriteVflip/drawBonusItemCenter etc
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ lda drawSpriteScreenAddr		; setup screen address for writing
+	;~ sta drawSpriteWrite + 1
+	;~ lda drawSpriteScreenAddr + 1
+	;~ sta drawSpriteWrite + 2
 
-;	ldx #dummy8				; get initial vertical value
+;~ .drawSpriteColumnVinit
 
-.drawSpriteRead
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; data value of following instruction modified by drawSprite/drawSpriteVflip/drawBonusItemCenter etc
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; sprite source address value of following intruction is setup by previous code
-;-------------------------------------------------------------------------------------------------------------------------------
+;~ ;	ldx #dummy8				; get initial vertical value
 
-;	lda dummy16, x				; read byte from sprite (address previously setup)
+;~ .drawSpriteRead
 
-.drawSpriteWrite
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; sprite source address value of following intruction is setup by previous code
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; screen destination address value of following intruction is setup by previous code
-;-------------------------------------------------------------------------------------------------------------------------------
+;~ ;	lda dummy16, x				; read byte from sprite (address previously setup)
 
-;	sta dummy16, y				; write byte to screen (address previously setup)
+;~ .drawSpriteWrite
 
-.drawSpriteNextLine
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; screen destination address value of following intruction is setup by previous code
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	iny					; move to next line down on screen
+;~ ;	sta dummy16, y				; write byte to screen (address previously setup)
 
-	tya
-	and #7					; check if row adjustment needed
-	bne drawSpriteCount
+;~ .drawSpriteNextLine
 
-	clc					; adjust screen address for next row
-	lda drawSpriteWrite + 1
-	adc #lo(chrRow)
-	sta drawSpriteWrite + 1
-	lda drawSpriteWrite + 2
-	adc #hi(chrRow)
-	sta drawSpriteWrite + 2
+	;~ iny					; move to next line down on screen
 
-	ldy #0					; zero y index for start of next row
+	;~ tya
+	;~ and #7					; check if row adjustment needed
+	;~ bne drawSpriteCount
 
-.drawSpriteCount
+	;~ clc					; adjust screen address for next row
+	;~ lda drawSpriteWrite + 1
+	;~ adc #lo(chrRow)
+	;~ sta drawSpriteWrite + 1
+	;~ lda drawSpriteWrite + 2
+	;~ adc #hi(chrRow)
+	;~ sta drawSpriteWrite + 2
 
-	dec drawByteCount			; bump sprite byte counter
-	beq drawSpriteExit			; exit if all bytes drawn
+	;~ ldy #0					; zero y index for start of next row
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; the following instruction is replaced with INX or DEX by drawSprite/drawSpriteVflip/drawBonusItemCenter for normal or mirrored drawing mode
-;-------------------------------------------------------------------------------------------------------------------------------
+;~ .drawSpriteCount
 
-.drawSpriteNextLineInstruction
+	;~ dec drawByteCount			; bump sprite byte counter
+	;~ beq drawSpriteExit			; exit if all bytes drawn
 
-	nop
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; the following instruction is replaced with INX or DEX by drawSprite/drawSpriteVflip/drawBonusItemCenter for normal or mirrored drawing mode
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; the value in the following instruction is replaced by drawSprite/drawSpriteVflip/drawBonusItemCenter
-;-------------------------------------------------------------------------------------------------------------------------------
+;~ .drawSpriteNextLineInstruction
 
-.drawSpriteColumnVtest
+	;~ nop
 
-;	cpx #dummy8
-	bne drawSpriteRead			; if still processing column then continue reading and writing sprite data
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; the value in the following instruction is replaced by drawSprite/drawSpriteVflip/drawBonusItemCenter
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	clc					; adjust sprite address for next column
-	lda drawSpriteRead + 1
+;~ .drawSpriteColumnVtest
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; the value in the following instruction modified by drawSprite/drawSpriteVflip/drawBonusItemCenter
-;-------------------------------------------------------------------------------------------------------------------------------
+;~ ;	cpx #dummy8
+	;~ bne drawSpriteRead			; if still processing column then continue reading and writing sprite data
 
-.drawSpriteColumnTileHeight
+	;~ clc					; adjust sprite address for next column
+	;~ lda drawSpriteRead + 1
 
-;	adc #dummy8				; adjust sprite data address for next column
-	sta drawSpriteRead + 1
-	bcc drawSpriteColumnTileHeightNext
-	inc drawSpriteRead + 2
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; the value in the following instruction modified by drawSprite/drawSpriteVflip/drawBonusItemCenter
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawSpriteColumnTileHeightNext
+;~ .drawSpriteColumnTileHeight
 
-	clc					; adjust screen address for next column and loop back to do next column
-	lda drawSpriteScreenAddr
-	adc #8
-	sta drawSpriteScreenAddr
-	bcc drawSpriteColumn
-	inc drawSpriteScreenAddr + 1
-	bpl drawSpriteColumn
+;~ ;	adc #dummy8				; adjust sprite data address for next column
+	;~ sta drawSpriteRead + 1
+	;~ bcc drawSpriteColumnTileHeightNext
+	;~ inc drawSpriteRead + 2
 
-.drawSpriteExit
+;~ .drawSpriteColumnTileHeightNext
 
-	ldx drawSpriteSaveX			; restore registers
-	ldy drawSpriteSaveY
+	;~ clc					; adjust screen address for next column and loop back to do next column
+	;~ lda drawSpriteScreenAddr
+	;~ adc #8
+	;~ sta drawSpriteScreenAddr
+	;~ bcc drawSpriteColumn
+	;~ inc drawSpriteScreenAddr + 1
+	;~ bpl drawSpriteColumn
 
-	rts					; return
+;~ .drawSpriteExit
+
+	;~ ldx drawSpriteSaveX			; restore registers
+	;~ ldy drawSpriteSaveY
+
+	;~ rts					; return
+
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -1216,19 +1254,23 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawDecMini
 
-	pha					; save value
+; todo
 
-	lsr a					; draw high nybble
-	lsr a
-	lsr a
-	lsr a
-	jsr drawChrMini
+	rts
 
-	pla					; get value
+	;~ pha					; save value
 
-	and #%00001111				; draw low nybble
+	;~ lsr a					; draw high nybble
+	;~ lsr a
+	;~ lsr a
+	;~ lsr a
+	;~ jsr drawChrMini
 
-; continue on into drawChrMini for the low nybble
+	;~ pla					; get value
+
+	;~ and #%00001111				; draw low nybble
+
+;~ ; continue on into drawChrMini for the low nybble
 
 
 
@@ -1249,51 +1291,55 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawChrMini
 
-	stx drawChrSaveX			; save registers
-	sty drawChrSaveY
+; todo
 
-	asl a					; tile address = A * 16 + miniFontBin
-	asl a
-	asl a
-	asl a
-	adc #lo(miniFontBin)			; (carry is clear here so no need for clc)
-	sta drawChrMiniLoop + 1
-	lda #0
-	adc #hi(miniFontBin)
-	sta drawChrMiniLoop + 2
+	rts
 
-	ldy #miniFontBytes - 1			; number of bytes to transfer
+	;~ stx drawChrSaveX			; save registers
+	;~ sty drawChrSaveY
 
-.drawChrMiniLoop				; repeat
+	;~ asl a					; tile address = A * 16 + miniFontBin
+	;~ asl a
+	;~ asl a
+	;~ asl a
+	;~ adc #lo(miniFontBin)			; (carry is clear here so no need for clc)
+	;~ sta drawChrMiniLoop + 1
+	;~ lda #0
+	;~ adc #hi(miniFontBin)
+	;~ sta drawChrMiniLoop + 2
 
-;	lda dummy16, y				; get byte from minifont (address previously setup)
+	;~ ldy #miniFontBytes - 1			; number of bytes to transfer
 
-.drawChrMiniWrite
+;~ .drawChrMiniLoop				; repeat
 
-;	sta dummy16, y				; store it on screen (address previously setup)
+;~ ;	lda dummy16, y				; get byte from minifont (address previously setup)
 
-	dey
-	bpl drawChrMiniLoop			; until all bytes transferred
+;~ .drawChrMiniWrite
 
-	lda #miniFontBytes			; move to next chr position
-	clc
-	adc drawChrMiniWrite + 1
-	sta drawChrMiniWrite + 1
-	bcc drawChrMiniExit
-	inc drawChrMiniWrite + 2
+;~ ;	sta dummy16, y				; store it on screen (address previously setup)
 
-.drawChrMiniExit
+	;~ dey
+	;~ bpl drawChrMiniLoop			; until all bytes transferred
 
-	ldy drawChrSaveY			; restore registers
-	ldx drawChrSaveX
+	;~ lda #miniFontBytes			; move to next chr position
+	;~ clc
+	;~ adc drawChrMiniWrite + 1
+	;~ sta drawChrMiniWrite + 1
+	;~ bcc drawChrMiniExit
+	;~ inc drawChrMiniWrite + 2
 
-	rts					; return
+;~ .drawChrMiniExit
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; alias to draw address
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ ldy drawChrSaveY			; restore registers
+	;~ ldx drawChrSaveX
 
-drawChrMiniAddr = drawChrMiniWrite + 1
+	;~ rts					; return
+
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; alias to draw address
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+
+;~ drawChrMiniAddr = drawChrMiniWrite + 1
 
 
 
@@ -1311,15 +1357,19 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawMapTileAddrAdvance
 
-	clc					; add value in A to mapTileAddr
-	adc drawMapTileAddr
-	sta drawMapTileAddr
-	bcc drawMapTileAddrAdvanceExit
-	inc drawMapTileAddr + 1
+; todo
 
-.drawMapTileAddrAdvanceExit
+	rts
 
-	rts					; return
+	;~ clc					; add value in A to mapTileAddr
+	;~ adc drawMapTileAddr
+	;~ sta drawMapTileAddr
+	;~ bcc drawMapTileAddrAdvanceExit
+	;~ inc drawMapTileAddr + 1
+
+;~ .drawMapTileAddrAdvanceExit
+
+	;~ rts					; return
 
 
 
@@ -1331,31 +1381,35 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawFlowers
 
-	pha					; save row position for 2nd flower
-	tay
+; todo
 
-	lda screenRowLo, y			; calculate address
-	clc
-	adc #lo(1 * chrColumn)
-	sta drawMapTileAddr + 0
-	lda screenRowHi, y
-	adc #hi(1 * chrColumn)
-	sta drawMapTileAddr + 1
+	rts
 
-	jsr drawRandomFlower			; draw a random flower
+	;~ pha					; save row position for 2nd flower
+	;~ tay
 
-	pla					; restore row position
-	tay
+	;~ lda screenRowLo, y			; calculate address
+	;~ clc
+	;~ adc #lo(1 * chrColumn)
+	;~ sta drawMapTileAddr + 0
+	;~ lda screenRowHi, y
+	;~ adc #hi(1 * chrColumn)
+	;~ sta drawMapTileAddr + 1
 
-	lda screenRowLo, y			; calculate address
-	clc
-	adc #lo(20 * chrColumn)
-	sta drawMapTileAddr + 0
-	lda screenRowHi, y
-	adc #hi(20 * chrColumn)
-	sta drawMapTileAddr + 1
+	;~ jsr drawRandomFlower			; draw a random flower
 
-	; continue down to drawRandomFlower
+	;~ pla					; restore row position
+	;~ tay
+
+	;~ lda screenRowLo, y			; calculate address
+	;~ clc
+	;~ adc #lo(20 * chrColumn)
+	;~ sta drawMapTileAddr + 0
+	;~ lda screenRowHi, y
+	;~ adc #hi(20 * chrColumn)
+	;~ sta drawMapTileAddr + 1
+
+	;~ ; continue down to drawRandomFlower
 
 
 
@@ -1365,53 +1419,57 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawRandomFlower
 
-	jsr random				; pick random number 0,4,8,12
-	and #%00001100
+; todo
 
-	tay					; use as index for flower tile table
+	rts
 
-	lda drawRandomFlowerTile + 0, y		; draw top left
-	jsr drawExtraTile
+	;~ jsr random				; pick random number 0,4,8,12
+	;~ and #%00001100
 
-	lda drawRandomFlowerTile + 1, y		; draw top right
-	jsr drawExtraTile
+	;~ tay					; use as index for flower tile table
 
-	clc					; move to next row
-	lda drawMapTileAddr
-	adc #lo(chrRow - 2 * chrColumn)
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
-	adc #hi(chrRow - 2 * chrColumn)
-	sta drawMapTileAddr + 1
+	;~ lda drawRandomFlowerTile + 0, y		; draw top left
+	;~ jsr drawExtraTile
 
-	lda drawRandomFlowerTile + 2, y		; draw bottom left
-	jsr drawExtraTile
+	;~ lda drawRandomFlowerTile + 1, y		; draw top right
+	;~ jsr drawExtraTile
 
-	lda drawRandomFlowerTile + 3, y		; draw bottom right
-	jsr drawExtraTile
+	;~ clc					; move to next row
+	;~ lda drawMapTileAddr
+	;~ adc #lo(chrRow - 2 * chrColumn)
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
+	;~ adc #hi(chrRow - 2 * chrColumn)
+	;~ sta drawMapTileAddr + 1
 
-	clc					; move to next row
-	lda drawMapTileAddr
-	adc #lo(chrRow - 2 * chrColumn)
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
-	adc #hi(chrRow - 2 * chrColumn)
-	sta drawMapTileAddr + 1
+	;~ lda drawRandomFlowerTile + 2, y		; draw bottom left
+	;~ jsr drawExtraTile
 
-	lda #extraTileLeafL			; draw leaves and return
-	jsr drawExtraTile
+	;~ lda drawRandomFlowerTile + 3, y		; draw bottom right
+	;~ jsr drawExtraTile
 
-	lda #extraTileLeafR
-	jmp drawExtraTile
+	;~ clc					; move to next row
+	;~ lda drawMapTileAddr
+	;~ adc #lo(chrRow - 2 * chrColumn)
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
+	;~ adc #hi(chrRow - 2 * chrColumn)
+	;~ sta drawMapTileAddr + 1
 
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ lda #extraTileLeafL			; draw leaves and return
+	;~ jsr drawExtraTile
 
-.drawRandomFlowerTile				; top left, top right, bottom left, bottom right tiles for the 4 different flower types
+	;~ lda #extraTileLeafR
+	;~ jmp drawExtraTile
 
-	equb extraTileFlower0TL, extraTileFlower0TR, extraTileFlower0BL, extraTileFlower0BR
-	equb extraTileFlower1TL, extraTileFlower1TR, extraTileFlower1BL, extraTileFlower1BR
-	equb extraTileFlower2TL, extraTileFlower2TR, extraTileFlower2BL, extraTileFlower2BR
-	equb extraTileFlower3TL, extraTileFlower3TR, extraTileFlower3BL, extraTileFlower3BR
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+
+;~ .drawRandomFlowerTile				; top left, top right, bottom left, bottom right tiles for the 4 different flower types
+
+	;~ equb extraTileFlower0TL, extraTileFlower0TR, extraTileFlower0BL, extraTileFlower0BR
+	;~ equb extraTileFlower1TL, extraTileFlower1TR, extraTileFlower1BL, extraTileFlower1BR
+	;~ equb extraTileFlower2TL, extraTileFlower2TR, extraTileFlower2BL, extraTileFlower2BR
+	;~ equb extraTileFlower3TL, extraTileFlower3TR, extraTileFlower3BL, extraTileFlower3BR
 
 
 
@@ -1421,21 +1479,25 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .mainMenuDraw
 
-	lda #idleTimeDemo			; reset the idle timeout
-	sta idleCounter
+; todo
 
-	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
+	rts
 
-	jsr mainMenuDrawLogo			; draw the ladybug logo
+	;~ lda #idleTimeDemo			; reset the idle timeout
+	;~ sta idleCounter
 
-	lda #2					; draw two random flowers at screen row 2
-	jsr drawFlowers
+	;~ jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
 
-	jsr mainMenuDrawText			; draw the menu text
+	;~ jsr mainMenuDrawLogo			; draw the ladybug logo
 
-	jsr mainMenuDrawSettings		; draw the current settings
+	;~ lda #2					; draw two random flowers at screen row 2
+	;~ jsr drawFlowers
 
-	jmp mainMenuDrawEnemies			; place 4 enemies on screen and return
+	;~ jsr mainMenuDrawText			; draw the menu text
+
+	;~ jsr mainMenuDrawSettings		; draw the current settings
+
+	;~ jmp mainMenuDrawEnemies			; place 4 enemies on screen and return
 
 
 
@@ -1445,210 +1507,214 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawScoreTable
 
-	lda #idleTimeScoreTable			; reset the idle timeout
-	sta idleCounter
-
-	lda #&ff				; make sure the next idle from the main menu is a demo game
-	sta idleMode
-
-	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
-
-	jsr drawString				; draw 3 red hearts, "BEST PLAYERS" in skull color, 3 red hearts
-	bw screenAddr + 2 + 8 + 1 * chrColumn + 3 * chrRow
-	equs colorRed, chrHeart,chrHeart,chrHeart, colorSkull, " BEST PLAYERS ", colorRed, chrHeart,chrHeart,chrHeart, end
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	jsr drawString				; position cursor for start of high score table
-	bw screenAddr + 2 + 8 + 2 * chrColumn + 5 * chrRow
-	equb end
-
-	ldx #8					; 8 high scores and names to display
-
-	lda #lo(highScoreTable)			; start at 1st entry
-	sta highScorePtr
-	lda #hi(highScoreTable)
-	sta highScorePtr + 1
-
-.drawScoreTableLoop				; repeat
-
-	jsr drawScoreTableBlanking		; draw score with leading zero blanking
-
-	lda #' '				; space
-	jsr drawChr
-
-.drawScoreTableName
-
-	lda #pixelsSpecial0			; draw name
-	sta drawChrColor
-	lda highScorePtr
-	clc
-	adc #3
-	sta drawTextAddr
-	lda highScorePtr + 1
-	sta drawTextAddr + 1
-	jsr drawText
-
-	lda drawScoreTableName + 1		; alternate name color
-	eor #pixelsSpecial0 eor pixelsSpecial1
-	sta drawScoreTableName + 1
-
-	lda drawChrAddr				; advance two rows (46 characters) minus 18 characters (7 for score, 1 space, 10 for name)
-	clc
-	adc #lo((46 - 18) * chrColumn)
-	sta drawChrAddr
-	lda drawChrAddr + 1
-	adc #hi((46 - 18) * chrColumn)
-	sta drawChrAddr + 1
-
-	lda highScorePtr			; advance 14 bytes to next high score entry (3 bytes score, 10 bytes name, 1 byte terminator)
-	clc
-	adc #14
-	sta highScorePtr
-
-	dex					; until all 8 entrys processed
-	bne drawScoreTableLoop
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	jsr drawString				; draw "> MENU <"
-	bw screenAddr + 2 + 8 + 7 * chrColumn + 21 * chrRow
-;	equs colorSpecial0, chrRight, colorSkull, " MENU ", colorSpecial0, chrLeft, end
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; do functions and wait for key release
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.drawScoreTableRelease
-
-	lda idleCounter				; if idle counter timed out then return
-	beq drawScoreTableExit
-
-	jsr drawScoreTableFunctions		; update colors and scan keyboard
-
-	bne drawScoreTableRelease		; if key pressed then wait for key release
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; do functions and wait for start/esc pressed
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.drawScoreTablePress
-
-	jsr drawScoreTableFunctions		; update colors and scan keyboard
-
-	cmp #keyBitStart			; if start or esc pressed then return
-	beq drawScoreTableExit
-
-	cmp #keyBitEsc
-	beq drawScoreTableExit
-
-	lda idleCounter				; else if idle counter timed out then return
-	bne drawScoreTablePress			; else loop back and wait for key press
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.drawScoreTableExit
-
-	jsr playSoundSilence			; kill any sounds playing
-
-	lda idleCounter				; if idle counter timed out then return silently
-	bne drawScoreTableExitSound
+; todo
 
 	rts
 
-.drawScoreTableExitSound
+	;~ lda #idleTimeScoreTable			; reset the idle timeout
+	;~ sta idleCounter
 
-	lda #sfxTurnstile			; else play sound effect and return
-	jmp playSound
+	;~ lda #&ff				; make sure the next idle from the main menu is a demo game
+	;~ sta idleMode
+
+	;~ jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
+
+	;~ jsr drawString				; draw 3 red hearts, "BEST PLAYERS" in skull color, 3 red hearts
+	;~ bw screenAddr + 2 + 8 + 1 * chrColumn + 3 * chrRow
+	;~ equs colorRed, chrHeart,chrHeart,chrHeart, colorSkull, " BEST PLAYERS ", colorRed, chrHeart,chrHeart,chrHeart, end
+
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+
+	;~ jsr drawString				; position cursor for start of high score table
+	;~ bw screenAddr + 2 + 8 + 2 * chrColumn + 5 * chrRow
+	;~ equb end
+
+	;~ ldx #8					; 8 high scores and names to display
+
+	;~ lda #lo(highScoreTable)			; start at 1st entry
+	;~ sta highScorePtr
+	;~ lda #hi(highScoreTable)
+	;~ sta highScorePtr + 1
+
+;~ .drawScoreTableLoop				; repeat
+
+	;~ jsr drawScoreTableBlanking		; draw score with leading zero blanking
+
+	;~ lda #' '				; space
+	;~ jsr drawChr
+
+;~ .drawScoreTableName
+
+	;~ lda #pixelsSpecial0			; draw name
+	;~ sta drawChrColor
+	;~ lda highScorePtr
+	;~ clc
+	;~ adc #3
+	;~ sta drawTextAddr
+	;~ lda highScorePtr + 1
+	;~ sta drawTextAddr + 1
+	;~ jsr drawText
+
+	;~ lda drawScoreTableName + 1		; alternate name color
+	;~ eor #pixelsSpecial0 eor pixelsSpecial1
+	;~ sta drawScoreTableName + 1
+
+	;~ lda drawChrAddr				; advance two rows (46 characters) minus 18 characters (7 for score, 1 space, 10 for name)
+	;~ clc
+	;~ adc #lo((46 - 18) * chrColumn)
+	;~ sta drawChrAddr
+	;~ lda drawChrAddr + 1
+	;~ adc #hi((46 - 18) * chrColumn)
+	;~ sta drawChrAddr + 1
+
+	;~ lda highScorePtr			; advance 14 bytes to next high score entry (3 bytes score, 10 bytes name, 1 byte terminator)
+	;~ clc
+	;~ adc #14
+	;~ sta highScorePtr
+
+	;~ dex					; until all 8 entrys processed
+	;~ bne drawScoreTableLoop
+
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+
+	;~ jsr drawString				; draw "> MENU <"
+	;~ bw screenAddr + 2 + 8 + 7 * chrColumn + 21 * chrRow
+;~ ;	equs colorSpecial0, chrRight, colorSkull, " MENU ", colorSpecial0, chrLeft, end
+
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; do functions and wait for key release
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+
+;~ .drawScoreTableRelease
+
+	;~ lda idleCounter				; if idle counter timed out then return
+	;~ beq drawScoreTableExit
+
+	;~ jsr drawScoreTableFunctions		; update colors and scan keyboard
+
+	;~ bne drawScoreTableRelease		; if key pressed then wait for key release
+
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; do functions and wait for start/esc pressed
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+
+;~ .drawScoreTablePress
+
+	;~ jsr drawScoreTableFunctions		; update colors and scan keyboard
+
+	;~ cmp #keyBitStart			; if start or esc pressed then return
+	;~ beq drawScoreTableExit
+
+	;~ cmp #keyBitEsc
+	;~ beq drawScoreTableExit
+
+	;~ lda idleCounter				; else if idle counter timed out then return
+	;~ bne drawScoreTablePress			; else loop back and wait for key press
+
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+
+;~ .drawScoreTableExit
+
+	;~ jsr playSoundSilence			; kill any sounds playing
+
+	;~ lda idleCounter				; if idle counter timed out then return silently
+	;~ bne drawScoreTableExitSound
+
+	;~ rts
+
+;~ .drawScoreTableExitSound
+
+	;~ lda #sfxTurnstile			; else play sound effect and return
+	;~ jmp playSound
 
 
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; drawScoreTableBlanking			draw the score with leading zero blanking
-;-------------------------------------------------------------------------------------------------------------------------------
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; drawScoreTableBlanking			draw the score with leading zero blanking
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawScoreTableBlanking
+;~ .drawScoreTableBlanking
 
-	lda #0					; enable leading zero blanking
-	sta drawScoreTableZero
+	;~ lda #0					; enable leading zero blanking
+	;~ sta drawScoreTableZero
 
-	ldy #2					; index to score bytes
+	;~ ldy #2					; index to score bytes
 
-.drawScoreTableBlankingColor
+;~ .drawScoreTableBlankingColor
 
-	lda #pixelsExtra0			; set score color
-	sta drawChrColor
+	;~ lda #pixelsExtra0			; set score color
+	;~ sta drawChrColor
 
-.drawScoreTableBlankingPrint			; repeat
+;~ .drawScoreTableBlankingPrint			; repeat
 
-	lda (highScorePtr), y			; draw pair of digits
-	pha
-	lsr a
-	lsr a
-	lsr a
-	lsr a
-	jsr drawScoreTableBlankingDigit
-	pla
-	and #%00001111
-	jsr drawScoreTableBlankingDigit
+	;~ lda (highScorePtr), y			; draw pair of digits
+	;~ pha
+	;~ lsr a
+	;~ lsr a
+	;~ lsr a
+	;~ lsr a
+	;~ jsr drawScoreTableBlankingDigit
+	;~ pla
+	;~ and #%00001111
+	;~ jsr drawScoreTableBlankingDigit
 
-	dey					; until all pairs displayed
-	bpl drawScoreTableBlankingPrint
+	;~ dey					; until all pairs displayed
+	;~ bpl drawScoreTableBlankingPrint
 
-	lda #'0'				; draw final 0 digit
-	jsr drawChr
+	;~ lda #'0'				; draw final 0 digit
+	;~ jsr drawChr
 
-	lda drawScoreTableBlankingColor + 1	; alternate score color
-	eor #pixelsExtra0 eor pixelsExtra1
-	sta drawScoreTableBlankingColor + 1
+	;~ lda drawScoreTableBlankingColor + 1	; alternate score color
+	;~ eor #pixelsExtra0 eor pixelsExtra1
+	;~ sta drawScoreTableBlankingColor + 1
 
-	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; drawScoreTableBlankingDigit			draw a single digit with leading zero blanking
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.drawScoreTableBlankingDigit
-
-	bne drawScoreTableBlankingDigitNotZero	; if digit is a zero and if leading zero blanking is enabled
-	bit drawScoreTableZero
-	bmi drawScoreTableBlankingDigitNotZero
-
-	lda #' '				; then draw a space and return
-	jmp drawChr
-
-.drawScoreTableBlankingDigitNotZero
-
-	ora #'0'				; else draw the digit
-	jsr drawChr
-
-	lda #&ff				; digit was drawn so disable leading zero blanking
-	sta drawScoreTableZero
-
-	rts					; return
+	;~ rts					; return
 
 
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; drawScoreTableFunctions			wait for interrupts, process sound, update colors, scan keyboard/joystick
-;-------------------------------------------------------------------------------------------------------------------------------
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; drawScoreTableBlankingDigit			draw a single digit with leading zero blanking
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawScoreTableFunctions
+;~ .drawScoreTableBlankingDigit
 
-	jsr waitNmi				; wait for nmi vblank interrupt
+	;~ bne drawScoreTableBlankingDigitNotZero	; if digit is a zero and if leading zero blanking is enabled
+	;~ bit drawScoreTableZero
+	;~ bmi drawScoreTableBlankingDigitNotZero
 
-	jsr processSound			; process sound effects and music
+	;~ lda #' '				; then draw a space and return
+	;~ jmp drawChr
 
-	jsr skullColorUpdate			; update the skull palette color
+;~ .drawScoreTableBlankingDigitNotZero
 
-	jsr bonusColorUpdate			; update the bonus letters palette colors
+	;~ ora #'0'				; else draw the digit
+	;~ jsr drawChr
 
-	jsr inputScan				; read keyboard input and joystick (if enabled)
+	;~ lda #&ff				; digit was drawn so disable leading zero blanking
+	;~ sta drawScoreTableZero
 
-	lda playerInput				; return with input bits
-	rts
+	;~ rts					; return
+
+
+
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; drawScoreTableFunctions			wait for interrupts, process sound, update colors, scan keyboard/joystick
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+
+;~ .drawScoreTableFunctions
+
+	;~ jsr waitNmi				; wait for nmi vblank interrupt
+
+	;~ jsr processSound			; process sound effects and music
+
+	;~ jsr skullColorUpdate			; update the skull palette color
+
+	;~ jsr bonusColorUpdate			; update the bonus letters palette colors
+
+	;~ jsr inputScan				; read keyboard input and joystick (if enabled)
+
+	;~ lda playerInput				; return with input bits
+	;~ rts
 
 
 
@@ -1658,203 +1724,207 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawLevelIntro
 
-	lda #levelIntroTime			; set display time
-	sta pauseCounter
+; todo
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; initialize screen, sprites and palette
-;-------------------------------------------------------------------------------------------------------------------------------
+	rts
 
-	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
+	;~ lda #levelIntroTime			; set display time
+	;~ sta pauseCounter
 
-	lda #palObject + palCyan		; set letters and hearts to cyan
-;	sta ulaPalette
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; initialize screen, sprites and palette
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr skullColorUpdate			; update the skull palette color (make sure skull is show as red when shield is enabled)
+	;~ jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; draw the level text and number
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ lda #palObject + palCyan		; set letters and hearts to cyan
+;~ ;	sta ulaPalette
 
-	jsr drawString				; draw level text
-	bw screenAddr + 2 + 8 + 7 * chrColumn + 4 * chrRow
-	equs colorGreen, "LEVEL ", colorMagenta, end
+	;~ jsr skullColorUpdate			; update the skull palette color (make sure skull is show as red when shield is enabled)
 
-	lda level				; draw 2 digit level number
-	jsr drawDec
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; draw the level text and number
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; draw the vegetable image and value
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ jsr drawString				; draw level text
+	;~ bw screenAddr + 2 + 8 + 7 * chrColumn + 4 * chrRow
+	;~ equs colorGreen, "LEVEL ", colorMagenta, end
 
-	lda #72					; draw vegetable sprite
-	sta drawSpriteX
-	lda #5 * 8 + 2
-	sta drawSpriteY
-	jsr drawBonusItemVegetable
+	;~ lda level				; draw 2 digit level number
+	;~ jsr drawDec
 
-	jsr drawString				; draw vegetable score value in white
-	bw screenAddr + 2 + 8 + 10 * chrColumn + 6 * chrRow
-	equb colorWhite, end
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; draw the vegetable image and value
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda centerScore			; draw top 2 digits vegetable score
-	jsr drawDec
+	;~ lda #72					; draw vegetable sprite
+	;~ sta drawSpriteX
+	;~ lda #5 * 8 + 2
+	;~ sta drawSpriteY
+	;~ jsr drawBonusItemVegetable
 
-	lda #&00				; draw 00
-	jsr drawDec
+	;~ jsr drawString				; draw vegetable score value in white
+	;~ bw screenAddr + 2 + 8 + 10 * chrColumn + 6 * chrRow
+	;~ equb colorWhite, end
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; draw vegetable name centered
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ lda centerScore			; draw top 2 digits vegetable score
+	;~ jsr drawDec
 
-	lda #pixelsYellow			; set text color to yellow
-	sta drawChrColor
+	;~ lda #&00				; draw 00
+	;~ jsr drawDec
 
-	lda centerImage			; index = centerImage * 4
-	asl a
-	asl a
-	tax
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; draw vegetable name centered
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda vegetableAddr, x			; get vegetable name screen draw address
-	sta drawChrAddr
-	lda vegetableAddr + 1, x
-	sta drawChrAddr + 1
+	;~ lda #pixelsYellow			; set text color to yellow
+	;~ sta drawChrColor
 
-	lda vegetableAddr + 2, x		; get vegetable name string address
-	sta drawTextAddr
-	lda vegetableAddr + 3, x
-	sta drawTextAddr + 1
+	;~ lda centerImage			; index = centerImage * 4
+	;~ asl a
+	;~ asl a
+	;~ tax
 
-	jsr drawText				; draw the vegetable name string
+	;~ lda vegetableAddr, x			; get vegetable name screen draw address
+	;~ sta drawChrAddr
+	;~ lda vegetableAddr + 1, x
+	;~ sta drawChrAddr + 1
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; calculate the address to center the skulls
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ lda vegetableAddr + 2, x		; get vegetable name string address
+	;~ sta drawTextAddr
+	;~ lda vegetableAddr + 3, x
+	;~ sta drawTextAddr + 1
 
-						; start with center position
+	;~ jsr drawText				; draw the vegetable name string
 
-	lda #lo(screenAddr + 12 * chrColumn + 11 * chrRow)
-	sta drawMapTileAddr
-	lda #hi(screenAddr + 12 * chrColumn + 11 * chrRow)
-	sta drawMapTileAddr + 1
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; calculate the address to center the skulls
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	ldx levelSkulls				; get number of skulls
+						;~ ; start with center position
 
-.drawLevelIntroSkullAddr			; repeat
+	;~ lda #lo(screenAddr + 12 * chrColumn + 11 * chrRow)
+	;~ sta drawMapTileAddr
+	;~ lda #hi(screenAddr + 12 * chrColumn + 11 * chrRow)
+	;~ sta drawMapTileAddr + 1
 
-	sec					; for each skull subtract chrColumn from the address
-	lda drawMapTileAddr
-	sbc #chrColumn
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
-	sbc #0
-	sta drawMapTileAddr + 1
+	;~ ldx levelSkulls				; get number of skulls
 
-	dex					; until all skulls done
-	bne drawLevelIntroSkullAddr
+;~ .drawLevelIntroSkullAddr			; repeat
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; draw the skulls
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ sec					; for each skull subtract chrColumn from the address
+	;~ lda drawMapTileAddr
+	;~ sbc #chrColumn
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
+	;~ sbc #0
+	;~ sta drawMapTileAddr + 1
 
-	ldx levelSkulls				; get the number of skulls
+	;~ dex					; until all skulls done
+	;~ bne drawLevelIntroSkullAddr
 
-.drawLevelIntroSkullImg				; repeat
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; draw the skulls
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda #mapTileSkull			; draw the skull and leave a gap
-	jsr drawMapTileSpace
+	;~ ldx levelSkulls				; get the number of skulls
 
-	dex					; until all skulls done
-	bne drawLevelIntroSkullImg
+;~ .drawLevelIntroSkullImg				; repeat
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; draw the letters
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ lda #mapTileSkull			; draw the skull and leave a gap
+	;~ jsr drawMapTileSpace
 
-						; set screen position
+	;~ dex					; until all skulls done
+	;~ bne drawLevelIntroSkullImg
 
-	lda #lo(screenAddr + 9 * chrColumn + 14 * chrRow)
-	sta drawMapTileAddr
-	lda #hi(screenAddr + 9 * chrColumn + 14 * chrRow)
-	sta drawMapTileAddr + 1
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; draw the letters
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	ldx #2					; start at last letter
+						;~ ; set screen position
 
-.drawLevelIntroLettersImg			; repeat
+	;~ lda #lo(screenAddr + 9 * chrColumn + 14 * chrRow)
+	;~ sta drawMapTileAddr
+	;~ lda #hi(screenAddr + 9 * chrColumn + 14 * chrRow)
+	;~ sta drawMapTileAddr + 1
 
-	lda levelLetters, x			; draw a letter from the list and leave a space
-	jsr drawMapTileSpace
+	;~ ldx #2					; start at last letter
 
-	dex					; until all letters done
-	bpl drawLevelIntroLettersImg
+;~ .drawLevelIntroLettersImg			; repeat
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; draw the hearts
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ lda levelLetters, x			; draw a letter from the list and leave a space
+	;~ jsr drawMapTileSpace
 
-						; set screen position
+	;~ dex					; until all letters done
+	;~ bpl drawLevelIntroLettersImg
 
-	lda #lo(screenAddr + 9 * chrColumn + 17 * chrRow)
-	sta drawMapTileAddr
-	lda #hi(screenAddr + 9 * chrColumn + 17 * chrRow)
-	sta drawMapTileAddr + 1
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; draw the hearts
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	ldx #3					; 3 hearts to draw
+						;~ ; set screen position
 
-.drawLevelIntroHeartsImg			; repeat
+	;~ lda #lo(screenAddr + 9 * chrColumn + 17 * chrRow)
+	;~ sta drawMapTileAddr
+	;~ lda #hi(screenAddr + 9 * chrColumn + 17 * chrRow)
+	;~ sta drawMapTileAddr + 1
 
-	lda #mapTileHeart			; draw a heart and leave a space
-	jsr drawMapTileSpace
+	;~ ldx #3					; 3 hearts to draw
 
-	dex					; until all hearts done
-	bne drawLevelIntroHeartsImg
+;~ .drawLevelIntroHeartsImg			; repeat
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; if shield != 0 then draw "SHIELD " in red and number of shield rounds remaining in white
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ lda #mapTileHeart			; draw a heart and leave a space
+	;~ jsr drawMapTileSpace
 
-	lda shield				; if shields available then
-	beq drawLevelIntroGoodLuck
+	;~ dex					; until all hearts done
+	;~ bne drawLevelIntroHeartsImg
 
-	jsr drawString				; draw "SHIELD " in red and number of shields in white
-	bw screenAddr + 2 + 7 * chrColumn + 20 * chrRow
-	equs colorRed, "SHIELD ", colorWhite, end
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; if shield != 0 then draw "SHIELD " in red and number of shield rounds remaining in white
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda shield
-	jsr drawDec
+	;~ lda shield				; if shields available then
+	;~ beq drawLevelIntroGoodLuck
 
-	jmp drawLevelIntroWait
+	;~ jsr drawString				; draw "SHIELD " in red and number of shields in white
+	;~ bw screenAddr + 2 + 7 * chrColumn + 20 * chrRow
+	;~ equs colorRed, "SHIELD ", colorWhite, end
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; else draw draw "GOOD LUCK" in red
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ lda shield
+	;~ jsr drawDec
 
-.drawLevelIntroGoodLuck
+	;~ jmp drawLevelIntroWait
 
-	jsr drawString				; else draw "GOOD LUCK" in red
-	bw screenAddr + 2 + 7 * chrColumn + 20 * chrRow
-	equs colorRed, "GOOD LUCK", end
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; else draw draw "GOOD LUCK" in red
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; process sound and colors until level intro time expires
-;-------------------------------------------------------------------------------------------------------------------------------
+;~ .drawLevelIntroGoodLuck
 
-.drawLevelIntroWait				; repeat
+	;~ jsr drawString				; else draw "GOOD LUCK" in red
+	;~ bw screenAddr + 2 + 7 * chrColumn + 20 * chrRow
+	;~ equs colorRed, "GOOD LUCK", end
 
-	jsr waitNmi				; wait for nmi vblank interrupt
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; process sound and colors until level intro time expires
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr processSound			; process sound effects and music
+;~ .drawLevelIntroWait				; repeat
 
-	jsr skullColorUpdate			; update the skull palette color
+	;~ jsr waitNmi				; wait for nmi vblank interrupt
 
-	jsr bonusColorUpdate			; update the bonus letters palette colors
+	;~ jsr processSound			; process sound effects and music
 
-	jsr drawScore				; draw score (1 digit per loop)
+	;~ jsr skullColorUpdate			; update the skull palette color
 
-	lda pauseCounter			; until pause time expires
-	bne drawLevelIntroWait
+	;~ jsr bonusColorUpdate			; update the bonus letters palette colors
 
-	rts					; return
+	;~ jsr drawScore				; draw score (1 digit per loop)
+
+	;~ lda pauseCounter			; until pause time expires
+	;~ bne drawLevelIntroWait
+
+	;~ rts					; return
 
 
 
@@ -1887,58 +1957,62 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawBonusGraphics
 
-	lda bonusSpecialActive			; if special bonus is active then set skull palette to red and draw some skulls in ladybugs path
-	beq drawBonusGraphicsFlowers
+; todo
 
-	lda #palSkull + palRed			; set skull palette to red
-;	sta ulaPalette
+	rts
 
-	lda #lo(screenAddr + 9 * chrRow + 9 * chrColumn)
-	sta drawMapTileAddr
-	lda #hi(screenAddr + 9 * chrRow + 9 * chrColumn)
-	sta drawMapTileAddr + 1
+	;~ lda bonusSpecialActive			; if special bonus is active then set skull palette to red and draw some skulls in ladybugs path
+	;~ beq drawBonusGraphicsFlowers
 
-	ldx #3
+	;~ lda #palSkull + palRed			; set skull palette to red
+;~ ;	sta ulaPalette
 
-.drawBonusGraphicsSkulls
+	;~ lda #lo(screenAddr + 9 * chrRow + 9 * chrColumn)
+	;~ sta drawMapTileAddr
+	;~ lda #hi(screenAddr + 9 * chrRow + 9 * chrColumn)
+	;~ sta drawMapTileAddr + 1
 
-	lda #mapTileSkull			; draw a skull and leave a space
-	jsr drawMapTileSpace
+	;~ ldx #3
 
-	dex
-	bne drawBonusGraphicsSkulls
+;~ .drawBonusGraphicsSkulls
 
-	lda #mapTileSkull			; and place them in the tile map so ladybug can pass over and redraw them
-	sta tileMap + 8 * 23 + 9
-	sta tileMap + 8 * 23 + 11
-	sta tileMap + 8 * 23 + 13
+	;~ lda #mapTileSkull			; draw a skull and leave a space
+	;~ jsr drawMapTileSpace
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; draw the flowers (same for all bonus screens)
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ dex
+	;~ bne drawBonusGraphicsSkulls
 
-.drawBonusGraphicsFlowers
+	;~ lda #mapTileSkull			; and place them in the tile map so ladybug can pass over and redraw them
+	;~ sta tileMap + 8 * 23 + 9
+	;~ sta tileMap + 8 * 23 + 11
+	;~ sta tileMap + 8 * 23 + 13
 
-	ldx #0					; index into flower positions
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; draw the flowers (same for all bonus screens)
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawBonusGraphicsLoop				; repeat
+;~ .drawBonusGraphicsFlowers
 
-	lda drawBonusGraphicsList, x		; get low byte address from table
-	sta drawMapTileAddr + 0
-	inx
+	;~ ldx #0					; index into flower positions
 
-	lda drawBonusGraphicsList, x		; get high byte address from table
-	sta drawMapTileAddr + 1
-	inx
+;~ .drawBonusGraphicsLoop				; repeat
 
-	jsr drawRandomFlower			; draw a single random flower
+	;~ lda drawBonusGraphicsList, x		; get low byte address from table
+	;~ sta drawMapTileAddr + 0
+	;~ inx
 
-	cpx #16 * 2				; until all flowers drawn
-	bne drawBonusGraphicsLoop
+	;~ lda drawBonusGraphicsList, x		; get high byte address from table
+	;~ sta drawMapTileAddr + 1
+	;~ inx
 
-.drawBonusGraphicsExit
+	;~ jsr drawRandomFlower			; draw a single random flower
 
-	rts					; return
+	;~ cpx #16 * 2				; until all flowers drawn
+	;~ bne drawBonusGraphicsLoop
+
+;~ .drawBonusGraphicsExit
+
+	;~ rts					; return
 
 
 
@@ -1948,271 +2022,275 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawBonusScreen
 
-	lda #bonusTime				; set display time
-	sta pauseCounter
+; todo
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; initialize playfieldMiddle
-;-------------------------------------------------------------------------------------------------------------------------------
+	rts
 
-	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
+	;~ lda #bonusTime				; set display time
+	;~ sta pauseCounter
 
-	jsr drawBonusGraphics			; draw the bonus screen graphics
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; initialize playfieldMiddle
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	ldy #15					; draw congratulations on row 15
-	jsr drawCongratulations
+	;~ jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; special bonus text, skulls, play special bonus music
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ jsr drawBonusGraphics			; draw the bonus screen graphics
 
-	lda bonusSpecialActive			; if special bonus active then draw special bonus text
-	bne drawBonusScreenSpecialActive
-	jmp drawBonusScreenExtra
+	;~ ldy #15					; draw congratulations on row 15
+	;~ jsr drawCongratulations
 
-.drawBonusScreenSpecialActive
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; special bonus text, skulls, play special bonus music
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr drawString
-	bw screenAddr + 2 + 8 + 2 * chrColumn + 18 * chrRow
-	equs colorMagenta, "YOU WIN ", colorWhite, end
+	;~ lda bonusSpecialActive			; if special bonus active then draw special bonus text
+	;~ bne drawBonusScreenSpecialActive
+	;~ jmp drawBonusScreenExtra
 
-	lda #(bonusSpecialScore and 15) + '0'
-	jsr drawChr
-	lda #&00
-	jsr drawDec
-	lda #&00
-	jsr drawDec
-	lda #'0'
-	jsr drawChr
+;~ .drawBonusScreenSpecialActive
 
-	jsr drawString
-	bw screenAddr + 2 + 8 + 17 * chrColumn + 18 * chrRow
-	equs colorMagenta, "PTS", end
+	;~ jsr drawString
+	;~ bw screenAddr + 2 + 8 + 2 * chrColumn + 18 * chrRow
+	;~ equs colorMagenta, "YOU WIN ", colorWhite, end
 
-	jsr drawString
-	bw screenAddr + 2 + 8 + 4 * chrColumn + 20 * chrRow
-	equs colorYellow, "AND", end
+	;~ lda #(bonusSpecialScore and 15) + '0'
+	;~ jsr drawChr
+	;~ lda #&00
+	;~ jsr drawDec
+	;~ lda #&00
+	;~ jsr drawDec
+	;~ lda #'0'
+	;~ jsr drawChr
 
-	if (bonusSpecialShield and 15) = 1
+	;~ jsr drawString
+	;~ bw screenAddr + 2 + 8 + 17 * chrColumn + 18 * chrRow
+	;~ equs colorMagenta, "PTS", end
 
-		jsr drawString
-		bw screenAddr + 2 + 8 + 8 * chrColumn + 20 * chrRow
-		equb colorWhite, end
+	;~ jsr drawString
+	;~ bw screenAddr + 2 + 8 + 4 * chrColumn + 20 * chrRow
+	;~ equs colorYellow, "AND", end
 
-		lda #(bonusSpecialShield and 15) + '0'
-		jsr drawChr
+	;~ if (bonusSpecialShield and 15) = 1
 
-		jsr drawString
-		bw screenAddr + 2 + 8 + 10 * chrColumn + 20 * chrRow
-		equs colorYellow, "SHIELD", end
+		;~ jsr drawString
+		;~ bw screenAddr + 2 + 8 + 8 * chrColumn + 20 * chrRow
+		;~ equb colorWhite, end
 
-		lda #lo(screenAddr + 8 + 17 * chrColumn + 20 * chrRow)
-		sta drawMapTileAddr
-		lda #hi(screenAddr + 8 + 17 * chrColumn + 20 * chrRow)
-		sta drawMapTileAddr + 1
+		;~ lda #(bonusSpecialShield and 15) + '0'
+		;~ jsr drawChr
 
-		lda #mapTileSkull
-		jsr drawMapTile
+		;~ jsr drawString
+		;~ bw screenAddr + 2 + 8 + 10 * chrColumn + 20 * chrRow
+		;~ equs colorYellow, "SHIELD", end
 
-	else
+		;~ lda #lo(screenAddr + 8 + 17 * chrColumn + 20 * chrRow)
+		;~ sta drawMapTileAddr
+		;~ lda #hi(screenAddr + 8 + 17 * chrColumn + 20 * chrRow)
+		;~ sta drawMapTileAddr + 1
 
-		jsr drawString
-		bw screenAddr + 2 + 8 * chrColumn + 20 * chrRow
-		equb colorWhite, end
+		;~ lda #mapTileSkull
+		;~ jsr drawMapTile
 
-		lda #(bonusSpecialShield and 15) + '0'
-		jsr drawChr
+	;~ else
 
-		jsr drawString
-		bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
-		equs colorYellow, "SHIELDS", end
+		;~ jsr drawString
+		;~ bw screenAddr + 2 + 8 * chrColumn + 20 * chrRow
+		;~ equb colorWhite, end
 
-		lda #lo(screenAddr + 18 * chrColumn + 20 * chrRow)
-		sta drawMapTileAddr
-		lda #hi(screenAddr + 18 * chrColumn + 20 * chrRow)
-		sta drawMapTileAddr + 1
+		;~ lda #(bonusSpecialShield and 15) + '0'
+		;~ jsr drawChr
 
-		lda #mapTileSkull
-		jsr drawMapTile
+		;~ jsr drawString
+		;~ bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
+		;~ equs colorYellow, "SHIELDS", end
 
-	endif
+		;~ lda #lo(screenAddr + 18 * chrColumn + 20 * chrRow)
+		;~ sta drawMapTileAddr
+		;~ lda #hi(screenAddr + 18 * chrColumn + 20 * chrRow)
+		;~ sta drawMapTileAddr + 1
 
-.drawBonusScreenSpecialActiveExit
+		;~ lda #mapTileSkull
+		;~ jsr drawMapTile
 
-	lda #sfxMusicSpecial			; play special bonus music
-	jsr playSound
+	;~ endif
 
-	lda #animateLadybugBonusSpecial		; setup ladybug animation
-	jmp drawBonusScreenAnimationSetup
+;~ .drawBonusScreenSpecialActiveExit
 
+	;~ lda #sfxMusicSpecial			; play special bonus music
+	;~ jsr playSound
 
+	;~ lda #animateLadybugBonusSpecial		; setup ladybug animation
+	;~ jmp drawBonusScreenAnimationSetup
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; extra bonus text, play extra bonus music
-;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawBonusScreenExtra
 
-	lda bonusExtraActive			; if extra bonus active
-	beq drawBonusScreenDiamond
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; extra bonus text, play extra bonus music
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr drawString
-	bw screenAddr + 2 + 7 * chrColumn + 18 * chrRow
-	equs colorMagenta, "YOU WIN ", colorWhite, end
+;~ .drawBonusScreenExtra
 
-	lda #(bonusExtraLives and 15) + '0'
-	jsr drawChr
+	;~ lda bonusExtraActive			; if extra bonus active
+	;~ beq drawBonusScreenDiamond
 
-	if (bonusExtraLives and 15) = 1
+	;~ jsr drawString
+	;~ bw screenAddr + 2 + 7 * chrColumn + 18 * chrRow
+	;~ equs colorMagenta, "YOU WIN ", colorWhite, end
 
-		jsr drawString
-		bw screenAddr + 2 + 8 + 4 * chrColumn + 20 * chrRow
-		equs colorYellow, "EXTRA LADY BUG", end
+	;~ lda #(bonusExtraLives and 15) + '0'
+	;~ jsr drawChr
 
-	else
+	;~ if (bonusExtraLives and 15) = 1
 
-		jsr drawString
-		bw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
-		equs colorYellow, "EXTRA LADY BUGS", end
+		;~ jsr drawString
+		;~ bw screenAddr + 2 + 8 + 4 * chrColumn + 20 * chrRow
+		;~ equs colorYellow, "EXTRA LADY BUG", end
 
-	endif
+	;~ else
 
-	lda #sfxMusicExtra			; play extra bonus music
-	jsr playSound
+		;~ jsr drawString
+		;~ bw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
+		;~ equs colorYellow, "EXTRA LADY BUGS", end
 
-	lda #animateLadybugBonusExtra		; setup ladybug animation
-	jmp drawBonusScreenAnimationSetup
+	;~ endif
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; diamond bonus text, play extra bonus music
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ lda #sfxMusicExtra			; play extra bonus music
+	;~ jsr playSound
 
-.drawBonusScreenDiamond
+	;~ lda #animateLadybugBonusExtra		; setup ladybug animation
+	;~ jmp drawBonusScreenAnimationSetup
 
-	lda bonusDiamondActive			; if diamond bonus active
-	bne drawBonusScreenDiamondGraphics
-	jmp drawBonusScreenExit
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; diamond bonus text, play extra bonus music
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawBonusScreenDiamondGraphics
+;~ .drawBonusScreenDiamond
 
-	lda #lo(screenAddr + 8 * chrRow + 8 * chrColumn + 8)
-	sta drawMapTileAddr
-	lda #hi(screenAddr + 8 * chrRow + 8 * chrColumn + 8)
-	sta drawMapTileAddr + 1
+	;~ lda bonusDiamondActive			; if diamond bonus active
+	;~ bne drawBonusScreenDiamondGraphics
+	;~ jmp drawBonusScreenExit
 
-	ldx #extraTileDiamond
+;~ .drawBonusScreenDiamondGraphics
 
-.drawBonusScreenDiamondGraphicsLoop1
+	;~ lda #lo(screenAddr + 8 * chrRow + 8 * chrColumn + 8)
+	;~ sta drawMapTileAddr
+	;~ lda #hi(screenAddr + 8 * chrRow + 8 * chrColumn + 8)
+	;~ sta drawMapTileAddr + 1
 
-	txa
-	jsr drawExtraTile			; draw tile from extra set
+	;~ ldx #extraTileDiamond
 
-	inx
-	cpx #extraTileDiamond + 6
-	bne drawBonusScreenDiamondGraphicsLoop1
+;~ .drawBonusScreenDiamondGraphicsLoop1
 
-	lda #lo(screenAddr + 9 * chrRow + 8 * chrColumn + 8)
-	sta drawMapTileAddr
-	lda #hi(screenAddr + 9 * chrRow + 8 * chrColumn + 8)
-	sta drawMapTileAddr + 1
+	;~ txa
+	;~ jsr drawExtraTile			; draw tile from extra set
 
-.drawBonusScreenDiamondGraphicsLoop2
+	;~ inx
+	;~ cpx #extraTileDiamond + 6
+	;~ bne drawBonusScreenDiamondGraphicsLoop1
 
-	txa
-	jsr drawExtraTile			; draw tile from extra set
+	;~ lda #lo(screenAddr + 9 * chrRow + 8 * chrColumn + 8)
+	;~ sta drawMapTileAddr
+	;~ lda #hi(screenAddr + 9 * chrRow + 8 * chrColumn + 8)
+	;~ sta drawMapTileAddr + 1
 
-	inx
-	cpx #extraTileDiamond + 12
-	bne drawBonusScreenDiamondGraphicsLoop2
+;~ .drawBonusScreenDiamondGraphicsLoop2
 
-	lda #lo(screenAddr + 10 * chrRow + 9 * chrColumn + 8)
-	sta drawMapTileAddr
-	lda #hi(screenAddr + 10 * chrRow + 9 * chrColumn + 8)
-	sta drawMapTileAddr + 1
+	;~ txa
+	;~ jsr drawExtraTile			; draw tile from extra set
 
-.drawBonusScreenDiamondGraphicsLoop3
+	;~ inx
+	;~ cpx #extraTileDiamond + 12
+	;~ bne drawBonusScreenDiamondGraphicsLoop2
 
-	txa
-	jsr drawExtraTile			; draw tile from extra set
+	;~ lda #lo(screenAddr + 10 * chrRow + 9 * chrColumn + 8)
+	;~ sta drawMapTileAddr
+	;~ lda #hi(screenAddr + 10 * chrRow + 9 * chrColumn + 8)
+	;~ sta drawMapTileAddr + 1
 
-	inx
-	cpx #extraTileDiamond + 16
-	bne drawBonusScreenDiamondGraphicsLoop3
+;~ .drawBonusScreenDiamondGraphicsLoop3
 
-	jsr drawString
-	bw screenAddr + 2 + 5 * chrColumn + 18 * chrRow
-	equs colorYellow, "DIAMOND BONUS", end
+	;~ txa
+	;~ jsr drawExtraTile			; draw tile from extra set
 
-	jsr drawString
-	bw screenAddr + 2 + 2 * chrColumn + 20 * chrRow
-	equs colorMagenta, "YOU WIN ", colorWhite, end
+	;~ inx
+	;~ cpx #extraTileDiamond + 16
+	;~ bne drawBonusScreenDiamondGraphicsLoop3
 
-	lda #bonusDiamondScore
-	jsr drawDec
-	lda #&00
-	jsr drawDec
-	lda #&00
-	jsr drawDec
-	lda #'0'
-	jsr drawChr
+	;~ jsr drawString
+	;~ bw screenAddr + 2 + 5 * chrColumn + 18 * chrRow
+	;~ equs colorYellow, "DIAMOND BONUS", end
 
-	jsr drawString
-	bw screenAddr + 2 + 18 * chrColumn + 20 * chrRow
-	equs colorMagenta, "PTS", end
+	;~ jsr drawString
+	;~ bw screenAddr + 2 + 2 * chrColumn + 20 * chrRow
+	;~ equs colorMagenta, "YOU WIN ", colorWhite, end
 
-	lda #sfxMusicExtra			; play extra bonus music
-	jsr playSound
+	;~ lda #bonusDiamondScore
+	;~ jsr drawDec
+	;~ lda #&00
+	;~ jsr drawDec
+	;~ lda #&00
+	;~ jsr drawDec
+	;~ lda #'0'
+	;~ jsr drawChr
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; setup diamond animation for ladybug
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ jsr drawString
+	;~ bw screenAddr + 2 + 18 * chrColumn + 20 * chrRow
+	;~ equs colorMagenta, "PTS", end
 
-	lda #animateLadybugBonusDiamond		; initialize a ladybug animation
+	;~ lda #sfxMusicExtra			; play extra bonus music
+	;~ jsr playSound
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; setup diamond/special/extra animation for ladybug
-;-------------------------------------------------------------------------------------------------------------------------------
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; setup diamond animation for ladybug
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawBonusScreenAnimationSetup
+	;~ lda #animateLadybugBonusDiamond		; initialize a ladybug animation
 
-	jsr animateLadybugInitialize
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; setup diamond/special/extra animation for ladybug
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; wait for vsync interrupt and process
-;-------------------------------------------------------------------------------------------------------------------------------
+;~ .drawBonusScreenAnimationSetup
 
-.drawBonusScreenWaitVsync			; repeat
+	;~ jsr animateLadybugInitialize
 
-	jsr waitNmi				; wait for nmi vblank interrupt
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; wait for vsync interrupt and process
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr animateLadybug			; update ladybug direction and frame counter
+;~ .drawBonusScreenWaitVsync			; repeat
 
-	jsr redrawSprites			; draw ladybug
+	;~ jsr waitNmi				; wait for nmi vblank interrupt
 
-	jsr moveSprites				; move ladybug
+	;~ jsr animateLadybug			; update ladybug direction and frame counter
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; wait for timer1 interrupt and process
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ jsr redrawSprites			; draw ladybug
 
-	jsr processSound			; process sound effects and music
+	;~ jsr moveSprites				; move ladybug
 
-	jsr redrawSprites			; draw ladybug
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; wait for timer1 interrupt and process
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr animationFrameUpdate		; update the animtion frame number
+	;~ jsr processSound			; process sound effects and music
 
-	jsr bonusColorUpdate			; update the bonus letters palette colors
+	;~ jsr redrawSprites			; draw ladybug
 
-	jsr drawScore				; draw score (1 digit per loop)
+	;~ jsr animationFrameUpdate		; update the animtion frame number
 
-	lda pauseCounter			; until pause time expires
-	bne drawBonusScreenWaitVsync
+	;~ jsr bonusColorUpdate			; update the bonus letters palette colors
 
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ jsr drawScore				; draw score (1 digit per loop)
 
-.drawBonusScreenExit
+	;~ lda pauseCounter			; until pause time expires
+	;~ bne drawBonusScreenWaitVsync
 
-	rts					; return
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+
+;~ .drawBonusScreenExit
+
+	;~ rts					; return
 
 
 
@@ -2222,22 +2300,26 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawCongratulations
 
-	clc					; setup screen row / column to print text
-	lda #lo(3 * chrColumn + 2 + 16)
-	adc screenRowLo, y
-	sta drawCongratulationsText + 0
-	lda #hi(3 * chrColumn + 2 + 16)
-	adc screenRowHi, y
-	sta drawCongratulationsText + 1
-
-	jsr drawString				; draw the congratulations
-
-.drawCongratulationsText
-
-;	equw dummy16
-	equs colorRed, "CONGRATULATIONS!", end
+; todo
 
 	rts
+
+	;~ clc					; setup screen row / column to print text
+	;~ lda #lo(3 * chrColumn + 2 + 16)
+	;~ adc screenRowLo, y
+	;~ sta drawCongratulationsText + 0
+	;~ lda #hi(3 * chrColumn + 2 + 16)
+	;~ adc screenRowHi, y
+	;~ sta drawCongratulationsText + 1
+
+	;~ jsr drawString				; draw the congratulations
+
+;~ .drawCongratulationsText
+
+;~ ;	equw dummy16
+	;~ equs colorRed, "CONGRATULATIONS!", end
+
+	;~ rts
 
 
 
@@ -2346,6 +2428,8 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawTextChrColor
 
+; todo - to be removed
+
 	equb pixelsBlack			; black
 	equb pixelsRed				; red
 	equb pixelsGreen			; green
@@ -2388,9 +2472,9 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 
 .drawTurnstileCheckDir
 
-	sta drawMapTileAddr + 1			; then set drawTileAddr
+	;~ sta drawMapTileAddr + 1			; then set drawTileAddr
 	lda drawTurnstileAddr
-	sta drawMapTileAddr
+	;~ sta drawMapTileAddr
 
 	lda #&ff				; mark as done after this draw is complete
 	sta drawTurnstileAddr + 1
@@ -2407,23 +2491,23 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 .drawTurnstileVertical
 
 	clc					; tile offset 1,0
-	lda drawMapTileAddr
+	;~ lda drawMapTileAddr
 	adc #lo(chrColumn)
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
 	adc #hi(chrColumn)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 ;todo	lda #mapTileTurnstileU			; draw up tile
 	jsr drawMapTile
 
 	clc					; tile offset 0,1
-	lda drawMapTileAddr
+	;~ lda drawMapTileAddr
 	adc #lo(chrRow - 2 * chrColumn)
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
 	adc #hi(chrRow - 2 * chrColumn)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	lda #mapTileBlank			; draw blank tile
 	jsr drawMapTile
@@ -2435,12 +2519,12 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	jsr drawMapTile
 
 	clc					; tile offset 1,2
-	lda drawMapTileAddr
+	;~ lda drawMapTileAddr
 	adc #lo(chrRow - 2 * chrColumn)
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
 	adc #hi(chrRow - 2 * chrColumn)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 ;todo	lda #mapTileTurnstileD			; draw down tile
 	jmp drawMapTile				; and exit
@@ -2450,23 +2534,23 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 .drawTurnstileHorizontal
 
 	clc					; tile offset 1,0
-	lda drawMapTileAddr
+	;~ lda drawMapTileAddr
 	adc #lo(chrColumn)
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
 	adc #hi(chrColumn)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	lda #mapTileBlank			; draw blank
 	jsr drawMapTile
 
 	clc					; tile offset 0,1
-	lda drawMapTileAddr
+	;~ lda drawMapTileAddr
 	adc #lo(chrRow - 2 * chrColumn)
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
 	adc #hi(chrRow - 2 * chrColumn)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 ;todo	lda #mapTileTurnstileL			; draw left tile
 	jsr drawMapTile
@@ -2478,12 +2562,12 @@ drawChrMiniAddr = drawChrMiniWrite + 1
 	jsr drawMapTile
 
 	clc					; tile offset 1,2
-	lda drawMapTileAddr
+	;~ lda drawMapTileAddr
 	adc #lo(chrRow - 2 * chrColumn)
-	sta drawMapTileAddr
-	lda drawMapTileAddr + 1
+	;~ sta drawMapTileAddr
+	;~ lda drawMapTileAddr + 1
 	adc #hi(chrRow - 2 * chrColumn)
-	sta drawMapTileAddr + 1
+	;~ sta drawMapTileAddr + 1
 
 	lda #mapTileBlank			; draw blank tile
 	jmp drawMapTile				; and exit

@@ -18,16 +18,15 @@
 	include "asm/hardware.asm"		; memory mapped registers
 	include "asm/constants.asm"		; game constants
 	include "asm/memory.asm"		; zero page variables, counters, flags, storage etc
-
 	include "asm/inesHeader.asm"		; ines header
-	include "asm/macro.asm"			; various support macros
+	include "asm/support.asm"		; various support functions and macros
 	include "asm/ladybug.asm"		; game code
+	include	"asm/demo.asm"			; demo game code
 	include "asm/draw.asm"			; graphic functions
 	include "asm/sound.asm"			; sound/music functions
 	include "asm/soundTables.asm"		; sound effects and music data
-
-	include "asm/initMemory.asm"		; first run initialize memory to sensible values
-	include "asm/initScreen.asm"		; initialize palette, hide all sprites, clear the name table
+	include "asm/initMemory.asm"		; first run (cold boot) initialize memory to sensible values
+	include "asm/initScreen.asm"		; initialize palette, hide all sprites, clear the name tables
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 

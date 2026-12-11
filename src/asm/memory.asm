@@ -32,9 +32,9 @@
 
 .gameSettings					; start of user adjustable game settings
 
-.optionLives		equb defaultLives	; number of ladybugs per game
-.optionSpeed		equb defaultDifficulty	; enemy ai speed
-.optionSkill		equb defaultDifficulty	; enemy ai skill
+.settingsLives		equb defaultLives	; number of ladybugs per game
+.settionsSpeed		equb defaultDifficulty	; enemy ai speed
+.settingsSkill		equb defaultDifficulty	; enemy ai skill
 
 .gameSettingsEnd				; end of game settings
 
