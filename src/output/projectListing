@@ -3034,12 +3034,12 @@ End macro bw
      D281   A6 A6      LDX &A6
      D283   60         RTS
 .skullColorUpdateTable
-     D284   05
-     D285   15
-     D286   25
-     D287   35
-     D288   30
-     D289   30
+     D284   02
+     D285   02
+     D286   02
+     D287   12
+     D288   22
+     D289   32
      D28A   30
      D28B   30
      D28C   30
@@ -3047,9 +3047,9 @@ End macro bw
      D28E   30
      D28F   30
      D290   30
-     D291   35
-     D292   25
-     D293   15
+     D291   32
+     D292   22
+     D293   12
 .skullColorUpdate
      D294   A2 00      LDX #&00
      D296   A5 3C      LDA &3C

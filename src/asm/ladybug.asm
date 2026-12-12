@@ -5095,10 +5095,12 @@
 
 .skullColorUpdateTable
 
-	equb &05				; flashing skull colors
-	equb &15
-	equb &25
-	equb &35
+	equb &02				; flashing skull colors
+	equb &02
+	equb &02
+	equb &12
+	equb &22
+	equb &32
 	equb &30
 	equb &30
 	equb &30
@@ -5106,11 +5108,9 @@
 	equb &30
 	equb &30
 	equb &30
-	equb &30
-	equb &30
-	equb &35
-	equb &25
-	equb &15
+	equb &32
+	equb &22
+	equb &12
 
 
 
