@@ -7,18 +7,18 @@ echo
 #------------------------------------------------
 
 echo "Creating build number"
+echo
+
 echo "$(date +%y.%j.%H%M)">output/projectBuild
 cat output/projectBuild
-
-
+echo
 
 #-----------------------
 # build supporting code
 #-----------------------
 
 echo "Building png2unique, png2bin"
-#gcc -o tools/png2bin c/png2bin.c -lm
-#gcc -o tools/png2unique c/png2unique.c -lm
+echo
 
 compileIfChanged() {
     local source="$1"
@@ -34,7 +34,7 @@ compileIfChanged() {
     fi
 
     if [[ "$current_md5" != "$previous_md5" || ! -f "$output" ]]; then
-        echo "Compiling $source..."
+        echo "Compiling $source -> $output"
         gcc -o "$output" "$source" -lm || return 1
         echo "$current_md5" > "$checksum"
     else
@@ -44,11 +44,7 @@ compileIfChanged() {
 
 compileIfChanged c/png2bin.c tools/png2bin
 compileIfChanged c/png2unique.c tools/png2unique
-
-
 echo
-
-
 
 #--------------------------------
 # convert png images to bin
@@ -62,38 +58,29 @@ tools/png2bin "img/sprite.png" "img/sprite.bin"
 tools/png2bin "img/background.png" "img/background.bin"
 echo
 
-
-
 #---------------
 # build project
 #---------------
 
 echo "Building project"
 echo
+
 beebasm -S projectName="$(<projectName).nes" -v -i asm/build.asm -dd -labels output/projectLabels >output/projectListing
-
-
+echo
 
 #--------------------------------------------------
 # update README.md with new build number
 # --------------------------------------------------
 
 echo "Updating README.md"
+echo
+
 echo "**Build $(<output/projectBuild)**">../README.md.build
 tail -n +2 ../README.md>>../README.md.build
 rm ../README.md
 mv ../README.md.build ../README.md
-echo
-
-
-
-#---------------------------------------
-# display project name and build number
-#---------------------------------------
-
 echo "$(<projectName)" - Build "$(<output/projectBuild)"
-
-
+echo
 
 #------------------
 # run the project
