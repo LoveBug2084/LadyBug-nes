@@ -16,8 +16,9 @@ cat output/projectBuild
 # build supporting code
 #-----------------------
 
-echo "Building png2bin"
+echo "Building png2unique, png2bin"
 gcc -o tools/png2bin c/png2bin.c -lm
+gcc -o tools/png2unique c/png2unique.c -lm
 echo
 
 
@@ -29,8 +30,9 @@ echo
 echo "Converting images"
 echo
 
-tools/png2bin img/background.png img/background.bin
-tools/png2bin img/sprite.png img/sprite.bin
+tools/png2unique "img/sprite-sheet.png" "img/sprite.png"
+tools/png2bin "img/background.png" "img/background.bin"
+tools/png2bin "img/sprite.png" "img/sprite.bin"
 echo
 
 

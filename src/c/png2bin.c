@@ -21,6 +21,8 @@ int rgb_to_palette(unsigned char r, unsigned char g, unsigned char b)
 	else                return 3;
 }
 
+#define MAX_TILES 256
+
 //--------------
 // main program
 //--------------
@@ -84,7 +86,11 @@ int main(int argc, char *argv[])
 	// verify tile alignment (8x8)
 	if (width % chr != 0 || height % chr != 0) {
 		fprintf(stderr, "\n**** issue **** image dimensions must be multiples of 8\n");
-		stbi_image_free(pngData);
+		exit(EXIT_FAILURE);
+	}
+
+	if (rawImages > MAX_TILES) {
+		fprintf(stderr, "\n**** issue **** input contains %d tiles, maximum is %d\n", rawImages, MAX_TILES);
 		exit(EXIT_FAILURE);
 	}
 
@@ -136,6 +142,12 @@ int main(int argc, char *argv[])
 				}
 				fputc(byte, binOutputFile);
 			}
+		}
+	}
+
+	for (int i = rawImages; i < MAX_TILES; i++) {
+		for (int b = 0; b < 16; b++) {
+			fputc(0x00, binOutputFile);
 		}
 	}
 
