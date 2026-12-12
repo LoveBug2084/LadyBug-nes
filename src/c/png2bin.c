@@ -95,7 +95,7 @@ int main(int argc, char *argv[])
 	}
 
 	// display info
-	printf("%d images %s -> ", rawImages, pngInputName);
+	printf("Input %d images %s -> ", rawImages, pngInputName);
 
 	// open binOutputName for writing
 	FILE *binOutputFile = fopen(binOutputName, "wb");

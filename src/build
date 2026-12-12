@@ -30,9 +30,9 @@ echo
 echo "Converting images"
 echo
 
-tools/png2unique "img/sprite-sheet.png" "img/sprite.png"
-tools/png2bin "img/background.png" "img/background.bin"
+tools/png2unique "img/sprite-sheet.png" "img/sprite.png" "img/sprite.asm"
 tools/png2bin "img/sprite.png" "img/sprite.bin"
+tools/png2bin "img/background.png" "img/background.bin"
 echo
 
 
@@ -73,6 +73,3 @@ echo "$(<projectName)" - Build "$(<output/projectBuild)"
 #------------------
 
 ./run
-
-
-
