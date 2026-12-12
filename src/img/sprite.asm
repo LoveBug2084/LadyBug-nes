@@ -268,98 +268,98 @@
 	equb &76, &40
 	equb &75, &40
 
-	equb &FF, &00
-	equb &79, &00
-	equb &7A, &00
-	equb &7B, &00
+	equb &FF
+	equb &79
+	equb &7A
+	equb &7B
 
-	equb &7C, &00
-	equb &7D, &00
-	equb &7E, &00
-	equb &7F, &00
+	equb &7C
+	equb &7D
+	equb &7E
+	equb &7F
 
-	equb &80, &00
-	equb &81, &00
-	equb &82, &00
-	equb &83, &00
+	equb &80
+	equb &81
+	equb &82
+	equb &83
 
-	equb &84, &00
-	equb &85, &00
-	equb &86, &00
-	equb &87, &00
+	equb &84
+	equb &85
+	equb &86
+	equb &87
 
-	equb &88, &00
-	equb &89, &00
-	equb &8A, &00
-	equb &8B, &00
+	equb &88
+	equb &89
+	equb &8A
+	equb &8B
 
-	equb &8C, &00
-	equb &8D, &00
-	equb &8E, &00
-	equb &8F, &00
+	equb &8C
+	equb &8D
+	equb &8E
+	equb &8F
 
-	equb &90, &00
-	equb &91, &00
-	equb &92, &00
-	equb &92, &40
+	equb &90
+	equb &91
+	equb &92
+	equb &93
 
-	equb &93, &00
-	equb &94, &00
-	equb &95, &00
-	equb &96, &00
+	equb &94
+	equb &95
+	equb &96
+	equb &97
 
-	equb &97, &00
-	equb &98, &00
-	equb &99, &00
-	equb &97, &C0
+	equb &98
+	equb &99
+	equb &9A
+	equb &9B
 
-	equb &9A, &00
-	equb &9A, &40
-	equb &9B, &00
-	equb &9C, &00
+	equb &9C
+	equb &9D
+	equb &9E
+	equb &9F
 
-	equb &9D, &00
-	equb &9E, &00
-	equb &9F, &00
-	equb &A0, &00
+	equb &A0
+	equb &A1
+	equb &A2
+	equb &A3
 
-	equb &A1, &00
-	equb &A2, &00
-	equb &A3, &00
-	equb &A4, &00
+	equb &A4
+	equb &A5
+	equb &A6
+	equb &A7
 
-	equb &A5, &00
-	equb &A6, &00
-	equb &A7, &00
-	equb &A8, &00
+	equb &A8
+	equb &A9
+	equb &AA
+	equb &AB
 
-	equb &A9, &00
-	equb &AA, &00
-	equb &AB, &00
-	equb &AC, &00
+	equb &AC
+	equb &AD
+	equb &AE
+	equb &AF
 
-	equb &AD, &00
-	equb &AE, &00
-	equb &AF, &00
-	equb &B0, &00
+	equb &B0
+	equb &B1
+	equb &B2
+	equb &B3
 
-	equb &B1, &00
-	equb &B2, &00
-	equb &B3, &00
-	equb &B1, &C0
+	equb &B4
+	equb &B5
+	equb &B6
+	equb &B7
 
-	equb &B4, &00
-	equb &B5, &00
-	equb &B6, &00
-	equb &B5, &00
+	equb &B8
+	equb &B9
+	equb &BA
+	equb &B9
 
-	equb &B7, &00
-	equb &B5, &00
-	equb &B8, &00
-	equb &B9, &00
+	equb &BB
+	equb &B9
+	equb &BC
+	equb &BD
 
-	equb &BA, &00
-	equb &FF, &00
-	equb &FF, &00
-	equb &FF, &00
+	equb &BE
+	equb &FF
+	equb &FF
+	equb &FF
 

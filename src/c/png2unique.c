@@ -17,6 +17,7 @@
 #define SPRITE_SIZE 16
 #define MAX_TILES 256
 #define PALETTE_SIZE 4
+#define FLIP_THRESHOLD 54
 
 static const int PALETTE_VALUES[PALETTE_SIZE] = {0, 85, 170, 255};
 static const uint32_t OUTPUT_PALETTE[PALETTE_SIZE] = {
@@ -162,18 +163,19 @@ int main(int argc, char **argv) {
 				}
 			}
 
-			const int subtiles[4][2] = {{0, 0}, {8, 0}, {0, 8}, {8, 8}};
-			for (int ti = 0; ti < 4; ti++) {
-				int map_idx = sprite_idx * 4 + ti;
-				extract_subtile(sprite_pixels, SPRITE_SIZE,
-								subtiles[ti][0], subtiles[ti][1], subtile_pixels);
+		const int subtiles[4][2] = {{0, 0}, {8, 0}, {0, 8}, {8, 8}};
+		for (int ti = 0; ti < 4; ti++) {
+			int map_idx = sprite_idx * 4 + ti;
+			extract_subtile(sprite_pixels, SPRITE_SIZE,
+							subtiles[ti][0], subtiles[ti][1], subtile_pixels);
 
-				if (tile_is_all_black(subtile_pixels, TILE_SIZE * TILE_SIZE)) {
-					sprite_tile_map[map_idx][0] = 0xFF;
-					sprite_tile_map[map_idx][1] = 0x00;
-					continue;
-				}
+			if (tile_is_all_black(subtile_pixels, TILE_SIZE * TILE_SIZE)) {
+				sprite_tile_map[map_idx][0] = 0xFF;
+				sprite_tile_map[map_idx][1] = 0x00;
+				continue;
+			}
 
+			if (sprite_idx < FLIP_THRESHOLD) {
 				int found = -1;
 				int flip = -1;
 				for (int u = 0; u < unique_count; u++) {
@@ -193,22 +195,42 @@ int main(int argc, char **argv) {
 						sprite_tile_map[map_idx][1] = 0x00;
 					}
 				} else if (unique_count < MAX_TILES) {
-					if (unique_count < 256) {
-						sprite_tile_map[map_idx][0] = unique_count;
-						sprite_tile_map[map_idx][1] = 0x00;
-					} else {
-						sprite_tile_map[map_idx][0] = 0xFF;
-						sprite_tile_map[map_idx][1] = 0x00;
-					}
+					sprite_tile_map[map_idx][0] = unique_count;
+					sprite_tile_map[map_idx][1] = 0x00;
 					memcpy(unique_tiles[unique_count].pixels, subtile_pixels, TILE_SIZE * TILE_SIZE);
 					unique_count++;
 				} else {
-					sprite_tile_map[map_idx][0] = 0xFF;
-					sprite_tile_map[map_idx][1] = 0x00;
+					fprintf(stderr, "Error: Exceeded 256 unique tiles\n");
+					free(sprite_tile_map);
+					return 7;
+				}
+			} else {
+				int found = -1;
+				for (int u = 0; u < unique_count; u++) {
+					if (tile_equal(subtile_pixels, unique_tiles[u].pixels, TILE_SIZE * TILE_SIZE)) {
+						found = u;
+						break;
+					}
+				}
+				if (found >= 0) {
+					if (found < 256) {
+						sprite_tile_map[map_idx][0] = found;
+					} else {
+						sprite_tile_map[map_idx][0] = 0xFF;
+					}
+				} else if (unique_count < MAX_TILES) {
+					sprite_tile_map[map_idx][0] = unique_count;
+					memcpy(unique_tiles[unique_count].pixels, subtile_pixels, TILE_SIZE * TILE_SIZE);
+					unique_count++;
+				} else {
+					fprintf(stderr, "Error: Exceeded 256 unique tiles\n");
+					free(sprite_tile_map);
+					return 7;
 				}
 			}
 		}
 	}
+}
 
 	stbi_image_free(img);
 
@@ -273,7 +295,11 @@ int main(int argc, char **argv) {
 			if (empty) continue;
 			for (int ti = 0; ti < 4; ti++) {
 				int idx = s * 4 + ti;
-				fprintf(f, "\tequb &%02X, &%02X\n", sprite_tile_map[idx][0], sprite_tile_map[idx][1]);
+				if (s < FLIP_THRESHOLD) {
+					fprintf(f, "\tequb &%02X, &%02X\n", sprite_tile_map[idx][0], sprite_tile_map[idx][1]);
+				} else {
+					fprintf(f, "\tequb &%02X\n", sprite_tile_map[idx][0]);
+				}
 			}
 			fprintf(f, "\n");
 		}
