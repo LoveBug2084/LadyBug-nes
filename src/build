@@ -17,8 +17,35 @@ cat output/projectBuild
 #-----------------------
 
 echo "Building png2unique, png2bin"
-gcc -o tools/png2bin c/png2bin.c -lm
-gcc -o tools/png2unique c/png2unique.c -lm
+#gcc -o tools/png2bin c/png2bin.c -lm
+#gcc -o tools/png2unique c/png2unique.c -lm
+
+compileIfChanged() {
+    local source="$1"
+    local output="$2"
+    local checksum="${source}.md5"
+
+    local current_md5
+    current_md5=$(md5sum "$source" | cut -d ' ' -f 1)
+
+    local previous_md5=""
+    if [[ -f "$checksum" ]]; then
+        previous_md5=$(cat "$checksum")
+    fi
+
+    if [[ "$current_md5" != "$previous_md5" || ! -f "$output" ]]; then
+        echo "Compiling $source..."
+        gcc -o "$output" "$source" -lm || return 1
+        echo "$current_md5" > "$checksum"
+    else
+        echo "$output is up to date."
+    fi
+}
+
+compileIfChanged c/png2bin.c tools/png2bin
+compileIfChanged c/png2unique.c tools/png2unique
+
+
 echo
 
 

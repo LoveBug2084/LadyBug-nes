@@ -3238,57 +3238,60 @@
 
 .mainMenuDrawCursor
 
-	ldy mainMenuCursorOld			; get old cursor position
+; todo
+	rts
 
-	clc					; erase old cursor
-	lda screenRowLo, y
-	adc #lo(2 + 3 * chrColumn + 11 * chrRow)
-	sta drawChrAddr
-	lda screenRowHi, y
-	adc #hi(2 + 3 * chrColumn + 11 * chrRow)
-	sta drawChrAddr + 1
-	lda #' '
-	jsr drawChr
+	;~ ldy mainMenuCursorOld			; get old cursor position
 
-	clc
-	lda screenRowLo, y
-	adc #lo(2 + 19 * chrColumn + 11 * chrRow)
-	sta drawChrAddr
-	lda screenRowHi, y
-	adc #hi(2 + 19 * chrColumn + 11 * chrRow)
-	sta drawChrAddr + 1
-	lda #' '
-	jsr drawChr
+	;~ clc					; erase old cursor
+	;~ lda screenRowLo, y
+	;~ adc #lo(2 + 3 * chrColumn + 11 * chrRow)
+;~ ;	sta drawChrAddr
+	;~ lda screenRowHi, y
+	;~ adc #hi(2 + 3 * chrColumn + 11 * chrRow)
+;~ ;	sta drawChrAddr + 1
+	;~ lda #' '
+	;~ jsr drawChr
 
-	lda #pixelsSpecial0			; set color to flashing red/magenta
-	sta drawChrColor
+	;~ clc
+	;~ lda screenRowLo, y
+	;~ adc #lo(2 + 19 * chrColumn + 11 * chrRow)
+	;~ sta drawChrAddr
+	;~ lda screenRowHi, y
+	;~ adc #hi(2 + 19 * chrColumn + 11 * chrRow)
+	;~ sta drawChrAddr + 1
+	;~ lda #' '
+	;~ jsr drawChr
 
-	ldy mainMenuCursor			; get current cursor position
+	;~ lda #pixelsSpecial0			; set color to flashing red/magenta
+	;~ sta drawChrColor
 
-	clc					; draw current cursor
-	lda screenRowLo, y
-	adc #lo(2 + 3 * chrColumn + 11 * chrRow)
-	sta drawChrAddr
-	lda screenRowHi, y
-	adc #hi(2 + 3 * chrColumn + 11 * chrRow)
-	sta drawChrAddr + 1
-;	lda #chrRight
-	jsr drawChr
+	;~ ldy mainMenuCursor			; get current cursor position
 
-	clc
-	lda screenRowLo, y
-	adc #lo(2 + 19 * chrColumn + 11 * chrRow)
-	sta drawChrAddr
-	lda screenRowHi, y
-	adc #hi(2 + 19 * chrColumn + 11 * chrRow)
-	sta drawChrAddr + 1
-;	lda #chrLeft
-	jsr drawChr
+	;~ clc					; draw current cursor
+	;~ lda screenRowLo, y
+	;~ adc #lo(2 + 3 * chrColumn + 11 * chrRow)
+	;~ sta drawChrAddr
+	;~ lda screenRowHi, y
+	;~ adc #hi(2 + 3 * chrColumn + 11 * chrRow)
+	;~ sta drawChrAddr + 1
+;~ ;	lda #chrRight
+	;~ jsr drawChr
 
-	lda mainMenuCursor			; update old cursor position with current cursor position
-	sta mainMenuCursorOld
+	;~ clc
+	;~ lda screenRowLo, y
+	;~ adc #lo(2 + 19 * chrColumn + 11 * chrRow)
+	;~ sta drawChrAddr
+	;~ lda screenRowHi, y
+	;~ adc #hi(2 + 19 * chrColumn + 11 * chrRow)
+	;~ sta drawChrAddr + 1
+;~ ;	lda #chrLeft
+	;~ jsr drawChr
 
-	rts					; return
+	;~ lda mainMenuCursor			; update old cursor position with current cursor position
+	;~ sta mainMenuCursorOld
+
+	;~ rts					; return
 
 
 
@@ -3605,155 +3608,158 @@
 
 .mainMenuProcessKeyboard
 
-	lda #sfxTurnstile			; play sound effect
-	jsr playSound
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
-	jsr drawString				; draw text
-	bw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
-	equs colorSpecial1, "PRESS ", colorMultiplier1,"UP       ", end
-
-	jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
-
-	tay					; get key scan code
-;	lda keyScanCodes, y
-
-;	sta optionKeys + 3			; store up key scan code
-
-	jsr drawString				; position for printing and set color to white
-	bw screenAddr + 2 + 15 * chrColumn + 20 * chrRow
-	equb colorWhite, end
-
-;	lda keyScanAscii, y			; get ascii chr of key
-
-;	sta optionKeysAscii + 3			; store in list
-
-	jsr drawChr				; draw it on screen
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
-	lda #sfxTurnstile			; play sound effect
-	jsr playSound
-
-	jsr drawString				; draw text
-	bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
-	equs colorMultiplier1, "DOWN", end
-
-.mainMenuProcessKeyboardDown
-
-	jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
-
-	tay					; get key scan code
-;	lda keyScanCodes, y
-
-;	cmp optionKeys + 3			; if key is same as up then try again
-	beq mainMenuProcessKeyboardDown
-
-;	sta optionKeys + 2			; store down key scan code
-
-	jsr drawString				; position for printing
-	bw screenAddr + 2 + 16 * chrColumn + 20 * chrRow
-	equb colorWhite, end
-
-;	lda keyScanAscii, y			; get ascii chr of key
-
-;	sta optionKeysAscii + 2			; store in list
-
-	jsr drawChr				; draw it on screen
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
-	lda #sfxTurnstile			; play sound effect
-	jsr playSound
-
-	jsr drawString				; draw text
-	bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
-	equs colorMultiplier1, "LEFT", end
-
-.mainMenuProcessKeyboardLeft
-
-	jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
-
-	tay					; get key scan code
-;	lda keyScanCodes, y
-
-;	cmp optionKeys + 3			; if key is same as up then try again
-	beq mainMenuProcessKeyboardLeft
-;	cmp optionKeys + 2			; if key is same as down then try again
-	beq mainMenuProcessKeyboardLeft
-
-;	sta optionKeys + 1			; store left key scan code
-
-	jsr drawString				; position for printing
-	bw screenAddr + 2 + 17 * chrColumn + 20 * chrRow
-	equb colorWhite, end
-
-;	lda keyScanAscii, y			; get ascii chr of key
-
-;	sta optionKeysAscii + 1			; store in list
-
-	jsr drawChr				; draw it on screen
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
-	lda #sfxTurnstile			; play sound effect
-	jsr playSound
-
-	jsr drawString				; draw text
-	bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
-	equs colorMultiplier1, "RIGHT", end
-
-.mainMenuProcessKeyboardRight
-
-	jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
-
-	tay					; get key scan code
-;	lda keyScanCodes, y
-
-;	cmp optionKeys + 3			; if key is same as up then try again
-	beq mainMenuProcessKeyboardRight
-;	cmp optionKeys + 2			; if key is same as down then try again
-	beq mainMenuProcessKeyboardRight
-;	cmp optionKeys + 1			; if key is same as left then try again
-	beq mainMenuProcessKeyboardRight
-
-;	sta optionKeys + 0			; store right key scan code
-
-	jsr drawString				; position for printing
-	equw screenAddr + 2 + 18 * chrColumn + 20 * chrRow
-	equb colorWhite, end
-
-;	lda keyScanAscii, y			; get ascii chr of key
-
-;	sta optionKeysAscii + 0			; store in list
-
-	jsr drawChr				; draw it on screen
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
-	lda #sfxTurnstile			; play sound effect
-	jsr playSound
-
-	jsr drawString				; restore original text
-	equw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
-	equs colorYellow, "CONTROLS   ", end
-
-	lda #idleTimeDemo			; reset the idle timeout
-	sta idleCounter
-
-	clc					; return
+; todo
 	rts
+
+	;~ lda #sfxTurnstile			; play sound effect
+	;~ jsr playSound
+
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+
+
+
+	;~ jsr drawString				; draw text
+	;~ bw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
+	;~ equs colorSpecial1, "PRESS ", colorMultiplier1,"UP       ", end
+
+	;~ jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
+
+	;~ tay					; get key scan code
+;~ ;	lda keyScanCodes, y
+
+;~ ;	sta optionKeys + 3			; store up key scan code
+
+	;~ jsr drawString				; position for printing and set color to white
+	;~ bw screenAddr + 2 + 15 * chrColumn + 20 * chrRow
+	;~ equb colorWhite, end
+
+;~ ;	lda keyScanAscii, y			; get ascii chr of key
+
+;~ ;	sta optionKeysAscii + 3			; store in list
+
+	;~ jsr drawChr				; draw it on screen
+
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+
+
+
+	;~ lda #sfxTurnstile			; play sound effect
+	;~ jsr playSound
+
+	;~ jsr drawString				; draw text
+	;~ bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
+	;~ equs colorMultiplier1, "DOWN", end
+
+;~ .mainMenuProcessKeyboardDown
+
+	;~ jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
+
+	;~ tay					; get key scan code
+;~ ;	lda keyScanCodes, y
+
+;~ ;	cmp optionKeys + 3			; if key is same as up then try again
+	;~ beq mainMenuProcessKeyboardDown
+
+;~ ;	sta optionKeys + 2			; store down key scan code
+
+	;~ jsr drawString				; position for printing
+	;~ bw screenAddr + 2 + 16 * chrColumn + 20 * chrRow
+	;~ equb colorWhite, end
+
+;~ ;	lda keyScanAscii, y			; get ascii chr of key
+
+;~ ;	sta optionKeysAscii + 2			; store in list
+
+	;~ jsr drawChr				; draw it on screen
+
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+
+
+
+	;~ lda #sfxTurnstile			; play sound effect
+	;~ jsr playSound
+
+	;~ jsr drawString				; draw text
+	;~ bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
+	;~ equs colorMultiplier1, "LEFT", end
+
+;~ .mainMenuProcessKeyboardLeft
+
+	;~ jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
+
+	;~ tay					; get key scan code
+;~ ;	lda keyScanCodes, y
+
+;~ ;	cmp optionKeys + 3			; if key is same as up then try again
+	;~ beq mainMenuProcessKeyboardLeft
+;~ ;	cmp optionKeys + 2			; if key is same as down then try again
+	;~ beq mainMenuProcessKeyboardLeft
+
+;~ ;	sta optionKeys + 1			; store left key scan code
+
+	;~ jsr drawString				; position for printing
+	;~ bw screenAddr + 2 + 17 * chrColumn + 20 * chrRow
+	;~ equb colorWhite, end
+
+;~ ;	lda keyScanAscii, y			; get ascii chr of key
+
+;~ ;	sta optionKeysAscii + 1			; store in list
+
+	;~ jsr drawChr				; draw it on screen
+
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+
+
+
+	;~ lda #sfxTurnstile			; play sound effect
+	;~ jsr playSound
+
+	;~ jsr drawString				; draw text
+	;~ bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
+	;~ equs colorMultiplier1, "RIGHT", end
+
+;~ .mainMenuProcessKeyboardRight
+
+	;~ jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
+
+	;~ tay					; get key scan code
+;~ ;	lda keyScanCodes, y
+
+;~ ;	cmp optionKeys + 3			; if key is same as up then try again
+	;~ beq mainMenuProcessKeyboardRight
+;~ ;	cmp optionKeys + 2			; if key is same as down then try again
+	;~ beq mainMenuProcessKeyboardRight
+;~ ;	cmp optionKeys + 1			; if key is same as left then try again
+	;~ beq mainMenuProcessKeyboardRight
+
+;~ ;	sta optionKeys + 0			; store right key scan code
+
+	;~ jsr drawString				; position for printing
+	;~ equw screenAddr + 2 + 18 * chrColumn + 20 * chrRow
+	;~ equb colorWhite, end
+
+;~ ;	lda keyScanAscii, y			; get ascii chr of key
+
+;~ ;	sta optionKeysAscii + 0			; store in list
+
+	;~ jsr drawChr				; draw it on screen
+
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+
+
+
+	;~ lda #sfxTurnstile			; play sound effect
+	;~ jsr playSound
+
+	;~ jsr drawString				; restore original text
+	;~ equw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
+	;~ equs colorYellow, "CONTROLS   ", end
+
+	;~ lda #idleTimeDemo			; reset the idle timeout
+	;~ sta idleCounter
+
+	;~ clc					; return
+	;~ rts
 
 
 
@@ -3862,75 +3868,78 @@
 
 .mainMenuDrawText
 
-	jsr drawString
-	equw screenAddr + 2 + 8 + 4 * chrColumn + 7 * chrRow
-	equs colorRed, "UNIVERSAL", colorMagenta, chrCopyright, colorRed, "1981", end
+; todo
+	rts
 
-	jsr drawString
-	equw screenAddr + 2 + 5 * chrColumn + 9 * chrRow
-	equs colorYellow, "LOVEBYTE", colorRed, chrCopyright, colorYellow, "2021", end
+	;~ jsr drawString
+	;~ equw screenAddr + 2 + 8 + 4 * chrColumn + 7 * chrRow
+	;~ equs colorRed, "UNIVERSAL", colorMagenta, chrCopyright, colorRed, "1981", end
 
-	jsr drawString
-	equw screenAddr + 2 + 6 * chrColumn + 10 * chrRow
-	equs colorBlue
-	incbin "output/projectBuild"
-	clear * - 1, *				; remove the 0a terminator byte
-	org * - 1				; at the end of the projectBuild string
-	equb end
+	;~ jsr drawString
+	;~ equw screenAddr + 2 + 5 * chrColumn + 9 * chrRow
+	;~ equs colorYellow, "LOVEBYTE", colorRed, chrCopyright, colorYellow, "2021", end
 
-	jsr drawString
-	equw screenAddr + 2 + 8 + 6 * chrColumn + 12 * chrRow
-	equs colorSkull, "START GAME", end
+	;~ jsr drawString
+	;~ equw screenAddr + 2 + 6 * chrColumn + 10 * chrRow
+	;~ equs colorBlue
+	;~ incbin "output/projectBuild"
+	;~ clear * - 1, *				; remove the 0a terminator byte
+	;~ org * - 1				; at the end of the projectBuild string
+	;~ equb end
 
-.mainMenuDrawTextHighScores
+	;~ jsr drawString
+	;~ equw screenAddr + 2 + 8 + 6 * chrColumn + 12 * chrRow
+	;~ equs colorSkull, "START GAME", end
 
-	jsr drawString
-	equw screenAddr + 2 + 4 * chrColumn + 14 * chrRow
-	equs colorExtra1, "HIGH SCORES", end
+;~ .mainMenuDrawTextHighScores
 
-	jsr drawString
-	equw screenAddr + 2 + 4 * chrColumn + 15 * chrRow
-	equs colorGreen, "LADY BUGS", end
+	;~ jsr drawString
+	;~ equw screenAddr + 2 + 4 * chrColumn + 14 * chrRow
+	;~ equs colorExtra1, "HIGH SCORES", end
 
-	jsr drawString
-	equw screenAddr + 2 + 4 * chrColumn + 16 * chrRow
-	equs colorYellow, "AI.SPEED", end
+	;~ jsr drawString
+	;~ equw screenAddr + 2 + 4 * chrColumn + 15 * chrRow
+	;~ equs colorGreen, "LADY BUGS", end
 
-	jsr drawString
-	equw screenAddr + 2 + 4 * chrColumn + 17 * chrRow
-	equs colorGreen, "AI.SKILL", end
+	;~ jsr drawString
+	;~ equw screenAddr + 2 + 4 * chrColumn + 16 * chrRow
+	;~ equs colorYellow, "AI.SPEED", end
 
-	jsr drawString
-	equw screenAddr + 2 + 4 * chrColumn + 18 * chrRow
-	equs colorYellow, "TIMER VOLUME", end
+	;~ jsr drawString
+	;~ equw screenAddr + 2 + 4 * chrColumn + 17 * chrRow
+	;~ equs colorGreen, "AI.SKILL", end
 
-	jsr drawString
-	equw screenAddr + 2 + 4 * chrColumn + 19 * chrRow
-	equs colorGreen, "SOUND", end
+	;~ jsr drawString
+	;~ equw screenAddr + 2 + 4 * chrColumn + 18 * chrRow
+	;~ equs colorYellow, "TIMER VOLUME", end
 
-	jsr drawString
-	equw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
-	equs colorYellow, "CONTROLS   ", colorWhite, end
+	;~ jsr drawString
+	;~ equw screenAddr + 2 + 4 * chrColumn + 19 * chrRow
+	;~ equs colorGreen, "SOUND", end
 
-;-------------------------------------------------------------------------------------------------------------------------------
+	;~ jsr drawString
+	;~ equw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
+	;~ equs colorYellow, "CONTROLS   ", colorWhite, end
 
-
-	; display the current user defined control keys
-;-------------------------------------------------------------------------------------------------------------------------------
-
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
 
-	ldx #3					; start with up key
+	;~ ; display the current user defined control keys
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-.mainMenuDrawTextKeys				; repeat
 
-;	lda optionKeysAscii, x			; get ascii version of key and display it
-	jsr drawChr
 
-	dex					; until all 4 printed
-	bpl mainMenuDrawTextKeys
+	;~ ldx #3					; start with up key
 
-	rts					; return
+;~ .mainMenuDrawTextKeys				; repeat
+
+;~ ;	lda optionKeysAscii, x			; get ascii version of key and display it
+	;~ jsr drawChr
+
+	;~ dex					; until all 4 printed
+	;~ bpl mainMenuDrawTextKeys
+
+	;~ rts					; return
 
 
 
@@ -3940,74 +3949,77 @@
 
 .mainMenuDrawSettings
 
-	jsr drawString				; draw ladybug lives
-	equw screenAddr + 2 + 18 * chrColumn + 15 * chrRow
-	equb colorWhite, end
-
-	lda settingsLives
-	ora #'0'
-	jsr drawChr
-
-.mainMenuDrawEnemySpeed
-
-	jsr drawString				; draw enemy speed
-	equw screenAddr + 2 + 15 * chrColumn + 16 * chrRow
-	equb end
-
-	lda settionsSpeed
-	jsr mainMenuDrawEnemySetting
-
-.mainMenuDrawEnemySkill
-
-	jsr drawString				; draw enemy Skill
-	equw screenAddr + 2 + 15 * chrColumn + 17 * chrRow
-	equb end
-
-	lda settingsSkill
-	jsr mainMenuDrawEnemySetting
-
-.mainMenuDrawTimerVolume
-
-	jsr drawString				; draw timer volume
-	equw screenAddr + 2 + 18 * chrColumn + 18 * chrRow
-	equb end
-
-;	lda optionTimerVolume
-	ora #'0'
-	jsr drawChr
-
-.mainMeniDrawSound
-
-;	lda optionSound				; read sound option
-
-.mainMenuDrawSoundOff
-
-	bne mainMenuDrawSoundDemoOff		; if sound = 0 (off)
-
-	jsr drawString				; draw " OFF"
-	equw screenAddr + 2 + 15 * chrColumn + 19 * chrRow
-	equs " OFF", end
-
-	jmp playSoundSilence			; mute the sound and return
-
-.mainMenuDrawSoundDemoOff
-
-	cmp #1					; if sound = 1 (on)
-	bne mainMenuDrawSoundDemoOn
-
-	jsr drawString				; draw "  ON" and return
-	equw screenAddr + 2 + 15 * chrColumn + 19 * chrRow
-	equs "  ON", end
-
+; todo
 	rts
 
-.mainMenuDrawSoundDemoOn			; sound = 2 (demo on)
+	;~ jsr drawString				; draw ladybug lives
+	;~ equw screenAddr + 2 + 18 * chrColumn + 15 * chrRow
+	;~ equb colorWhite, end
 
-	jsr drawString				; draw "DEMO" and return
-	equw screenAddr + 2 + 15 * chrColumn + 19 * chrRow
-	equs "DEMO", end
+	;~ lda settingsLives
+	;~ ora #'0'
+	;~ jsr drawChr
 
-	rts
+;~ .mainMenuDrawEnemySpeed
+
+	;~ jsr drawString				; draw enemy speed
+	;~ equw screenAddr + 2 + 15 * chrColumn + 16 * chrRow
+	;~ equb end
+
+	;~ lda settionsSpeed
+	;~ jsr mainMenuDrawEnemySetting
+
+;~ .mainMenuDrawEnemySkill
+
+	;~ jsr drawString				; draw enemy Skill
+	;~ equw screenAddr + 2 + 15 * chrColumn + 17 * chrRow
+	;~ equb end
+
+	;~ lda settingsSkill
+	;~ jsr mainMenuDrawEnemySetting
+
+;~ .mainMenuDrawTimerVolume
+
+	;~ jsr drawString				; draw timer volume
+	;~ equw screenAddr + 2 + 18 * chrColumn + 18 * chrRow
+	;~ equb end
+
+;~ ;	lda optionTimerVolume
+	;~ ora #'0'
+	;~ jsr drawChr
+
+;~ .mainMeniDrawSound
+
+;~ ;	lda optionSound				; read sound option
+
+;~ .mainMenuDrawSoundOff
+
+	;~ bne mainMenuDrawSoundDemoOff		; if sound = 0 (off)
+
+	;~ jsr drawString				; draw " OFF"
+	;~ equw screenAddr + 2 + 15 * chrColumn + 19 * chrRow
+	;~ equs " OFF", end
+
+	;~ jmp playSoundSilence			; mute the sound and return
+
+;~ .mainMenuDrawSoundDemoOff
+
+	;~ cmp #1					; if sound = 1 (on)
+	;~ bne mainMenuDrawSoundDemoOn
+
+	;~ jsr drawString				; draw "  ON" and return
+	;~ equw screenAddr + 2 + 15 * chrColumn + 19 * chrRow
+	;~ equs "  ON", end
+
+	;~ rts
+
+;~ .mainMenuDrawSoundDemoOn			; sound = 2 (demo on)
+
+	;~ jsr drawString				; draw "DEMO" and return
+	;~ equw screenAddr + 2 + 15 * chrColumn + 19 * chrRow
+	;~ equs "DEMO", end
+
+	;~ rts
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; .mainMenuDrawEnemySetting			draw "  EASY", "NORMAL", "  HARD", "INSANE"
@@ -4574,14 +4586,14 @@
 	clc					; print blue '-'
 	lda screenColumnLo, y
 	adc #lo(screenAddr + 2 + 8 + 11 * chrRow + 6 * chrColumn)
-	sta drawChrAddr
+;	sta drawChrAddr
 	lda screenColumnHi, y
 	adc #Hi(screenAddr + 2 + 8 + 11 * chrRow + 6 * chrColumn)
-	sta drawChrAddr + 1
+;	sta drawChrAddr + 1
 	lda #pixelsBlue
 	sta drawChrColor
 	lda #'-'
-	jsr drawChr
+;	jsr drawChr
 
 	lda #sfxObject				; play sound
 	jsr playSound
@@ -4606,15 +4618,15 @@
 	clc					; calculate screen position from text cursor position
 	lda screenColumnLo, y
 	adc #lo(screenAddr + 2 + 8 + 11 * chrRow + 6 * chrColumn)
-	sta drawChrAddr
+;	sta drawChrAddr
 	lda screenColumnHi, y
 	adc #Hi(screenAddr + 2 + 8 + 11 * chrRow + 6 * chrColumn)
-	sta drawChrAddr + 1
+;	sta drawChrAddr + 1
 
 	lda #pixelsWhite			; draw character in white
 	sta drawChrColor
 	lda (highScorePtr), y
-	jsr drawChr
+;	jsr drawChr
 
 	inc nameRegCursorText			; move text cursor forward 1
 
