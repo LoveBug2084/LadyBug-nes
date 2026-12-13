@@ -19,9 +19,9 @@
 ;			A			preserved
 ;			X			preserved
 ;			Y			preserved
-;			vsyncCounter		incremented every vsync (50Hz)
-;			pauseCounter		decremented every 2 * vsync (25Hz)
-;			idleCounter		decremented every 8 * vsync (6.25Hz)
+;			vsyncCounter		incremented on vblank (60Hz)
+;			pauseCounter		decremented on 2*vblank (30Hz)
+;			idleCounter		decremented on 8*vblank (7.5Hz)
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .nmiInterrupt

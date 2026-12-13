@@ -49,7 +49,7 @@
 						; |+-------- Sprite 0 hit flag
 						; +--------- Vblank flag, cleared on read
 
-	ppuOamAddr = &2003			; (write)
+	ppuOamAddr = &2003			; (write) start destination address for sprite data
 	ppuOamData = &2004			; (read/write)
 
 	ppuScroll = &2005			; (write)
@@ -75,7 +75,7 @@
 	ppuOamDma = &4014			; (write)
 						; FEDC BA98
 						; |||| ||||
-						; ++++-++++- High byte of source address
+						; ++++-++++- High byte address of sprite data, write starts 256 byte dma transfer
 
 	apu = &4000				; audio processor
 
