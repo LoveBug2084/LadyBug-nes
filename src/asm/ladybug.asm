@@ -1292,6 +1292,8 @@
 
 ; test code - increment score +99
 
+	jsr random
+
 	lda #99
 	jsr addScore
 
@@ -1744,12 +1746,8 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; x and y delta for the four possible directions
+; x and y delta for the four possible directions
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .moveSpritesDirX
 
@@ -1759,13 +1757,11 @@
 
 	equb -1, 1, 0, 0			; Y up down left right
 
+.mapDir	equb 1, 47, 23, 25, 24			; tileMap offset from top left corner for up, down, left, right, center
+
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; move ladybug and enemies 1 pixel
+; move ladybug and enemies 1 pixel
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .moveSprites
 
@@ -1773,12 +1769,8 @@
 	jsr moveSpritesPixel			; move ladybug and enemies (if they're enabled to move)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; move enemies an extra pixel if required (enemy speed)
+; move enemies an extra pixel if required (enemy speed)
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	clc					; enemy speed fraction counter see if we need to move the enemies another pixel
 	lda enemySpeedCounter
@@ -1792,12 +1784,8 @@
 	ldx #1					; then start at sprite index 1 (enemies) and move them again (if they're enabled to move)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; move sprites
+; move sprites
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .moveSpritesPixel
 
@@ -1807,15 +1795,11 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .moveSpritesLoop
 
 	ldx moveSpritesIndex			; get current sprite index
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .moveSpritesIsLadybugEnabled
 
@@ -1827,8 +1811,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .moveSpritesIsEnemyEnabled
 
 	lda pauseEnemy				; else if enemies are paused then skip them all
@@ -1836,8 +1818,6 @@
 	jmp moveSpritesExit
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .moveSpritesGetDirection
 
@@ -1849,8 +1829,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .moveSpritesDirection
 
 	jsr moveSpritesStep			; update sprite 1 step
@@ -1860,13 +1838,9 @@
 	jmp moveSpritesNext
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; check for enemy collision with ladybug
-	; abs(ladybugx - enemyx) + abs(ladybugy - enemyy) < collisionRange
+; check for enemy collision with ladybug
+; abs(ladybugx - enemyx) + abs(ladybugy - enemyy) < collisionRange
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .moveSpritesCollision
 
@@ -1907,12 +1881,8 @@
 	jmp ladybugKill				; then ladybug and enemy have collided so kill ladybug and exit
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; check if enemy is exactly aligned with grid
+; check if enemy is exactly aligned with grid
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .moveSpritesCheckAlignmentX
 
@@ -1935,12 +1905,8 @@
 	jsr spriteToAddr			; enemy sprite is grid aligned so convert sprite XY to tileMapAddr
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; check if enemy hit a skull
+; check if enemy hit a skull
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .moveSpritesCheckSkull
 
@@ -1950,12 +1916,8 @@
 	bne moveSpritesEnemyAi
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; enemy hit a skull so remove skull from map, remove skull from screen, kill enemy, spawn new enemy in center box (if its empty)
+; enemy hit a skull so remove skull from map, remove skull from screen, kill enemy, spawn new enemy in center box (if its empty)
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .moveSpritesKillEnemy
 
@@ -1978,8 +1940,6 @@
 	jsr enemySpawn				; spawn new enemy in center box (if its empty)
 
 	jmp moveSpritesNext			; skip to next sprite
-
-
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; enemy ai
@@ -2137,10 +2097,6 @@
 .moveSpritesExit
 
 	rts					; return
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.mapDir	equb 1, 47, 23, 25, 24	; tileMap offset from top left corner for up, down, left, right, center
 
 
 
@@ -6560,12 +6516,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; return if ladybug is paused or entry animation is enabled
+; return if ladybug is paused or entry animation is enabled
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdate
 
@@ -6580,12 +6532,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	rts
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; initialize everything needed for direction, gridlock and tile tests
+; initialize everything needed for direction, gridlock and tile tests
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateInit
 
@@ -6622,12 +6570,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	jsr checkForObject			; check for object under ladybug (dot/heart/letter/skull) and do required action (multiplier/highlight/points/death)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; check inputs and store selected directions
+; check inputs and store selected directions
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateInput
 
@@ -6635,15 +6579,11 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .ladybugUpdateInputStart
 
 	lsr playerInput				; discard start/fire input
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateInputLeft
 
@@ -6666,8 +6606,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .ladybugUpdateInputDown
 
 	lsr playerInput				; get down input
@@ -6688,8 +6626,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 	sta ladybugUpdateNewDirX
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateInputUp
 
@@ -6712,8 +6648,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .ladybugUpdateInputRight
 
 	lsr playerInput				; get right input
@@ -6734,12 +6668,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	sta ladybugUpdateNewDirY
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; check if ladybug is off or on grid
+; check if ladybug is off or on grid
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateCheckGrid
 
@@ -6748,12 +6678,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	beq ladybugUpdateOnGrid
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; off grid check for horizontal
+; off grid check for horizontal
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateOffGridX
 
@@ -6762,12 +6688,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	bpl ladybugUpdateNewDirection
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; off grid check for vertical
+; off grid check for vertical
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateOffGridY
 
@@ -6777,12 +6699,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	; continue down to set new direction
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; set ladybug new direction combined with original blanking
+; set ladybug new direction combined with original blanking
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateNewDirection
 
@@ -6796,29 +6714,19 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .ladybugUpdateExit
 
 	rts					; return
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; on grid handle path tiles, turnstiles and direction. if two directions selected then choose the one that isnt the original direction
+; on grid handle path tiles, turnstiles and direction. if two directions selected then choose the one that isnt the original direction
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateOnGrid
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; on grid check horizontal
+; on grid check horizontal
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateOnGridX
 
@@ -6834,12 +6742,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	sta ladybugUpdateTileX
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; on grid check vertical
+; on grid check vertical
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateOnGridY
 
@@ -6855,12 +6759,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	sta ladybugUpdateTileY
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; if two directions were pressed at the junction and both tiles are valid then choose direction thats not the current direction
+; if two directions were pressed at the junction and both tiles are valid then choose direction thats not the current direction
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateCheckDualTile
 
@@ -6874,8 +6774,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .ladybugUpdateCheckDualTileX
 
 	lda ladybugUpdateNewDirX		; remove x direction if its the same as the current direction
@@ -6887,8 +6785,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .ladybugUpdateCheckDualTileY
 
 	lda ladybugUpdateNewDirY		; remove y direction if its the same as the current direction
@@ -6899,12 +6795,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	sta ladybugUpdateTileY
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; check if we can use x direction
+; check if we can use x direction
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateCheckTileX
 
@@ -6920,12 +6812,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	jmp ladybugUpdateTurnstile		; and check if turnstile push required
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; check if we can use y direction
+; check if we can use y direction
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateCheckTileY
 
@@ -6943,12 +6831,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; check if tile is a turnstile and if it is then push it in the required direction
+; check if tile is a turnstile and if it is then push it in the required direction
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateTurnstile
 
@@ -6975,12 +6859,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	iny					; remaining tile must be right, y = 3 (right)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; push the turnstile in the required direction (rewrite background tile buffer and setup screen address for drawing (handled in gameloop))
+; push the turnstile in the required direction (rewrite background tile buffer and setup screen address for drawing (handled in gameloop))
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateTurnstilePush
 
@@ -7013,12 +6893,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	bne ladybugUpdateTurnstileHorizontal
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; vertical turnstile
+; vertical turnstile
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateTurnstileVertical
 
@@ -7046,12 +6922,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	beq ladybugUpdateTurnstileExit		; (beq used as branch always)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; horizontal turnstile
+; horizontal turnstile
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateTurnstileHorizontal
 
@@ -7079,12 +6951,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	; continue down to ladybugUpdateTurnstileExit
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; play the turnstile sound and exit
+; play the turnstile sound and exit
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateTurnstileExit
 
@@ -7092,8 +6960,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 	jmp playSound
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateTurnstileX
 
@@ -7104,12 +6970,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	equb 0,0,-8,-8,0,0,8,8,8,-8,0,0,8,-8,0,0
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; ladybugUpdateCheckPath
+; ladybugUpdateCheckPath
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugUpdateCheckPath
 

@@ -17,16 +17,20 @@ echo
 # build supporting code
 #-----------------------
 
-echo "Building png2unique, png2bin"
+echo "Building tools"
 echo
 
-compileIfChanged() {
+# only compile if c source or header files have changed
+hashCompile() {
     local source="$1"
     local output="$2"
     local checksum="${source}.md5"
 
+    local deps
+    deps=$(gcc -MM "$source" | tr '\\' ' ' | tr ' ' '\n' | grep -E '\.(c|h)$' | sort -u)
+
     local current_md5
-    current_md5=$(md5sum "$source" | cut -d ' ' -f 1)
+    current_md5=$(echo "$deps" | xargs md5sum | md5sum | cut -d ' ' -f 1)
 
     local previous_md5=""
     if [[ -f "$checksum" ]]; then
@@ -42,8 +46,10 @@ compileIfChanged() {
     fi
 }
 
-compileIfChanged c/png2bin.c tools/png2bin
-compileIfChanged c/png2unique.c tools/png2unique
+hashCompile c/png2bin.c tools/png2bin
+hashCompile c/png2unique.c tools/png2unique
+hashCompile c/arcadechr2png.c tools/arcadechr2png
+hashCompile c/arcadespr2png.c tools/arcadespr2png
 echo
 
 #--------------------------------

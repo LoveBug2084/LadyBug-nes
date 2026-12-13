@@ -351,15 +351,35 @@
 	equb &B8
 	equb &B9
 	equb &BA
-	equb &B9
+	equb &FF
 
 	equb &BB
-	equb &B9
 	equb &BC
 	equb &BD
-
 	equb &BE
-	equb &FF
+
+	equb &BF
+	equb &C0
+	equb &C1
+	equb &C2
+
+	equb &C3
+	equb &C4
+	equb &C5
+	equb &C6
+
+	equb &C7
+	equb &C8
+	equb &C9
+	equb &CA
+
+	equb &CB
+	equb &CC
+	equb &CD
+	equb &CE
+
+	equb &CF
+	equb &D0
 	equb &FF
 	equb &FF
 

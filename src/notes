@@ -1,0 +1,166 @@
+-------------------
+various draft ideas
+-------------------
+
+each sprite consists of four 8x8 tile sprites
+
+ladybug and enemies can mostly be horizontally or vertically mirrored saving tiles
+
+sprite assignment
+
+0 ladybug main character
+1 enemy
+2 enemy
+3 enemy
+4 enemy
+5 ladybug lower info panel next to lives counter
+6 vegetable/diamond lower info panel next to bonus item score
+7 object points
+8 center bonus item/bonus item score
+
+
+; ============================================================
+; oam_rotate.asm
+; Rotating OAM write order to mitigate 8-sprite-per-scanline limit
+; Assemble: ca65 oam_rotate.asm -o oam_rotate.o
+; Link:     ld65 -C nes.cfg oam_rotate.o -o oam_rotate.nes
+; ============================================================
+
+.segment "HEADER"
+    .byte "NES", $1A
+    .byte 2              ; 2 x 16KB PRG
+    .byte 1              ; 1 x 8KB CHR
+    .byte $00, $00
+
+.segment "ZEROPAGE"
+OAM_BUF:    .res 256     ; shadow OAM in RAM
+OAM_OFFSET: .res 1       ; rotation offset, multiple of 4
+FRAME:      .res 1
+
+.segment "CODE"
+
+; --- PPU registers ---
+PPUCTRL   = $2000
+PPUMASK   = $2001
+PPUSTATUS = $2002
+OAMADDR   = $2003
+OAMDATA   = $2004
+PPUADDR   = $2006
+PPUDATA   = $2007
+OAMDMA    = $4014
+
+; ------------------------------------------------------------
+; RESET
+; ------------------------------------------------------------
+reset:
+    sei
+    cld
+    ldx #$FF
+    txs
+    inx
+    stx PPUCTRL
+    stx PPUMASK
+    stx PPUADDR
+    stx PPUADDR
+    stx OAMADDR
+
+    ; clear OAM shadow
+    ldx #0
+    lda #$F0
+:
+    sta OAM_BUF, x
+    inx
+    bne :-
+
+    ; init rotation offset and frame counter
+    lda #0
+    sta OAM_OFFSET
+    sta FRAME
+
+    ; enable NMI
+    lda #%10000000
+    sta PPUCTRL
+
+forever:
+    jmp forever
+
+; ------------------------------------------------------------
+; NMI: runs every VBlank
+; ------------------------------------------------------------
+nmi:
+    pha
+    txa
+    pha
+    tya
+    pha
+
+    ; 1) rotate the OAM offset (advance by 39 sprites = 156 bytes)
+    lda OAM_OFFSET
+    clc
+    adc #156
+    and #$FC            ; keep 4-byte aligned
+    sta OAM_OFFSET
+
+    ; 2) write the sprite table into the shadow buffer with rotation
+    jsr build_oam
+
+    ; 3) reset OAMADDR to $00 then DMA the whole page
+    lda #0
+    sta OAMADDR
+    lda #>OAM_BUF
+    sta OAMDMA
+
+    ; 4) scroll to 0, enable sprites + background
+    lda #0
+    sta PPUCTRL
+    sta PPUMASK
+    lda #%10000000
+    sta PPUCTRL
+    lda #%00011110
+    sta PPUMASK
+
+    inc FRAME
+
+    pla
+    tay
+    pla
+    tax
+    pla
+    rti
+
+; ------------------------------------------------------------
+; build_oam: write sprite definitions into OAM_BUF starting at
+; OAM_OFFSET, wrapping at 256. Source table: SpriteTable.
+; Each entry: Y, Tile, Attr, X
+; ------------------------------------------------------------
+SPRITE_COUNT = 24        ; number of sprites we want to display
+
+build_oam:
+    ldx OAM_OFFSET       ; destination index in OAM_BUF
+    ldy #0               ; source index in SpriteTable
+    cpy #SPRITE_COUNT
+    beq @done
+@loop:
+    lda SpriteTable+0, y
+    sta OAM_BUF, x
+    inx
+    lda SpriteTable+1, y
+    sta OAM_BUF, x
+    inx
+    lda SpriteTable+2, y
+    sta OAM_BUF, x
+    inx
+    lda SpriteTable+3, y
+    sta OAM_BUF, x
+    inx
+    ; X wraps automatically in 8-bit
+    tya
+    clc
+    adc #4
+    tay
+    cpy #SPRITE_COUNT*4
+    bne @loop
+@done:
+    rts
+
+

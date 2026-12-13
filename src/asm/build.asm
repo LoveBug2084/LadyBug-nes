@@ -28,6 +28,11 @@
 	include "asm/initMemory.asm"		; first run (cold boot) initialize memory to sensible values
 	include "asm/initScreen.asm"		; initialize palette, hide all sprites, clear the name tables
 
+; test code - sprite tile lookup
+.spriteTileTable
+	include "img/sprite.asm"		; test code - sprite
+; test code end
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .programEnd					; end of program
