@@ -1030,12 +1030,15 @@
 	lda #centerCucumber			; start with a cucumber at 1000 points
 	sta centerImage
 	lda #10
+	sta centerScoreDraw
+	lda #1
+	sta centerScore + 1
+	lda #0
 	sta centerScore
 
-	lda #0					; no shield at start, ladybug is vulnerable to skulls
-	sta shield
+	sta shield				; shield = 0, ladybug is vulnerable to skulls
 
-	sta score + 0				; zero the player score
+	sta score + 0				; player score = 0
 	sta score + 1
 	sta score + 2
 
@@ -1140,7 +1143,7 @@
 
 	jsr initScreen				; init color palette,hide sprites,clear pattern table,fill attribute table with 0
 
-	jsr drawPlayfieldUpper			; display the upper playfield bonus letters and multipliers
+	jsr drawUpperInfo			; display the upper playfield bonus letters and multipliers
 
 	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
 	sta ppuCtrl
@@ -1175,13 +1178,20 @@
 
 .gameNew
 
+; test code - enable demo mode so that we get a random level
+
+	lda #&ff
+	sta demoMode
+
+; test code end
+
 	jsr initGameLevel			; setup game level 1 for normal game or random for demo game
 
 	jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
 
-	jsr drawPlayfieldUpperBonus		; update the upper bonus top panel
+	jsr drawUpperInfoBonus		; update the upper bonus top panel
 
-	jsr drawPlayfieldLower			; draw playfield lower section (info panel)
+	jsr drawLowerInfo			; draw playfield lower section (info panel)
 
 	;~ jsr instructions			; display the game instructions and wait for return or esc to be pressed (if demo mode it returns carry set)
 	;~ bcc gameIntroScreen			; if esc was pressed then return to intro
@@ -1197,9 +1207,9 @@
 
 	jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
 
-	jsr drawPlayfieldUpperBonus		; update the upper bonus top panel (multipliers are cleared for new round)
+	jsr drawUpperInfoBonus		; update the upper bonus top panel (multipliers are cleared for new round)
 
-	jsr drawPlayfieldLower			; draw playfield lower section (info panel)
+	jsr drawLowerInfo			; draw playfield lower section (info panel)
 
 	;~ jsr drawLevelIntro			; draw the level intro screen showing information about current level
 
@@ -1218,7 +1228,7 @@
 
 .gameLevelContinue
 
-	jsr drawPlayfieldLowerLives		; update the lives value on screen
+	jsr drawLowerInfoLives		; update the lives value on screen
 
 	jsr initSprites				; disable all sprites and mark all erased
 
@@ -2270,7 +2280,7 @@
 ; levelAdvance
 ;-------------------------------------------------------------------------------------------------------------------------------
 ;						if level < 99 then level += 1
-;						if centerScore < 950 then centerScore += 50
+;						if centerScoreDraw < 95 then centerScoreDraw += 5 , centerScore += 50
 ;						vegetableImage = vegetableImage + 1
 ;						if vegetableImage >= horseradish + 1 then vegetableImage = cucumber
 ;						mazeMap = mazeMap + 1
@@ -2292,25 +2302,25 @@
 
 .levelAdvanceCenterScore
 
-	sec					; if centerScore < 950 then add 50
-	lda #50
-	sbc centerScore + 0
-	lda #9
-	sbc centerScore + 1
+	lda centerScoreDraw			; if centerScoreDraw < 95
+	cmp #95
 	bcs levelAdvanceVegetableImage
 	
-	clc
+	adc #5					; then centerScoreDraw += 5, centerScore += 50
+	sta centerScoreDraw
+
 	lda #50
-	adc centerScore + 0
+	adc centerScore
 	cmp #100
 	bcc levelAdvanceCenterScoreStore
 	sbc #100
 
 .levelAdvanceCenterScoreStore
 
-	sta centerScore + 0
-	bcc levelAdvanceVegetableImage
-	inc centerScore + 1
+	sta centerScore
+	lda #0
+	adc centerScore + 1
+	sta centerScore + 1
 
 .levelAdvanceVegetableImage
 
@@ -3488,7 +3498,7 @@
 	lda settingsLives			; lives = optionLadybugLives (update the game lives value from the new settingsLives value)
 	sta lives
 
-	jsr drawPlayfieldLowerLives		; draw the updated lives value in the lower playfield
+	jsr drawLowerInfoLives		; draw the updated lives value in the lower playfield
 
 	clc					; return false
 	rts
@@ -4865,7 +4875,7 @@
 
 	jsr levelAdvance			; advance game to next level
 
-	jsr addScoreDiamond			; add the diamond bonus score (bcd)
+	jsr addScoreDiamond			; add the diamond bonus score
 
 	lda #0					; disable the possibiliy of getting a diamond after this
 	sta bonusDiamondEnable
@@ -4894,7 +4904,7 @@
 
 	jsr drawBonusScreen			; draw the special bonus screen
 
-	jsr addScoreSpecial			; add the special bonus score (bcd)
+	jsr addScoreSpecial			; add the special bonus score
 
 	sed					; bcd mode
 
@@ -6242,7 +6252,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	lda objectMode				; if object mode is blue then update the multiplier
 	bne checkForObjectScore
 
-	jsr drawPlayfieldUpperBonus		; update playfield upper to show the multiplier changes
+	jsr drawUpperInfoBonus		; update playfield upper to show the multiplier changes
 
 	inc scoreMultiplier			; inc the score multiplier
 
@@ -6273,7 +6283,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	lda #0					; then disable the diamond bonus
 	sta bonusDiamondEnable
 
-	jsr drawPlayfieldLowerDiamond		; and remove it from the lower playfield
+	jsr drawLowerInfoDiamond		; and remove it from the lower playfield
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; display the object score at the object location
@@ -6367,7 +6377,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .checkForObjectLetterUpdate
 
-	jsr drawPlayfieldUpperBonus		; update upper bonus display
+	jsr drawUpperInfoBonus		; update upper bonus display
 
 	jmp checkForObjectScore			; add the object score and return
 
@@ -6474,7 +6484,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	sta bonusDiamondEnable			; remove the possibility of getting a diamond bonus
 
-	jsr drawPlayfieldLowerDiamond		; remove diamond from lower playfield
+	jsr drawLowerInfoDiamond		; remove diamond from lower playfield
 
 	lda #centerBoxX				; erase center box (remove vegetable or diamond)
 	sta drawSpriteX
@@ -7083,7 +7093,7 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 	lda highScoreTable + 2
 	sta highScore + 2
 
-	jmp drawPlayfieldLower			; display it and return
+	jmp drawLowerInfo			; display it and return
 
 
 

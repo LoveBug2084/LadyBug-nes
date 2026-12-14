@@ -110,7 +110,7 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawPlayfieldLowerDiamond			draw a diamond image (if enabled) or a blank image
+; drawLowerInfoDiamond			draw a diamond image (if enabled) or a blank image
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -121,7 +121,7 @@
 ; workspace		none
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawPlayfieldLowerDiamond
+.drawLowerInfoDiamond
 
 ; todo
 
@@ -152,11 +152,11 @@
 	;~ sta drawSpriteImg
 
 	;~ lda bonusDiamondEnable			; if diamond bonus not enabled
-	;~ bne drawPlayfieldLowerDiamondExit
+	;~ bne drawLowerInfoDiamondExit
 
 	;~ inc drawSpriteImg			; then set sprite image to blank
 
-;~ .drawPlayfieldLowerDiamondExit
+;~ .drawLowerInfoDiamondExit
 
 ;~ ;	jmp drawSpriteGetAddr			; draw the diamond/blank image and return
 
@@ -548,7 +548,7 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawPlayfieldUpper				draws the boxes that surround the special, extra and multiplier
+; drawUpperInfo				draws the boxes that surround the special, extra and multiplier
 ;						followed by the actual bonus bit tiles
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
@@ -563,7 +563,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawPlayfieldUpper
+.drawUpperInfo
 
 	jsr drawString				; set screen address for top boxes
 	bw screenAddr + 2 * chrRow
@@ -587,12 +587,12 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	equb mapTileBonusCP
 	equb end
 
-	; contine to drawPlayfieldUpperBonus
+	; contine to drawUpperInfoBonus
 
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawPlayfieldUpperBonus			draws the bonus letters and multipliers in the correct colors from bonusBits flags
+; drawUpperInfoBonus			draws the bonus letters and multipliers in the correct colors from bonusBits flags
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -603,10 +603,10 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ; workspace		bonusBitsCopy		copy of bonus bits while processing letter colors
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawPlayfieldUpperBonus
+.drawUpperInfoBonus
 
-	stx drawPlayfieldUpperBonusSaveX	; preserve registers
-	sty drawPlayfieldUpperBonusSaveY
+	stx drawUpperInfoBonusSaveX	; preserve registers
+	sty drawUpperInfoBonusSaveY
 
 	lda bonusBits + 0			; copy bonus bits (shifting everything left one bit to drop the unused bit 15)
 	asl a
@@ -634,7 +634,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	ldx #0					; index 0 for special
 	ldy #7					; 7 letters
-	jsr drawPlayfieldUpperText		; draw letters for bonus bits in special
+	jsr drawUpperInfoText		; draw letters for bonus bits in special
 
 	lda ppuData				; skip one chr position
 
@@ -643,13 +643,13 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	ldy #5					; 5 letters
-	jsr drawPlayfieldUpperText		; draw letters for bonus bits in extra
+	jsr drawUpperInfoText		; draw letters for bonus bits in extra
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; draw the Multiplier tiles
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawPlayfieldUpperBonusMultiplier
+.drawUpperInfoBonusMultiplier
 
 ; test code set multiplier to random value 0 - 3
 	jsr random
@@ -664,44 +664,44 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	ldy #0					; check the multiplier starting at 0 and ending at 3
 
-.drawPlayfieldUpperBonusMultiplierLoop
+.drawUpperInfoBonusMultiplierLoop
 
 	tya					; get multiplier value (0-3)
 	clc
 	adc #mapTileBonusY1			; if this is the current multiplier then display multiplier number highlighted
 	cpy scoreMultiplier
-	beq drawPlayfieldUpperBonusMultiplierTile
+	beq drawUpperInfoBonusMultiplierTile
 	tya					; else display it in cyan
 	clc
 	adc #mapTileBonusC1
 
-.drawPlayfieldUpperBonusMultiplierTile
+.drawUpperInfoBonusMultiplierTile
 
 	sta ppuData
 
 	lda ppuData				; advance screen position 1 character
 
-.drawPlayfieldUpperBonusMultiplierNext
+.drawUpperInfoBonusMultiplierNext
 
 	iny					; next digit
 
 	cpy #4					; until all 4 done
-	bne drawPlayfieldUpperBonusMultiplierLoop
+	bne drawUpperInfoBonusMultiplierLoop
 
 	rts
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawPlayfieldUpperText			draw the illuminated/non-illuminated SPECIAL and EXTRA tiles
+; drawUpperInfoText			draw the illuminated/non-illuminated SPECIAL and EXTRA tiles
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawPlayfieldUpperText
+.drawUpperInfoText
 
 	lda upperBonusText1, x			; choose text chr from table
 	bit bonusBitsCopy + 1
-	bmi drawPlayfieldUpperTextChr
+	bmi drawUpperInfoTextChr
 	lda upperBonusText0, x
 
-.drawPlayfieldUpperTextChr
+.drawUpperInfoTextChr
 
 	sta ppuData				; write chr to screen
 
@@ -710,7 +710,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	inx					; next letter
 	dey
-	bne drawPlayfieldUpperText
+	bne drawUpperInfoText
 
 	rts					; return
 
@@ -729,7 +729,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawPlayfieldLower				draws the bottom info panel showing
+; drawLowerInfo				draws the bottom info panel showing
 ;
 ;						ladybug sprite
 ;						2 digit lives value (no leading zero blanking)
@@ -748,7 +748,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;			Y			destroyed
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawPlayfieldLower
+.drawLowerInfo
 
 ; test code - a quick and dirty and extremely inefficient way to place a sprite !!!
 
@@ -782,10 +782,9 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 ; test code end
 
+	jsr drawLowerInfoLives			; disable leading zero blanking and draw 2 digit lives value
 
-	jsr drawPlayfieldLowerLives		; draw 2 digit lives value
-
-	;~ jsr drawPlayfieldLowerDiamond			; draw a diamond if enabled else draw a space (see loader.asm)
+	;~ jsr drawLowerInfoDiamond			; draw a diamond if enabled else draw a space (see loader.asm)
 
 	;~ lda #34						; draw vegetable image to the right of ladybug
 	;~ sta drawSpriteX
@@ -794,29 +793,29 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	;~ jsr drawBonusItemVegetable
 
+						; leading zero blanking already disabled from drawing the lives
+
 	jsr drawString				; position just to the right of the bonus item
 	bw screenAddr + 6 + 27 * chrRow
 	equb end
 
-	lda centerScore				; draw 2 digit vegetable score value (no need to disable leading zero blanking, value >= &10)
+	lda centerScoreDraw			; draw 2 digit center score value + 00
 	jsr drawDec
-
-	lda #&00				; draw 2 digit 00
+	lda #0
 	jsr drawDec
 
 	jsr drawString				; position for the level
 	bw screenAddr + 11 + 27 * chrRow
 	equb "L", end
 
-	lda #255				; disable leading zero blanking
-	sta drawDigitBlanking
+						; leading zero blanking already disabled
 
 	lda level				; draw 2 digits level number
 	jsr drawDec
 
-	jsr drawScore				; draw score
+	jsr drawScore				; enable leading zero blanking and draw score
 
-	jsr drawHighScore			; draw high score
+	jsr drawHighScore			; enable leading zero blanking and draw high score
 
 	; continue down to draw demo mode or highscore name
 
@@ -859,7 +858,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawPlayfieldLowerLives			; draw lives value
+; drawLowerInfoLives			; draw lives value
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -868,14 +867,14 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;			Y			preserved
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawPlayfieldLowerLives
+.drawLowerInfoLives
 
 	lda #>(screenAddr + 2 + 27 * chrRow)	; position just to the right of the ladybug in the lower info pane;
 	sta ppuAddr
 	lda #<(screenAddr + 2 + 27 * chrRow)
 	sta ppuAddr
 
-	lda #255				; disable leading zero blanking
+	lda #&ff				; disable leading zero blanking
 	sta drawDigitBlanking
 
 	lda lives				; draw 2 digit lives value

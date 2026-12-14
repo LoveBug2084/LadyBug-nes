@@ -21,6 +21,10 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .warmBoot		equw magicNumber	; these values indicate a warm boot which means do not initialize the prng
+.level			equb 1			; game level initialize here for main menu first run
+.centerScore		equb 1, 0
+.centerScoreDraw	equb 10
+.centerImage		equb centerCucumber	; center object image number for current level, initialize here for main menu first run
 .bonusBits		equw 0			; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
 .drawDigitBlanking	equb 0			; leading zero blanking flag when = 0
 .spritesImgFrameCounter	equb 1			; timer for sprite animation (spritesAnimationSpeed)
@@ -47,12 +51,9 @@
 ; end of initialized variables
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.score			skip 3			; player score (BCD) last digit always 0 and not stored
-.highScore		skip 3			; highest score (BCD) last digit always 0 and not stored
+.score			skip 3			; player score last digit always 0 and not stored
+.highScore		skip 3			; highest score last digit always 0 and not stored
 .lives			skip 1			; number of lives
-.level			skip 1			; game level (BCD), initialize here for main menu first run
-.centerImage		skip 1			; center object image number for current level, initialize here for main menu first run
-.centerScore		skip 1			; vegetable score value (bcd), initialize here for main menu first run
 
 .redrawSpritesImgDir	equb 0			; up	image offset
 			equb 255		; down	special marker for draw vflipped
@@ -133,9 +134,9 @@
 
 .checkForObjectSaveX	skip 1			; preserve register
 
-.drawPlayfieldUpperBonusSaveX
+.drawUpperInfoBonusSaveX
 			skip 1			; preserve register
-.drawPlayfieldUpperBonusSaveY
+.drawUpperInfoBonusSaveY
 			skip 1			; preserve register
 
 .drawPlayfieldMiddleRead
