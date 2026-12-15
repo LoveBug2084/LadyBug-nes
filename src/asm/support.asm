@@ -26,27 +26,25 @@ endmacro
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; cnrom						select character rom bank and prevent bus conflict
+; selectBank					select character rom bank and prevent bus conflict
 ;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	A			animation frame number 0,1,2,3 which is converted to 0,1,2,1 bank number
+; entry parameters	X			bank number 0-3
 ;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			preserved
-;			X			destroyed
+; exit			A			destroyed
+;			X			preserved
 ;			Y			preserved
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.cnromTable
+.selectBankTable
 
-	equb 0,1,2,1
+	equb 0,1,2,3
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.cnrom
+.selectBank
 
-	tax					; get bank number from table
-	lda cnromTable, x			; get animation frame 0,1,2,1 from table
-
-	sta cnromTable, x			; store bank number (prevents bus conflict)
+	txa
+	sta selectBankTable, x			; select chr bank and prevent bus conflict
 
 	rts					; return
 

@@ -1356,8 +1356,8 @@
 
 ; test code - use animation frame number as cnrom bank
 
-	lda spritesImgFrame
-	jsr cnrom
+	ldx spritesImgFrame
+	jsr selectBank
 
 ; test code end
 
@@ -2439,7 +2439,7 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; animationFrameUpdate				; update the sprite animation frame timer and frame number
+; animationFrameUpdate				update the sprite animation frame timer and frame number
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .animationFrameUpdate
@@ -2450,10 +2450,10 @@
 	lda #spritesAnimationTime		; then reset animation timer
 	sta spritesImgFrameCounter
 
-	dec spritesImgFrame			; animation frame -= 1
-	bpl animationFrameUpdateExit		; if animation frame < 0
-
-	lda #3					; then animation frame = 3
+	lda spritesImgFrame			; spritesImgFrame += 1
+	clc
+	adc #1
+	and #3					; limit value to 0,1,2,3
 	sta spritesImgFrame
 
 .animationFrameUpdateExit
