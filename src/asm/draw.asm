@@ -110,7 +110,7 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawLowerInfoDiamond			draw a diamond image (if enabled) or a blank image
+; drawLowerInfoDiamond				draw a diamond image (if enabled) or a blank image
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -729,7 +729,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawLowerInfo				draws the bottom info panel showing
+; drawLowerInfo					draws the lower info panel showing
 ;
 ;						ladybug sprite
 ;						2 digit lives value (no leading zero blanking)
@@ -739,7 +739,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;						7 digit score (with leading zero blanking)
 ;						7 digit highScore (with leading zero blanking)
 ;						then continue through to the next function to draw highScore name or game over (during demo game)
-;						bonus object/score will be either a vegetable and vegetable score or
+;						bonus object/score will be either a vegetable and vegetable score or a diamond with 4 hearts replacing the score
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -759,17 +759,18 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	sta spriteTable + 8
 	sta spriteTable + 12
 
-	lda #4					; index
+	lda #12					; index
 	sta spriteTable + 1
-	sta spriteTable + 9
-	lda #5
+	lda #13
 	sta spriteTable + 5
+	lda #14
+	sta spriteTable + 9
+	lda #15
 	sta spriteTable + 13
 
 	lda #0					; attributes
 	sta spriteTable + 2
 	sta spriteTable + 6
-	lda #128
 	sta spriteTable + 10
 	sta spriteTable + 14
 

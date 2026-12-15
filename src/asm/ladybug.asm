@@ -1354,6 +1354,13 @@
 
 	jsr animationFrameUpdate		; update the sprite animation frame number
 
+; test code - use animation frame number as cnrom bank
+
+	lda spritesImgFrame
+	jsr cnrom
+
+; test code end
+
 	;~ jsr drawScore				; draw a single score digit, move to next score digit ready for next time around
 
 	;~ jsr inputScan				; read keyboard input and joystick (if enabled)
@@ -2305,7 +2312,7 @@
 	lda centerScoreDraw			; if centerScoreDraw < 95
 	cmp #95
 	bcs levelAdvanceVegetableImage
-	
+
 	adc #5					; then centerScoreDraw += 5, centerScore += 50
 	sta centerScoreDraw
 
@@ -2573,7 +2580,7 @@
 	lda #sfxObject				; play object sound effect
 	jsr playSound
 
-	lda #idleTimeDemo			; reset the idle timeout
+	lda #idleTimeMainMenu			; reset the idle timeout
 	sta idleCounter
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -3150,7 +3157,7 @@
 
 	beq mainMenuWaitPress			; until player input
 
-	lda #idleTimeDemo				; reset the idle timeout
+	lda #idleTimeMainMenu			; reset the idle timeout
 	sta idleCounter
 
 	jsr mainMenuProcess			; process the key/joystick pressed option

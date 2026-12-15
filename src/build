@@ -50,6 +50,7 @@ hashCompile c/png2bin.c tools/png2bin
 hashCompile c/png2unique.c tools/png2unique
 hashCompile c/arcadechr2png.c tools/arcadechr2png
 hashCompile c/arcadespr2png.c tools/arcadespr2png
+hashCompile c/pngsprite2bin.c tools/pngsprite2bin
 echo
 
 #--------------------------------
@@ -59,24 +60,41 @@ echo
 echo "Converting images"
 echo
 
-tools/png2unique "img/sprite-sheet.png" "img/sprite.png" "img/sprite.asm"
-tools/png2bin "img/sprite.png" "img/sprite.bin"
-tools/png2bin "img/background.png" "img/background.bin"
+
+#tools/png2unique "img/sprite-sheet.png" "img/sprite.png" "img/sprite.asm"
+#tools/png2bin "img/sprite.png" "img/sprite.bin"
+tools/pngsprite2bin "img/sprite0.png" "img/sprite0.bin"
+tools/pngsprite2bin "img/sprite1.png" "img/sprite1.bin"
+tools/pngsprite2bin "img/sprite2.png" "img/sprite2.bin"
+tools/pngsprite2bin "img/sprite3.png" "img/sprite3.bin"
+tools/png2bin "img/background0.png" "img/background0.bin"
+tools/png2bin "img/background1.png" "img/background1.bin"
+tools/png2bin "img/background2.png" "img/background2.bin"
+tools/png2bin "img/background3.png" "img/background3.bin"
 echo
 
-#---------------
-# build project
-#---------------
+#--------------------
+# build project code
+#--------------------
 
-echo "Building project"
+echo "Building project code"
 echo
 
 beebasm -S projectName="$(<projectName).nes" -v -i asm/build.asm -dd -labels output/projectLabels >output/projectListing
 echo
 
-#--------------------------------------------------
+#--------------------
+# appending graphics
+#--------------------
+
+echo "Appending graphics"
+echo
+
+cat "img/sprite0.bin" "img/background0.bin" "img/sprite1.bin" "img/background1.bin" "img/sprite2.bin" "img/background2.bin" "img/sprite3.bin" "img/background3.bin" >> "$(<projectName).nes"
+
+#----------------------------------------
 # update README.md with new build number
-# --------------------------------------------------
+#----------------------------------------
 
 echo "Updating README.md"
 echo

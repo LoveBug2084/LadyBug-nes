@@ -195,7 +195,13 @@
 	lda (demoMapAddr), y			; get tile
 
 	cmp #mapTileBlank			; if its a blank tile then choose a 23% chance of exiting with true else exit with false
-	beq demoCheckTileEdibleRandom
+	bne demoCheckTileEdibleSkull
+
+	jsr random				; 23% change of aiming for blank tile
+	cmp #255-(0.23 * 256)			; 77% chance of aiming for a dot/heart/letter
+	rts
+
+.demoCheckTileEdibleSkull
 
 	cmp #mapTileSkull			; if its a skull tile then exit with false
 	beq demoCheckTileEdibleFalse
@@ -210,30 +216,24 @@
 	clc
 	rts
 
-.demoCheckTileEdibleRandom
-
-	jsr random
-	cmp #255-(0.23 * 256)
-	rts
-
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-; regular 3x3 box offset (** tileMapAddr)
+; regular 3x3 box offset tm tileMapAddr
 ; ---------------
-; | ** | 01 |    |
+; | tm | 01 |    |
 ; ---------------
 ; | 23 |    | 25 |
 ; ---------------
 ; |    | 47 |    |
 ; ---------------
 
-; extended 5x5 box offset (@@ demoMapAddr) = tileMapAddr - 24
+; extended 5x5 box offset dm demoMapAddr = tm tileMapAddr - 24
 ; --------------------------
-; | @@ |    | 02 |    |    |
+; | dm |    | 02 |    |    |
 ; --------------------------
-; |    | ** | 01 |    |    |
+; |    | tm | 01 |    |    |
 ; --------------------------
 ; | 46 | 23 |    | 25 | 50 |
 ; --------------------------

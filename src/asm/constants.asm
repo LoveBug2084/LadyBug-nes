@@ -89,15 +89,15 @@
 	objectModeRed		= 1
 	objectModeYellow	= 2
 
-	enemyTimerTopLeft	= 78		; top left tile index for enemy timer for triggering enemy release warning
-	enemyTimerMax		= 87		; highest index for enemy timer, index reset to 0 when it increments to enemyTimerMax + 1
+	enemyTimerMax		= 87		; enemy timer border tiles 0 to 87 full cycle
+	enemyTimerTopLeft	= 78		; enemy timer top left tile for triggering enemy release warning
 
 	enemyTimerSlow		= frame * 0.16	; 0.16 second slow enemy timer tick
 	enemyTimerMedium	= frame * 0.10	; 0.10 second medium enemy timer tick
 	enemyTimerFast		= frame * 0.06	; 0.06 second fast enemy timer tick
 
-	idleTimeScoreTable	= idle * 12	; high score table returns to menu after 12 seconds idle time
-	idleTimeDemo		= idle * 8	; demo starts after 22 seconds idle time
+	idleTimeMainMenu	= idle * 22	; main menu on screen 22 seconds before highscores or demo game
+	idleTimeScoreTable	= idle * 12	; high scores on screen 12 seconds before returning to main menu
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; object positions
