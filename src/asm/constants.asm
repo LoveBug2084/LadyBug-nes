@@ -308,61 +308,61 @@
 	mapTileSa	= objectTileIndex + 15	; A
 	mapTileSl	= objectTileIndex + 16	; L
 
-	mapTileSS	= objectTileIndex + 17	; S top info panel highlighted SPECIAL
-	mapTileSP	= objectTileIndex + 18	; P
-	mapTileSE	= objectTileIndex + 19	; E
-	mapTileSC	= objectTileIndex + 20	; C
-	mapTileSI	= objectTileIndex + 21	; I
-	mapTileSA	= objectTileIndex + 22	; A
-	mapTileSL	= objectTileIndex + 23	; L
+	mapTileSS	= objectTileIndex + 0	; S top info panel highlighted SPECIAL
+	mapTileSP	= objectTileIndex + 1	; P
+	mapTileSE	= objectTileIndex + 2	; E
+	mapTileSC	= objectTileIndex + 3	; C
+	mapTileSI	= objectTileIndex + 4	; I
+	mapTileSA	= objectTileIndex + 5	; A
+	mapTileSL	= objectTileIndex + 6	; L
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; top info bonus extra and highlighted extra
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	mapTileEe	= objectTileIndex + 24	; E top info panel EXTRA	
-	mapTileEx	= objectTileIndex + 25	; X
-	mapTileEt	= objectTileIndex + 26	; T
-	mapTileEr	= objectTileIndex + 27	; R
-	mapTileEa	= objectTileIndex + 28	; A
+	mapTileEe	= objectTileIndex + 17	; E top info panel EXTRA	
+	mapTileEx	= objectTileIndex + 18	; X
+	mapTileEt	= objectTileIndex + 19	; T
+	mapTileEr	= objectTileIndex + 20	; R
+	mapTileEa	= objectTileIndex + 21	; A
 
-	mapTileEE	= objectTileIndex + 29	; E top info panel highlighted EXTRA
-	mapTileEX	= objectTileIndex + 30	; X
-	mapTileET	= objectTileIndex + 31	; T
-	mapTileER	= objectTileIndex + 32	; R
-	mapTileEA	= objectTileIndex + 33	; XA
+	mapTileEE	= objectTileIndex + 22	; E top info panel highlighted EXTRA
+	mapTileEX	= objectTileIndex + 23	; X
+	mapTileET	= objectTileIndex + 24	; T
+	mapTileER	= objectTileIndex + 25	; R
+	mapTileEA	= objectTileIndex + 26	; A
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; top info bonus multiplier and highlighted multiplier
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	mapTileMh	= objectTileIndex + 34	; multiplier heart
+	mapTileMh	= objectTileIndex + 27	; multiplier heart
 
-	mapTileMC1	= objectTileIndex + 35	; multiplier 1
-	mapTileMC2	= objectTileIndex + 36	; multiplier 2
-	mapTileMC3	= objectTileIndex + 37	; multiplier 3
-	mapTileMC5	= objectTileIndex + 38	; multiplier 5
-	mapTileMH1	= objectTileIndex + 39	; multiplier highlighted 1
-	mapTileMH2	= objectTileIndex + 40	; multiplier highlighted 2
-	mapTileMH3	= objectTileIndex + 41	; multiplier highlighted 3
-	mapTileMH5	= objectTileIndex + 42	; multiplier highlighted 5
+	mapTileMC1	= objectTileIndex + 28	; multiplier 1
+	mapTileMC2	= objectTileIndex + 29	; multiplier 2
+	mapTileMC3	= objectTileIndex + 30	; multiplier 3
+	mapTileMC5	= objectTileIndex + 31	; multiplier 5
+	mapTileMH1	= objectTileIndex + 32	; multiplier highlighted 1
+	mapTileMH2	= objectTileIndex + 33	; multiplier highlighted 2
+	mapTileMH3	= objectTileIndex + 34	; multiplier highlighted 3
+	mapTileMH5	= objectTileIndex + 35	; multiplier highlighted 5
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; top info background graphics
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	mapTileBonusRL	= objectTileIndex + 43	; bonus red top left
-	mapTileBonusRT	= objectTileIndex + 44	; bonus red top
-	mapTileBonusRYM	= objectTileIndex + 45	; bonus red yellow top middle
-	mapTileBonusYT	= objectTileIndex + 46	; bonus yellow top
-	mapTileBonusYCM	= objectTileIndex + 47	; bonus yellow cyan top middle
-	mapTileBonusCT	= objectTileIndex + 48	; bonus cyan top
-	mapTileBonusCR	= objectTileIndex + 49	; bonus cyan top right
+	mapTileBonusRL	= objectTileIndex + 36	; bonus red top left
+	mapTileBonusRT	= objectTileIndex + 37	; bonus red top
+	mapTileBonusRYM	= objectTileIndex + 38	; bonus red yellow top middle
+	mapTileBonusYT	= objectTileIndex + 39	; bonus yellow top
+	mapTileBonusYCM	= objectTileIndex + 40	; bonus yellow cyan top middle
+	mapTileBonusCT	= objectTileIndex + 41	; bonus cyan top
+	mapTileBonusCR	= objectTileIndex + 42	; bonus cyan top right
 
-	mapTileBonusRP	= objectTileIndex + 50	; bonus red post left
-	mapTileBonusRYP	= objectTileIndex + 51	; bonus red yellow post
-	mapTileBonusYCP	= objectTileIndex + 52	; bonus yellow cyan post
-	mapTileBonusCP	= objectTileIndex + 53	; bonus cyan post right
+	mapTileBonusRP	= objectTileIndex + 43	; bonus red post left
+	mapTileBonusRYP	= objectTileIndex + 44	; bonus red yellow post
+	mapTileBonusYCP	= objectTileIndex + 45	; bonus yellow cyan post
+	mapTileBonusCP	= objectTileIndex + 46	; bonus cyan post right
 
 	heartAttr	= %00000001
 	letterAttr	= %00000001
@@ -520,15 +520,17 @@
 ; screen constants
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	screenWidth		= 69			; screen is 69 bytes wide (138 pixels)
-	screenHeight		= 26			; screen is 26 rows of 8 lines high (208 raster lines)
+	screenWidth		= 69		; screen is 69 bytes wide (138 pixels)
+	screenHeight		= 26		; screen is 26 rows of 8 lines high (208 raster lines)
 
-	screenAddr		= &2000			; screen name table address
-	attributeAddr		= screenAddr + &3c0	; screen attribute table address
-	paletteAddr		= &3f00			; palette address
+	screenAddr		= &2000		; screen name table address
 
-	spriteMin		= 8 * 1			; sprite minimum xy value to keep floating angel within playfield
-	spriteMax		= 8 * 21		; sprite maximum xy value to keep floating angel within playfield
+						; screen attribute table address
+	attributeAddr		= screenAddr + &3c0
+	paletteAddr		= &3f00		; palette address
+
+	spriteMin		= 8 * 1		; sprite minimum xy value to keep floating angel within playfield
+	spriteMax		= 8 * 21	; sprite maximum xy value to keep floating angel within playfield
 
 
 
@@ -536,9 +538,9 @@
 ; screen character sizes
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	column			= 8			; 8 bytes to next column
-	chrColumn		= 3 * column		; 24 bytes to next chr column
-	chrRow			= 32			; 32 bytes to next chr row
+	column			= 8		; 8 bytes to next column
+	chrColumn		= 3 * column	; 24 bytes to next chr column
+	chrRow			= 32		; 32 bytes to next chr row
 
 
 
@@ -636,7 +638,7 @@
 	pageStorage		= &0300		; storage for high score table and user adjustable game settings
 	prgRom			= &c000		; nes program rom c000-ffff
 	inesHeader		= prgRom - 16	; ines header for emulators
-	cpuVectors			= &fffa		; 6502 vectors
+	cpuVectors		= &fffa		; 6502 vectors
 
 
 
@@ -644,9 +646,9 @@
 ; generate image index for sprite sets
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	imgVegetables		= 0			; todo
-	ImgPoints		= 0			; todo
-	ImgLadybugEnemiesAngel	= 0			; todo
+	imgVegetables		= 0		; todo
+	ImgPoints		= 0		; todo
+	ImgLadybugEnemiesAngel	= 0		; todo
 
 
 

@@ -192,7 +192,7 @@
 	clc					; else add optionTimerVolume to #sfxTimerLow - 1 to select the required volume Low/Medium/High
 	adc #sfxTimerLow - 1
 
-	; contine down to play sound		; play timer sound effect and return
+; contine down to play sound and return
 
 
 
@@ -211,12 +211,8 @@
 .playSound
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; save registers
+; save registers
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	sta playSoundSaveA			; save sound number
 
@@ -224,12 +220,8 @@
 	sty playSoundSaveY
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; create table address from sound number and get sound effect information
+; create table address from sound number and get sound effect information
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	asl a					; make table offset
 	tay
@@ -248,12 +240,8 @@
 	tax
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; type 0 high priority (music)
+; type 0 high priority (music)
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	cpy #0					; if type = 0 (music)
 	bne playSoundLowPriority
@@ -263,12 +251,8 @@
 	jmp playSoundNow			; play the music
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; type 1 to 5 low priorty (sound effects)
+; type 1 to 5 low priorty (sound effects)
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .playSoundLowPriority
 
@@ -281,12 +265,8 @@
 	bne playSoundExit
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; check if type 3 is active (sfxObject/sfxSkull) and if so then skip playing turnstile or timer sounds if requested
+; check if type 3 is active (sfxObject/sfxSkull) and if so then skip playing turnstile or timer sounds if requested
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .playSoundCheckType3
 
@@ -308,12 +288,8 @@
 	beq playSoundExit
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; check for sfxObject and sfxSkull
+; check for sfxObject and sfxSkull
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .playSoundCheckObjectSkull
 
@@ -326,12 +302,8 @@
 	beq playSoundDisable14
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; copy sound data address and set timer to 1 to instantly trigger start of sound
+; copy sound data address and set timer to 1 to instantly trigger start of sound
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .playSoundNow
 
@@ -347,12 +319,8 @@
 	sta soundTimers, y
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; restore registers and exit
+; restore registers and exit
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .playSoundExit
 
@@ -362,12 +330,8 @@
 	rts					; return
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; disable sound types 1 and 4 (sfxTimer, sfxTurnstile)
+; disable sound types 1 and 4 (sfxTimer, sfxTurnstile)
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .playSoundDisable14
 

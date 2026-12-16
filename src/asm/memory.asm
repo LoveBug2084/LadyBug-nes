@@ -22,8 +22,8 @@
 
 .warmBoot		equw magicNumber	; these values indicate a warm boot which means do not initialize the prng
 .level			equb 1			; game level initialize here for main menu first run
-.centerScore		equb 1, 0
-.centerScoreDraw	equb 10
+.centerScore		equb 0, 1		; center score 100 * 10
+.centerScoreDraw	equb 10			; center score (draw) 10xx
 .centerImage		equb centerCucumber	; center object image number for current level, initialize here for main menu first run
 .bonusBits		equw 0			; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
 .drawDigitBlanking	equb 0			; leading zero blanking flag when = 0
@@ -139,10 +139,10 @@
 .drawUpperInfoBonusSaveY
 			skip 1			; preserve register
 
-.drawPlayfieldMiddleRead
+.drawTileMapRead
 			skip 2			; map address to read from
 
-.drawPlayfieldMiddleWrite
+.drawTileMapWrite
 			skip 2			; screen address to write to
 
 .drawStringSaveY	skip 1			; preserve register

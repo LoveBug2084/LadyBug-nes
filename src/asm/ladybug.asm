@@ -769,7 +769,9 @@
 
 .initSprites
 
-	rts ; todo
+; todo
+
+	rts
 
 	ldx #spritesTotal - 1			; total number of sprites to initialize
 
@@ -790,225 +792,6 @@
 	sta animateLadybugActive		; disable ladybug movement animation
 
 	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; eraseSprite					erase the sprite block of 10x14 pixels on screen
-;						redraw tile at the tail end of sprite from tile map (redraw background)
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	X			sprite number (index into spritesErase table containing x, y, dir information)
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			preserved
-;			Y			preserved
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.eraseSpriteTileX
-
-	equb 7, 7, 14, 0			; x offset for tile behind sprite
-
-.eraseSpriteTileY
-
-	equb 14, 0, 7, 7			; y offset for tile behind sprite
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.eraseSprite
-
-	stx eraseSpriteSaveX			; preserve registers
-	sty eraseSpriteSaveY
-
-	lda spritesEraseX, x			; erase 10x14 pixel area at sprite coordinates
-	sta drawSpriteX
-	lda spritesEraseY, x
-	sta drawSpriteY
-	jsr eraseBlock
-
-	ldx eraseSpriteSaveX			; get saved sprite index
-
-	lda spritesEraseDir, x			; if sprite was moving
-	and #moveStop
-	bne eraseSpriteExit
-
-	lda spritesEraseDir, x			; get direction it was moving
-	and #3
-	tay
-
-	lda spritesEraseX, x			; calculate the x offset of the tile behind the sprite
-	clc
-	adc eraseSpriteTileX, y
-	sta spriteToAddrX
-
-	lda spritesEraseY, x			; calculate the y offset of the tile behind the sprite
-	clc
-	adc eraseSpriteTileY, y
-	sta spriteToAddrY
-
-	jsr spriteToAddr			; get screenAddr and tileMapAddr for tile behind the sprite
-
-	ldy #0					; get tile from map and if its not a blank tile
-	lda (tileMapAddr), y
-	cmp #mapTileBlank
-	beq eraseSpriteAdjustAddress
-
-	jsr drawMapTile				; then redraw it on screen
-	jmp eraseSpriteCheckLeft
-
-.eraseSpriteAdjustAddress
-
-	lda #chrColumn				; else just advance the screen address without drawing the tile
-	jsr drawMapTileAddrAdvance
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.eraseSpriteCheckLeft
-
-	lda spritesEraseDir, x			; if sprite was moving left
-	and #3
-	cmp #moveLeft
-	bne eraseSpriteCheckUp
-
-	ldy #1					; then check the next tile to the right
-	lda (tileMapAddr), y
-
-	bmi eraseSpriteExit			; if its a maze tile then return
-
-	cmp #objectTileIndex			; if its not an object then then return
-	bcc eraseSpriteExit
-
-	jsr drawMapTile				; else draw the object tile to prevent cropping a column on objects caused by the previous tile draw
-
-.eraseSpriteExit
-
-	ldy eraseSpriteSaveY			; restore registers
-	ldx eraseSpriteSaveX
-
-	rts					; return
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.eraseSpriteCheckUp
-
-	lda spritesEraseDir, x			; if sprite was moving up
-	and #3
-	cmp #moveUp
-	bne eraseSpriteExit
-
-	lda spritesEraseY, x			; and if sprite isnt on the bottom row
-	cmp #20 * 8
-	bcs eraseSpriteExit
-
-	ldy #23					; then check tile below
-	lda (tileMapAddr), y
-
-	bmi eraseSpriteExit			; if its a maze tile then return
-
-	cmp #objectTileIndex			; if its an object tile
-	bcc eraseSpriteExit
-
-	;~ lda drawMapTileAddr			; adjust screen address to 1 tile below
-	adc #lo(chrRow - chrColumn - 1)		; (carry is set here so use value - 1)
-	;~ sta drawMapTileAddr
-	;~ lda drawMapTileAddr + 1
-	adc #hi(chrRow - chrColumn - 1)
-	;~ sta drawMapTileAddr + 1
-
-	;~ lda (tileMapAddr), y			; draw tile to prevent cropping the top of the object tile
-	;~ jsr drawMapTile
-
-	jmp eraseSpriteExit			; restore registers and return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; eraseBlock					erase a 10x14 block of pixels
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	spriteX			sprite coordinates for erasure
-;			spriteY
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed
-;			Y			destroyed
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.eraseBlock
-
-; todo - this will be deleted
-	rts
-
-	;~ jsr spriteToScreen			; convert sprite xy to screen address
-
-	;~ lda drawSpriteY				; setup screen address
-	;~ and #7
-	;~ ora drawSpriteScreenAddr
-	;~ sta drawSpriteScreenAddr
-	;~ sta eraseBlockWrite + 1
-	;~ lda drawSpriteScreenAddr + 1
-	;~ sta eraseBlockWrite + 2
-
-	;~ lda #spriteTileBytes			; store total number of bytes in sprite
-	;~ sta eraseBlockBytes
-
-;~ .eraseBlockColumn
-
-	;~ ldy #spriteTileHeight			; y = sprite height for this pixel column
-
-	;~ lda drawSpriteScreenAddr		; x = 7 - row adjust counter
-	;~ and #7
-	;~ eor #7
-	;~ tax
-
-	;~ lda #pixelsBlack			; fill byte = black
-
-;~ .eraseBlockWrite				; repeat
-
-;~ ;	sta dummy16				; write to screen (address previously setup)
-
-	;~ dec eraseBlockBytes			; if all bytes written then return
-	;~ beq eraseBlockExit
-
-	;~ inc eraseBlockWrite + 1			; inc screen write address
-	;~ bne eraseBlockNext
-	;~ inc eraseBlockWrite + 2
-
-;~ .eraseBlockNext
-
-	;~ dex					; check if we need to adjust for next row
-	;~ bpl eraseBlockContinue
-
-	;~ clc					; adjust write address to next row
-	;~ lda #lo(chrRow - 8)
-	;~ adc eraseBlockWrite + 1
-	;~ sta eraseBlockWrite + 1
-	;~ lda #hi(chrRow - 8)
-	;~ adc eraseBlockWrite + 2
-	;~ sta eraseBlockWrite + 2
-
-	;~ ldx #7					; reset row adjust counter
-
-	;~ lda #pixelsBlack			; reload A with black
-
-;~ .eraseBlockContinue
-
-	;~ dey					; until column done
-	;~ bne eraseBlockWrite
-
-	;~ clc					; adjust write address to next column
-	;~ lda drawSpriteScreenAddr
-	;~ adc #8
-	;~ sta drawSpriteScreenAddr
-	;~ sta eraseBlockWrite + 1
-	;~ lda drawSpriteScreenAddr + 1
-	;~ adc #0
-	;~ sta drawSpriteScreenAddr + 1
-	;~ sta eraseBlockWrite + 2
-
-	;~ bne eraseBlockColumn			; and do it again (bne used as branch always, high byte of addr is never 0)
-
-;~ .eraseBlockExit
-
-	;~ rts					; return
 
 
 
@@ -1156,19 +939,19 @@
 
 	jsr highScoreFirstPlaceUpdate		; copy first place high score from table to lower panel and display it
 
-	;~ jsr mainMenu				; display the main menu screen, handle game setting adjustments and return when start game is selected
+;~ jsr mainMenu				; display the main menu screen, handle game setting adjustments and return when start game is selected
 
-	;~ lda demoMode				; if not demo mode then setup game
-	;~ beq gameNew
+;~ lda demoMode				; if not demo mode then setup game
+;~ beq gameNew
 
-	;~ lda idleMode			; flip the demo / score table flag
-	;~ eor #&ff
-	;~ sta idleMode
+;~ lda idleMode			; flip the demo / score table flag
+;~ eor #&ff
+;~ sta idleMode
 
-	;~ beq gameNew				; if not score table mode then setup demo game
+;~ beq gameNew				; if not score table mode then setup demo game
 
-	;~ jsr drawScoreTable			; else draw high score table
-	;~ jmp gameIntroScreen			; and return back to intro screen
+;~ jsr drawScoreTable			; else draw high score table
+;~ jmp gameIntroScreen			; and return back to intro screen
 
 
 
@@ -1189,15 +972,15 @@
 
 	jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
 
-	jsr drawUpperInfoBonus		; update the upper bonus top panel
+	jsr drawUpperInfoBonus			; update the upper bonus top panel
 
 	jsr drawLowerInfo			; draw playfield lower section (info panel)
 
-	;~ jsr instructions			; display the game instructions and wait for return or esc to be pressed (if demo mode it returns carry set)
-	;~ bcc gameIntroScreen			; if esc was pressed then return to intro
+;~ jsr instructions			; display the game instructions and wait for return or esc to be pressed (if demo mode it returns carry set)
+;~ bcc gameIntroScreen			; if esc was pressed then return to intro
 
-	;~ lda #sfxTwinkle				; play twinkle sound effect for first level
-	;~ jsr playSound
+;~ lda #sfxTwinkle				; play twinkle sound effect for first level
+;~ jsr playSound
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; start current game level, setup level settings and initialize the tileMap with mazeMap layout
@@ -1207,11 +990,11 @@
 
 	jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
 
-	jsr drawUpperInfoBonus		; update the upper bonus top panel (multipliers are cleared for new round)
+	jsr drawUpperInfoBonus			; update the upper bonus top panel (multipliers are cleared for new round)
 
 	jsr drawLowerInfo			; draw playfield lower section (info panel)
 
-	;~ jsr drawLevelIntro			; draw the level intro screen showing information about current level
+;~ jsr drawLevelIntro			; draw the level intro screen showing information about current level
 
 	jsr initPlayfieldMiddle			; copy current maze map to the background tileMap and count number of edible items (dots/hearts/letters)
 
@@ -1228,7 +1011,7 @@
 
 .gameLevelContinue
 
-	jsr drawLowerInfoLives		; update the lives value on screen
+	jsr drawLowerInfoLives			; update the lives value on screen
 
 	jsr initSprites				; disable all sprites and mark all erased
 
@@ -1241,31 +1024,31 @@
 	jsr initTimerTiles			; fill tileMap edges with timer tiles and initialize timer to starting point center top
 						; and clear enemyReleaseEnable and enemyTimerZero flags
 
-	jsr drawPlayfieldMiddle			; draw playfield middle section from tileMap
+	jsr drawTileMap				; copy the tileMap contents to the screen
 
-	;~ jsr enemySpawn				; spawn 1st enemy in center box ready to be active on release timer
+;~ jsr enemySpawn				; spawn 1st enemy in center box ready to be active on release timer
 
-	;~ jsr ladybugSpawn			; spawn ladybug
+;~ jsr ladybugSpawn			; spawn ladybug
 
-	;~ lda #0
+;~ lda #0
 
-	;~ sta bonusItemActive			; disable center bonus item
+;~ sta bonusItemActive			; disable center bonus item
 
-	;~ sta centerScoreActive		; disable center vegetable score display
+;~ sta centerScoreActive		; disable center vegetable score display
 
-	;~ sta objectScoreImg			; disable object score display
+;~ sta objectScoreImg			; disable object score display
 
-	;~ sta playerInput				; clear any previous pending player control inputs
+;~ sta playerInput				; clear any previous pending player control inputs
 
-	;~ sta demoDir				; set demo direction to up to match the direction of ladybug at the entry position
+;~ sta demoDir				; set demo direction to up to match the direction of ladybug at the entry position
 
-	;~ sta pauseLadybug			; unpause ladybug
+;~ sta pauseLadybug			; unpause ladybug
 
-	;~ sta enemySpeedCounter			; reset enemy speed fraction counter
-	;~ sta enemyMoveCounter			; reset enemy move counter used by enemy release delay
+;~ sta enemySpeedCounter			; reset enemy speed fraction counter
+;~ sta enemyMoveCounter			; reset enemy move counter used by enemy release delay
 
-	;~ lda #escTime				; reset esc key timer
-	;~ sta escCounter
+;~ lda #escTime				; reset esc key timer
+;~ sta escCounter
 
 ;*******************************************************************************************************************************
 ;
@@ -1311,46 +1094,46 @@
 
 ; test code end
 
-	;~ jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
+;~ jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
 
-	;~ jsr checkBonus				; check if special, extra or diamond bonus screens are required
-	;~ bcs gameLevelStart			; if bonus was awarded then start a new level (level was advanced by checkBonus)
+;~ jsr checkBonus				; check if special, extra or diamond bonus screens are required
+;~ bcs gameLevelStart			; if bonus was awarded then start a new level (level was advanced by checkBonus)
 
-	;~ jsr checkLevelEnd			; check if current level has ended
-	;~ bcs gameLevelStart			; if level has ended then start new level (level was advanced by checkLevelEnd)
+;~ jsr checkLevelEnd			; check if current level has ended
+;~ bcs gameLevelStart			; if level has ended then start new level (level was advanced by checkLevelEnd)
 
-	;~ jsr redrawSprites			; erase and redraw sprites (below the center line split lines 156-311)
+;~ jsr redrawSprites			; erase and redraw sprites (below the center line split lines 156-311)
 
-	;~ jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
-	;~ bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed
+;~ jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
+;~ bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed
 
-	;~ jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
+;~ jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
 
-	;~ jsr drawObjectScore			; draw object score (if enabled)
+;~ jsr drawObjectScore			; draw object score (if enabled)
 
-	;~ jsr drawTurnstile			; (if enabled) draw new turnstile position and move ladybug forward 2 extra steps (faster escape from enemies)
+;~ jsr drawTurnstile			; (if enabled) draw new turnstile position and move ladybug forward 2 extra steps (faster escape from enemies)
 
-	;~ jsr bonusColorUpdate			; update the bonus letters and object points palette colors
+;~ jsr bonusColorUpdate			; update the bonus letters and object points palette colors
 
-	;~ jsr checkPauseGame			; if game is paused then skip sprite movement and timer stuff
-	;~ bcs gameLoopWaitIntLower
+;~ jsr checkPauseGame			; if game is paused then skip sprite movement and timer stuff
+;~ bcs gameLoopWaitIntLower
 
-	;~ jsr ladybugUpdate			; update ladybug direction, handle turnstile and object detection
+;~ jsr ladybugUpdate			; update ladybug direction, handle turnstile and object detection
 
-	;~ jsr moveSprites				; move all sprites, handle enemy collision with skulls and ladybug
+;~ jsr moveSprites				; move all sprites, handle enemy collision with skulls and ladybug
 
-	;~ jsr processSound			; process sound effects and music
+;~ jsr processSound			; process sound effects and music
 
-	;~ jsr drawBonusItemCenter			; draw the vegetable/diamond in the center bug box (if enabled)
+;~ jsr drawBonusItemCenter			; draw the vegetable/diamond in the center bug box (if enabled)
 
-	;~ jsr redrawSprites			; erase and redraw sprites (above the center line split lines 0-155)
+;~ jsr redrawSprites			; erase and redraw sprites (above the center line split lines 0-155)
 
-	;~ jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
-	;~ bcs gameLevelContinue			; continue current level if ladbug death animation has just completed
+;~ jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
+;~ bcs gameLevelContinue			; continue current level if ladbug death animation has just completed
 
-	;~ jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
+;~ jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
 
-	;~ jsr drawObjectScore			; draw object score (if enabled)
+;~ jsr drawObjectScore			; draw object score (if enabled)
 
 	jsr animationFrameUpdate		; update the sprite animation frame number
 
@@ -1361,36 +1144,30 @@
 
 ; test code end
 
-	;~ jsr drawScore				; draw a single score digit, move to next score digit ready for next time around
+;~ jsr drawScore				; draw a single score digit, move to next score digit ready for next time around
 
-	;~ jsr inputScan				; read keyboard input and joystick (if enabled)
+;~ jsr inputScan				; read keyboard input and joystick (if enabled)
 
-	;~ jsr checkEsc				; if we need to quit the game (esc held)
-	;~ bcc gameLoopCheckPause
-	;~ jmp gameIntroScreen			; then jump back to the game intro screen
+;~ jsr checkEsc				; if we need to quit the game (esc held)
+;~ bcc gameLoopCheckPause
+;~ jmp gameIntroScreen			; then jump back to the game intro screen
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; if game is paused (return was pressed) then skip enemy timer, enemy release, enemy/ladybug pause timers
+; if game is paused (return was pressed) then skip enemy timer, enemy release, enemy/ladybug pause timers
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 ;~ .gameLoopCheckPause
 
-	;~ jsr checkPauseGame			; if game is paused then skip enemy timer, enemy release, enemy/ladybug pause timers
-	;~ bcs gameLoopWaitIntUpper
+;~ jsr checkPauseGame			; if game is paused then skip enemy timer, enemy release, enemy/ladybug pause timers
+;~ bcs gameLoopWaitIntUpper
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 	jsr enemyTimerUpdate			; update the enemy timer and draw the new timer tile when needed
 
-	;~ jsr enemyRelease			; release an enemy (if enabled)
+;~ jsr enemyRelease			; release an enemy (if enabled)
 
-	;~ jsr pauseTimersUpdate			; update ladybug and enemy pause timers (also handles erasure of object score and bonus item score)
+;~ jsr pauseTimersUpdate			; update ladybug and enemy pause timers (also handles erasure of object score and bonus item score)
 
 	jmp gameLoop				; loop back to game main loop
 
@@ -1470,12 +1247,8 @@
 	equs "GAME OVER", end
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; update bonus colors while waiting for the pauseCounter to timeout
+; update bonus colors while waiting for the pauseCounter to timeout
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .gameOverLoop					; repeat
 
@@ -1487,12 +1260,8 @@
 	bne gameOverLoop
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; check if highscore needs to be entered
+; check if highscore needs to be entered
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	jsr checkHighScore			; check if highScore was beaten (handles score position and the high score entry)
 
@@ -1564,7 +1333,7 @@
 	lda hi(highScoreTable) * 256, y		; shift last byte
 	sta hi(highScoreTable) * 256 + 14, y
 
-	; continue down to registration
+; continue down to registration
 
 
 
@@ -1609,7 +1378,7 @@
 
 	jsr initAttributes			; fill attributes with the default colors
 
-	jmp drawPlayfieldMiddle			; draw the middle playfield and return
+	jmp drawTileMap				; copy the tileMap contents to the screen and return
 
 
 
@@ -2212,7 +1981,7 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; addScoreVegetable				multiply vegetable score by 10(bcd) and add to score
+; addScoreVegetable				add the centerScore (vegetable) to score
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -2223,27 +1992,11 @@
 
 .addScoreVegetable
 
-	rts
-
-; todo
-
-	;~ lda centerScore			; shift vegetable tens to hundreds
-	;~ asl a
-	;~ asl a
-	;~ asl a
-	;~ asl a
-	;~ jsr addScore				; and add to score
-
-	;~ lda centerScore			; shift vegetable hundreds to thousands
-	;~ lsr a
-	;~ lsr a
-	;~ lsr a
-	;~ lsr a
-
-	;~ sed					; bcd mode
-
-	;~ clc					; and add to score
-	;~ bcc addScoreMiddle
+	lda centerScore	+ 0			; add the 10's, 100's
+	jsr addScore
+	clc					; add the 1000's and return
+	lda centerScore + 1
+	bcc addScoreMiddle
 
 
 
@@ -2396,22 +2149,23 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .pauseTimersUpdateCenterScore
 
-	lda centerScoreActive		; if vegetable score was also active then
+	lda centerScoreActive			; if vegetable score was also active then
 	beq pauseTimersUpdateEnemy
 
 	lda #0					; deactive vegetable score display
 	sta centerScoreActive
 
+; todo
+
+
 						; position to 1 tile left of center box
 
 	lda #lo(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
-	;~ sta drawMapTileAddr
+;~ sta drawMapTileAddr
 	lda #hi(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
-	;~ sta drawMapTileAddr + 1
+;~ sta drawMapTileAddr + 1
 
 	lda tileMap + centerBoxLeft		; redraw the 3 tiles that were over written by vegetable bonus score
 	jsr drawMapTile
@@ -2423,8 +2177,6 @@
 	jsr drawMapTile
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .pauseTimersUpdateEnemy
 
@@ -2505,9 +2257,9 @@
 						; position ready for the 3 blue hearts objects
 
 	lda #lo(screenAddr + 8 + 2 * chrColumn + 7 * chrRow)
-	;~ sta drawMapTileAddr
+;~ sta drawMapTileAddr
 	lda #hi(screenAddr + 8 + 2 * chrColumn + 7 * chrRow)
-	;~ sta drawMapTileAddr + 1
+;~ sta drawMapTileAddr + 1
 
 	ldx #3					; draw 3 blue hearts
 
@@ -2529,9 +2281,9 @@
 						; position ready for drawing special and extra letter object tiles
 
 	lda #lo(screenAddr + 8 + 3 * chrColumn + 10 * chrRow)
-	;~ sta drawMapTileAddr
+;~ sta drawMapTileAddr
 	lda #hi(screenAddr + 8 + 3 * chrColumn + 10 * chrRow)
-	;~ sta drawMapTileAddr + 1
+;~ sta drawMapTileAddr + 1
 
 	ldx #0					; set index to special/extra object tile table
 
@@ -2584,12 +2336,8 @@
 	sta idleCounter
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; process functions and wait keyboard/joystick released
+; process functions and wait keyboard/joystick released
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .instructionsRelease				; repeat
 
@@ -2601,12 +2349,8 @@
 	bne instructionsRelease			; until no input bits are active (nothing pressed)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; process functions and wait keyboard/joystick pressed
+; process functions and wait keyboard/joystick pressed
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .instructionsPress				; repeat
 
@@ -2627,8 +2371,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .instructionsReturnFalse
 
 	jsr playSoundSilence			; kill any current sounds
@@ -2641,8 +2383,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .instructionsReturnTrue
 
 	jsr playSoundSilence			; kill any current sounds
@@ -2651,22 +2391,14 @@
 	rts
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; functions used in instructions
+; functions used in instructions
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .instructionsFunctions
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; wait for timer1 interrupt and process functions
+; wait for timer1 interrupt and process functions
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	jsr waitNmi				; wait for nmi vblank interrupt
 
@@ -2679,12 +2411,8 @@
 	jsr moveSprites				; move ladybug sprite
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; wait for vsync interrupt and process functions
+; wait for vsync interrupt and process functions
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	jsr waitNmi				; wait for nmi vblank interrupt
 
@@ -2710,12 +2438,8 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; initialize ladybug walking animation
+; initialize ladybug walking animation
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .instructionsLadybugAnimation
 
@@ -2745,8 +2469,6 @@
 	equb  0, -1
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugDeathAnimation
 
@@ -2792,8 +2514,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .ladybugDeathAnimationDrawAngel
 
 	lda spritesY + 0			; check if we're in the correct screen half to draw sprite
@@ -2812,8 +2532,6 @@
 	jsr spriteToAddr			; convert xy to tile map address and screen tile address
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	ldy #0					; redraw 3x3 tiles around ladybug
 	ldx #3
@@ -2835,18 +2553,16 @@
 
 	lda #lo(chrRow - 3 * chrColumn)		; move to next row
 	clc
-	;~ adc drawMapTileAddr
-	;~ sta drawMapTileAddr
+;~ adc drawMapTileAddr
+;~ sta drawMapTileAddr
 	lda #hi(chrRow - 3 * chrColumn)
-	;~ adc drawMapTileAddr + 1
-	;~ sta drawMapTileAddr + 1
+;~ adc drawMapTileAddr + 1
+;~ sta drawMapTileAddr + 1
 
 	dex
 	bne ladybugDeathAnimationDrawTiles
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	lda spriteBaseImg + 9			; setup angel sprite image and position
 	sta drawSpriteImg
@@ -2866,8 +2582,6 @@
 	jsr drawSprite				; draw angel sprite
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	lda pauseLadybug			; if its time to move
 	cmp #256 - ladybugDeathFlashTime - ladybugDeathWaitTime
@@ -2981,7 +2695,7 @@
 ; set enemy skill setting			use user set skill for regular game or default difficulty for demo game
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	ldx settingsSkill				; for regular game use skill option
+	ldx settingsSkill			; for regular game use skill option
 	lda demoMode
 	beq initLevelSettingsSkill
 	ldx #defaultDifficulty			; for demo game use default difficulty
@@ -2994,7 +2708,7 @@
 ; set enemy speed				use user set speed option for regular game or default speed for demo
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	ldx settionsSpeed				; for regular game use speed option
+	ldx settionsSpeed			; for regular game use speed option
 	lda demoMode
 	beq initLevelSettingsSpeed
 	ldx #defaultDifficulty			; for demo game use default difficulty
@@ -3112,24 +2826,16 @@
 	sta mainMenuCursorOld			; make old cursor same
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; update cursor and validation code
+; update cursor and validation code
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .mainMenuUpdateCursor				; repeat
 
 	jsr mainMenuDrawCursor			; draw updated cursor
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; process functions and wait key release
+; process functions and wait key release
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .mainMenuWaitRelease				; repeat
 
@@ -3141,12 +2847,8 @@
 	bne mainMenuWaitRelease			; until no player input
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; process functions and wait key press
+; process functions and wait key press
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .mainMenuWaitPress				; repeat
 
@@ -3165,20 +2867,14 @@
 	bcc mainMenuUpdateCursor		; until start pressed
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; return to start a new game or demo game
+; return to start a new game or demo game
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .mainMenuExit
 
 	rts					; return
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .mainMenuidleTimeout
 
@@ -3214,57 +2910,57 @@
 ; todo
 	rts
 
-	;~ ldy mainMenuCursorOld			; get old cursor position
+;~ ldy mainMenuCursorOld			; get old cursor position
 
-	;~ clc					; erase old cursor
-	;~ lda screenRowLo, y
-	;~ adc #lo(2 + 3 * chrColumn + 11 * chrRow)
+;~ clc					; erase old cursor
+;~ lda screenRowLo, y
+;~ adc #lo(2 + 3 * chrColumn + 11 * chrRow)
 ;~ ;	sta drawChrAddr
-	;~ lda screenRowHi, y
-	;~ adc #hi(2 + 3 * chrColumn + 11 * chrRow)
+;~ lda screenRowHi, y
+;~ adc #hi(2 + 3 * chrColumn + 11 * chrRow)
 ;~ ;	sta drawChrAddr + 1
-	;~ lda #' '
-	;~ jsr drawChr
+;~ lda #' '
+;~ jsr drawChr
 
-	;~ clc
-	;~ lda screenRowLo, y
-	;~ adc #lo(2 + 19 * chrColumn + 11 * chrRow)
-	;~ sta drawChrAddr
-	;~ lda screenRowHi, y
-	;~ adc #hi(2 + 19 * chrColumn + 11 * chrRow)
-	;~ sta drawChrAddr + 1
-	;~ lda #' '
-	;~ jsr drawChr
+;~ clc
+;~ lda screenRowLo, y
+;~ adc #lo(2 + 19 * chrColumn + 11 * chrRow)
+;~ sta drawChrAddr
+;~ lda screenRowHi, y
+;~ adc #hi(2 + 19 * chrColumn + 11 * chrRow)
+;~ sta drawChrAddr + 1
+;~ lda #' '
+;~ jsr drawChr
 
-	;~ lda #pixelsSpecial0			; set color to flashing red/magenta
-	;~ sta drawChrColor
+;~ lda #pixelsSpecial0			; set color to flashing red/magenta
+;~ sta drawChrColor
 
-	;~ ldy mainMenuCursor			; get current cursor position
+;~ ldy mainMenuCursor			; get current cursor position
 
-	;~ clc					; draw current cursor
-	;~ lda screenRowLo, y
-	;~ adc #lo(2 + 3 * chrColumn + 11 * chrRow)
-	;~ sta drawChrAddr
-	;~ lda screenRowHi, y
-	;~ adc #hi(2 + 3 * chrColumn + 11 * chrRow)
-	;~ sta drawChrAddr + 1
+;~ clc					; draw current cursor
+;~ lda screenRowLo, y
+;~ adc #lo(2 + 3 * chrColumn + 11 * chrRow)
+;~ sta drawChrAddr
+;~ lda screenRowHi, y
+;~ adc #hi(2 + 3 * chrColumn + 11 * chrRow)
+;~ sta drawChrAddr + 1
 ;~ ;	lda #chrRight
-	;~ jsr drawChr
+;~ jsr drawChr
 
-	;~ clc
-	;~ lda screenRowLo, y
-	;~ adc #lo(2 + 19 * chrColumn + 11 * chrRow)
-	;~ sta drawChrAddr
-	;~ lda screenRowHi, y
-	;~ adc #hi(2 + 19 * chrColumn + 11 * chrRow)
-	;~ sta drawChrAddr + 1
+;~ clc
+;~ lda screenRowLo, y
+;~ adc #lo(2 + 19 * chrColumn + 11 * chrRow)
+;~ sta drawChrAddr
+;~ lda screenRowHi, y
+;~ adc #hi(2 + 19 * chrColumn + 11 * chrRow)
+;~ sta drawChrAddr + 1
 ;~ ;	lda #chrLeft
-	;~ jsr drawChr
+;~ jsr drawChr
 
-	;~ lda mainMenuCursor			; update old cursor position with current cursor position
-	;~ sta mainMenuCursorOld
+;~ lda mainMenuCursor			; update old cursor position with current cursor position
+;~ sta mainMenuCursorOld
 
-	;~ rts					; return
+;~ rts					; return
 
 
 
@@ -3275,9 +2971,7 @@
 .mainMenuFunctions
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; wait for timer1 interrupt and process functions
+; wait for timer1 interrupt and process functions
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	jsr mainMenuLadybugAnimation		; check and initialize ladybug animation if needed
@@ -3288,13 +2982,8 @@
 
 	jsr moveSprites				; move sprites
 
-
-
-
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; wait for vsync interrupt and process functions
+; wait for vsync interrupt and process functions
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	jsr waitNmi				; wait for nmi vblank interrupt
@@ -3457,15 +3146,11 @@
 	beq mainMenuProcessKeyboard
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; we got here so its none of the above, we are at one of the adjustable game settings so
-	; add 1 to the current game setting pointed to by cursor index (x)
-	; if its higher than allowed then reset it to the minimum value
-	; note: x is offset by 3 so compensate by subtracting 3 from the game settings table address
+; we got here so its none of the above, we are at one of the adjustable game settings so
+; add 1 to the current game setting pointed to by cursor index (x)
+; if its higher than allowed then reset it to the minimum value
+; note: x is offset by 3 so compensate by subtracting 3 from the game settings table address
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 						; x index is offset by 3
 						; first entrys in menu are 0:"START GAME", 1:"blank line", 2:"HIGH SCORES"
@@ -3482,8 +3167,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .mainMenuProcessStartExit
 
 	jsr mainMenuDrawSettings		; draw the updated settings
@@ -3495,8 +3178,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .mainMenuProcessStartLadybugLives
 
 	cmp #3					; if cursor == 3 (ladybugLives) then
@@ -3505,14 +3186,12 @@
 	lda settingsLives			; lives = optionLadybugLives (update the game lives value from the new settingsLives value)
 	sta lives
 
-	jsr drawLowerInfoLives		; draw the updated lives value in the lower playfield
+	jsr drawLowerInfoLives			; draw the updated lives value in the lower playfield
 
 	clc					; return false
 	rts
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .mainMenuProcessStartEnemySpeed
 
@@ -3526,8 +3205,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .mainMenuProcessStartEnemySkill
 
 	cmp #5					; if cursor == 5 (enemySkill) then
@@ -3537,16 +3214,12 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .mainMenuProcessReturnFalse
 
 	clc					; return false
 	rts
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .mainMenuProcessReturnTrue
 
@@ -3584,155 +3257,155 @@
 ; todo
 	rts
 
-	;~ lda #sfxTurnstile			; play sound effect
-	;~ jsr playSound
+;~ lda #sfxTurnstile			; play sound effect
+;~ jsr playSound
 
 ;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
 
 
-	;~ jsr drawString				; draw text
-	;~ bw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
-	;~ equs colorSpecial1, "PRESS ", colorMultiplier1,"UP       ", end
+;~ jsr drawString				; draw text
+;~ bw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
+;~ equs colorSpecial1, "PRESS ", colorMultiplier1,"UP       ", end
 
-	;~ jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
+;~ jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
 
-	;~ tay					; get key scan code
+;~ tay					; get key scan code
 ;~ ;	lda keyScanCodes, y
 
 ;~ ;	sta optionKeys + 3			; store up key scan code
 
-	;~ jsr drawString				; position for printing and set color to white
-	;~ bw screenAddr + 2 + 15 * chrColumn + 20 * chrRow
-	;~ equb colorWhite, end
+;~ jsr drawString				; position for printing and set color to white
+;~ bw screenAddr + 2 + 15 * chrColumn + 20 * chrRow
+;~ equb colorWhite, end
 
 ;~ ;	lda keyScanAscii, y			; get ascii chr of key
 
 ;~ ;	sta optionKeysAscii + 3			; store in list
 
-	;~ jsr drawChr				; draw it on screen
+;~ jsr drawChr				; draw it on screen
 
 ;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
 
 
-	;~ lda #sfxTurnstile			; play sound effect
-	;~ jsr playSound
+;~ lda #sfxTurnstile			; play sound effect
+;~ jsr playSound
 
-	;~ jsr drawString				; draw text
-	;~ bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
-	;~ equs colorMultiplier1, "DOWN", end
+;~ jsr drawString				; draw text
+;~ bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
+;~ equs colorMultiplier1, "DOWN", end
 
 ;~ .mainMenuProcessKeyboardDown
 
-	;~ jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
+;~ jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
 
-	;~ tay					; get key scan code
+;~ tay					; get key scan code
 ;~ ;	lda keyScanCodes, y
 
 ;~ ;	cmp optionKeys + 3			; if key is same as up then try again
-	;~ beq mainMenuProcessKeyboardDown
+;~ beq mainMenuProcessKeyboardDown
 
 ;~ ;	sta optionKeys + 2			; store down key scan code
 
-	;~ jsr drawString				; position for printing
-	;~ bw screenAddr + 2 + 16 * chrColumn + 20 * chrRow
-	;~ equb colorWhite, end
+;~ jsr drawString				; position for printing
+;~ bw screenAddr + 2 + 16 * chrColumn + 20 * chrRow
+;~ equb colorWhite, end
 
 ;~ ;	lda keyScanAscii, y			; get ascii chr of key
 
 ;~ ;	sta optionKeysAscii + 2			; store in list
 
-	;~ jsr drawChr				; draw it on screen
+;~ jsr drawChr				; draw it on screen
 
 ;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
 
 
-	;~ lda #sfxTurnstile			; play sound effect
-	;~ jsr playSound
+;~ lda #sfxTurnstile			; play sound effect
+;~ jsr playSound
 
-	;~ jsr drawString				; draw text
-	;~ bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
-	;~ equs colorMultiplier1, "LEFT", end
+;~ jsr drawString				; draw text
+;~ bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
+;~ equs colorMultiplier1, "LEFT", end
 
 ;~ .mainMenuProcessKeyboardLeft
 
-	;~ jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
+;~ jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
 
-	;~ tay					; get key scan code
+;~ tay					; get key scan code
 ;~ ;	lda keyScanCodes, y
 
 ;~ ;	cmp optionKeys + 3			; if key is same as up then try again
-	;~ beq mainMenuProcessKeyboardLeft
+;~ beq mainMenuProcessKeyboardLeft
 ;~ ;	cmp optionKeys + 2			; if key is same as down then try again
-	;~ beq mainMenuProcessKeyboardLeft
+;~ beq mainMenuProcessKeyboardLeft
 
 ;~ ;	sta optionKeys + 1			; store left key scan code
 
-	;~ jsr drawString				; position for printing
-	;~ bw screenAddr + 2 + 17 * chrColumn + 20 * chrRow
-	;~ equb colorWhite, end
+;~ jsr drawString				; position for printing
+;~ bw screenAddr + 2 + 17 * chrColumn + 20 * chrRow
+;~ equb colorWhite, end
 
 ;~ ;	lda keyScanAscii, y			; get ascii chr of key
 
 ;~ ;	sta optionKeysAscii + 1			; store in list
 
-	;~ jsr drawChr				; draw it on screen
+;~ jsr drawChr				; draw it on screen
 
 ;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
 
 
-	;~ lda #sfxTurnstile			; play sound effect
-	;~ jsr playSound
+;~ lda #sfxTurnstile			; play sound effect
+;~ jsr playSound
 
-	;~ jsr drawString				; draw text
-	;~ bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
-	;~ equs colorMultiplier1, "RIGHT", end
+;~ jsr drawString				; draw text
+;~ bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
+;~ equs colorMultiplier1, "RIGHT", end
 
 ;~ .mainMenuProcessKeyboardRight
 
-	;~ jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
+;~ jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
 
-	;~ tay					; get key scan code
+;~ tay					; get key scan code
 ;~ ;	lda keyScanCodes, y
 
 ;~ ;	cmp optionKeys + 3			; if key is same as up then try again
-	;~ beq mainMenuProcessKeyboardRight
+;~ beq mainMenuProcessKeyboardRight
 ;~ ;	cmp optionKeys + 2			; if key is same as down then try again
-	;~ beq mainMenuProcessKeyboardRight
+;~ beq mainMenuProcessKeyboardRight
 ;~ ;	cmp optionKeys + 1			; if key is same as left then try again
-	;~ beq mainMenuProcessKeyboardRight
+;~ beq mainMenuProcessKeyboardRight
 
 ;~ ;	sta optionKeys + 0			; store right key scan code
 
-	;~ jsr drawString				; position for printing
-	;~ equw screenAddr + 2 + 18 * chrColumn + 20 * chrRow
-	;~ equb colorWhite, end
+;~ jsr drawString				; position for printing
+;~ equw screenAddr + 2 + 18 * chrColumn + 20 * chrRow
+;~ equb colorWhite, end
 
 ;~ ;	lda keyScanAscii, y			; get ascii chr of key
 
 ;~ ;	sta optionKeysAscii + 0			; store in list
 
-	;~ jsr drawChr				; draw it on screen
+;~ jsr drawChr				; draw it on screen
 
 ;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
 
 
-	;~ lda #sfxTurnstile			; play sound effect
-	;~ jsr playSound
+;~ lda #sfxTurnstile			; play sound effect
+;~ jsr playSound
 
-	;~ jsr drawString				; restore original text
-	;~ equw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
-	;~ equs colorYellow, "CONTROLS   ", end
+;~ jsr drawString				; restore original text
+;~ equw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
+;~ equs colorYellow, "CONTROLS   ", end
 
-	;~ lda #idleTimeDemo			; reset the idle timeout
-	;~ sta idleCounter
+;~ lda #idleTimeDemo			; reset the idle timeout
+;~ sta idleCounter
 
-	;~ clc					; return
-	;~ rts
+;~ clc					; return
+;~ rts
 
 
 
@@ -3792,10 +3465,10 @@
 	clc					; calculate screen address for row
 	lda #lo(4 * chrColumn)
 	adc screenRowLo + 2, y
-	;~ sta drawMapTileAddr
+;~ sta drawMapTileAddr
 	lda #hi(4 * chrColumn)
 	adc screenRowHi + 2, y
-	;~ sta drawMapTileAddr + 1
+;~ sta drawMapTileAddr + 1
 
 	ldx #0					; initialize column counter
 
@@ -3844,75 +3517,75 @@
 ; todo
 	rts
 
-	;~ jsr drawString
-	;~ equw screenAddr + 2 + 8 + 4 * chrColumn + 7 * chrRow
-	;~ equs colorRed, "UNIVERSAL", colorMagenta, chrCopyright, colorRed, "1981", end
+;~ jsr drawString
+;~ equw screenAddr + 2 + 8 + 4 * chrColumn + 7 * chrRow
+;~ equs colorRed, "UNIVERSAL", colorMagenta, chrCopyright, colorRed, "1981", end
 
-	;~ jsr drawString
-	;~ equw screenAddr + 2 + 5 * chrColumn + 9 * chrRow
-	;~ equs colorYellow, "LOVEBYTE", colorRed, chrCopyright, colorYellow, "2021", end
+;~ jsr drawString
+;~ equw screenAddr + 2 + 5 * chrColumn + 9 * chrRow
+;~ equs colorYellow, "LOVEBYTE", colorRed, chrCopyright, colorYellow, "2021", end
 
-	;~ jsr drawString
-	;~ equw screenAddr + 2 + 6 * chrColumn + 10 * chrRow
-	;~ equs colorBlue
-	;~ incbin "output/projectBuild"
-	;~ clear * - 1, *				; remove the 0a terminator byte
-	;~ org * - 1				; at the end of the projectBuild string
-	;~ equb end
+;~ jsr drawString
+;~ equw screenAddr + 2 + 6 * chrColumn + 10 * chrRow
+;~ equs colorBlue
+;~ incbin "output/projectBuild"
+;~ clear * - 1, *				; remove the 0a terminator byte
+;~ org * - 1				; at the end of the projectBuild string
+;~ equb end
 
-	;~ jsr drawString
-	;~ equw screenAddr + 2 + 8 + 6 * chrColumn + 12 * chrRow
-	;~ equs colorSkull, "START GAME", end
+;~ jsr drawString
+;~ equw screenAddr + 2 + 8 + 6 * chrColumn + 12 * chrRow
+;~ equs colorSkull, "START GAME", end
 
 ;~ .mainMenuDrawTextHighScores
 
-	;~ jsr drawString
-	;~ equw screenAddr + 2 + 4 * chrColumn + 14 * chrRow
-	;~ equs colorExtra1, "HIGH SCORES", end
+;~ jsr drawString
+;~ equw screenAddr + 2 + 4 * chrColumn + 14 * chrRow
+;~ equs colorExtra1, "HIGH SCORES", end
 
-	;~ jsr drawString
-	;~ equw screenAddr + 2 + 4 * chrColumn + 15 * chrRow
-	;~ equs colorGreen, "LADY BUGS", end
+;~ jsr drawString
+;~ equw screenAddr + 2 + 4 * chrColumn + 15 * chrRow
+;~ equs colorGreen, "LADY BUGS", end
 
-	;~ jsr drawString
-	;~ equw screenAddr + 2 + 4 * chrColumn + 16 * chrRow
-	;~ equs colorYellow, "AI.SPEED", end
+;~ jsr drawString
+;~ equw screenAddr + 2 + 4 * chrColumn + 16 * chrRow
+;~ equs colorYellow, "AI.SPEED", end
 
-	;~ jsr drawString
-	;~ equw screenAddr + 2 + 4 * chrColumn + 17 * chrRow
-	;~ equs colorGreen, "AI.SKILL", end
+;~ jsr drawString
+;~ equw screenAddr + 2 + 4 * chrColumn + 17 * chrRow
+;~ equs colorGreen, "AI.SKILL", end
 
-	;~ jsr drawString
-	;~ equw screenAddr + 2 + 4 * chrColumn + 18 * chrRow
-	;~ equs colorYellow, "TIMER VOLUME", end
+;~ jsr drawString
+;~ equw screenAddr + 2 + 4 * chrColumn + 18 * chrRow
+;~ equs colorYellow, "TIMER VOLUME", end
 
-	;~ jsr drawString
-	;~ equw screenAddr + 2 + 4 * chrColumn + 19 * chrRow
-	;~ equs colorGreen, "SOUND", end
+;~ jsr drawString
+;~ equw screenAddr + 2 + 4 * chrColumn + 19 * chrRow
+;~ equs colorGreen, "SOUND", end
 
-	;~ jsr drawString
-	;~ equw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
-	;~ equs colorYellow, "CONTROLS   ", colorWhite, end
+;~ jsr drawString
+;~ equw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
+;~ equs colorYellow, "CONTROLS   ", colorWhite, end
 
 ;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
 
-	;~ ; display the current user defined control keys
+;~ ; display the current user defined control keys
 ;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
 
 
-	;~ ldx #3					; start with up key
+;~ ldx #3					; start with up key
 
 ;~ .mainMenuDrawTextKeys				; repeat
 
 ;~ ;	lda optionKeysAscii, x			; get ascii version of key and display it
-	;~ jsr drawChr
+;~ jsr drawChr
 
-	;~ dex					; until all 4 printed
-	;~ bpl mainMenuDrawTextKeys
+;~ dex					; until all 4 printed
+;~ bpl mainMenuDrawTextKeys
 
-	;~ rts					; return
+;~ rts					; return
 
 
 
@@ -3925,41 +3598,41 @@
 ; todo
 	rts
 
-	;~ jsr drawString				; draw ladybug lives
-	;~ equw screenAddr + 2 + 18 * chrColumn + 15 * chrRow
-	;~ equb colorWhite, end
+;~ jsr drawString				; draw ladybug lives
+;~ equw screenAddr + 2 + 18 * chrColumn + 15 * chrRow
+;~ equb colorWhite, end
 
-	;~ lda settingsLives
-	;~ ora #'0'
-	;~ jsr drawChr
+;~ lda settingsLives
+;~ ora #'0'
+;~ jsr drawChr
 
 ;~ .mainMenuDrawEnemySpeed
 
-	;~ jsr drawString				; draw enemy speed
-	;~ equw screenAddr + 2 + 15 * chrColumn + 16 * chrRow
-	;~ equb end
+;~ jsr drawString				; draw enemy speed
+;~ equw screenAddr + 2 + 15 * chrColumn + 16 * chrRow
+;~ equb end
 
-	;~ lda settionsSpeed
-	;~ jsr mainMenuDrawEnemySetting
+;~ lda settionsSpeed
+;~ jsr mainMenuDrawEnemySetting
 
 ;~ .mainMenuDrawEnemySkill
 
-	;~ jsr drawString				; draw enemy Skill
-	;~ equw screenAddr + 2 + 15 * chrColumn + 17 * chrRow
-	;~ equb end
+;~ jsr drawString				; draw enemy Skill
+;~ equw screenAddr + 2 + 15 * chrColumn + 17 * chrRow
+;~ equb end
 
-	;~ lda settingsSkill
-	;~ jsr mainMenuDrawEnemySetting
+;~ lda settingsSkill
+;~ jsr mainMenuDrawEnemySetting
 
 ;~ .mainMenuDrawTimerVolume
 
-	;~ jsr drawString				; draw timer volume
-	;~ equw screenAddr + 2 + 18 * chrColumn + 18 * chrRow
-	;~ equb end
+;~ jsr drawString				; draw timer volume
+;~ equw screenAddr + 2 + 18 * chrColumn + 18 * chrRow
+;~ equb end
 
 ;~ ;	lda optionTimerVolume
-	;~ ora #'0'
-	;~ jsr drawChr
+;~ ora #'0'
+;~ jsr drawChr
 
 ;~ .mainMeniDrawSound
 
@@ -3967,32 +3640,32 @@
 
 ;~ .mainMenuDrawSoundOff
 
-	;~ bne mainMenuDrawSoundDemoOff		; if sound = 0 (off)
+;~ bne mainMenuDrawSoundDemoOff		; if sound = 0 (off)
 
-	;~ jsr drawString				; draw " OFF"
-	;~ equw screenAddr + 2 + 15 * chrColumn + 19 * chrRow
-	;~ equs " OFF", end
+;~ jsr drawString				; draw " OFF"
+;~ equw screenAddr + 2 + 15 * chrColumn + 19 * chrRow
+;~ equs " OFF", end
 
-	;~ jmp playSoundSilence			; mute the sound and return
+;~ jmp playSoundSilence			; mute the sound and return
 
 ;~ .mainMenuDrawSoundDemoOff
 
-	;~ cmp #1					; if sound = 1 (on)
-	;~ bne mainMenuDrawSoundDemoOn
+;~ cmp #1					; if sound = 1 (on)
+;~ bne mainMenuDrawSoundDemoOn
 
-	;~ jsr drawString				; draw "  ON" and return
-	;~ equw screenAddr + 2 + 15 * chrColumn + 19 * chrRow
-	;~ equs "  ON", end
+;~ jsr drawString				; draw "  ON" and return
+;~ equw screenAddr + 2 + 15 * chrColumn + 19 * chrRow
+;~ equs "  ON", end
 
-	;~ rts
+;~ rts
 
 ;~ .mainMenuDrawSoundDemoOn			; sound = 2 (demo on)
 
-	;~ jsr drawString				; draw "DEMO" and return
-	;~ equw screenAddr + 2 + 15 * chrColumn + 19 * chrRow
-	;~ equs "DEMO", end
+;~ jsr drawString				; draw "DEMO" and return
+;~ equw screenAddr + 2 + 15 * chrColumn + 19 * chrRow
+;~ equs "DEMO", end
 
-	;~ rts
+;~ rts
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; .mainMenuDrawEnemySetting			draw "  EASY", "NORMAL", "  HARD", "INSANE"
@@ -4133,13 +3806,9 @@
 	bne checkPauseGameTrue
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; we got here so game isnt paused and no entry or death movement animation is active
-	; so check if start is pressed and if so pause game and display paused message
+; we got here so game isnt paused and no entry or death movement animation is active
+; so check if start is pressed and if so pause game and display paused message
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	lda playerInput				; if start not pressed
 	cmp #keyBitStart
@@ -4165,12 +3834,8 @@
 	rts
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; we got here because game is currently paused so check if start is not pressed and if any movement keys are pressed then unpause game
+; we got here because game is currently paused so check if start is not pressed and if any movement keys are pressed then unpause game
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .checkPauseGameTrue
 
@@ -4203,8 +3868,6 @@
 	equs "ABCDEFGHIJKLMNOPQRSTUVWXYZ", chrHeart, "!. "
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .nameReg
 
@@ -4295,12 +3958,8 @@
 	jsr playSound
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; do functions and wait for key release
+; do functions and wait for key release
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .nameRegWaitRelease
 
@@ -4311,12 +3970,8 @@
 	bne nameRegWaitRelease			; if key is pressed then loop back and wait for release
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; do functions, wait for key press and process key press
+; do functions, wait for key press and process key press
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .nameRegWaitPress
 
@@ -4331,8 +3986,6 @@
 	bcc nameRegWaitRelease			; if end not selected then loop back and wait for key release
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .nameRegExit
 
@@ -4382,8 +4035,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .nameRegTimerTimeout
 
 	lda playerInput				; read keyboard/joystick status and return with timer timeout status
@@ -4406,8 +4057,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .nameRegProcessSub32
 
 	sec					; sub 32 from cursor box position
@@ -4417,8 +4066,6 @@
 	bpl nameRegProcessCursor		; branch always to processCursor
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .nameRegProcess
 
@@ -4433,8 +4080,6 @@
 	rts
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .nameRegProcessLeft
 
@@ -4453,8 +4098,6 @@
 	bmi nameRegProcessAdd32
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .nameRegProcessDown
 
@@ -4475,8 +4118,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .nameRegProcessUp
 
 	lsr playerInput				; if up pressed
@@ -4494,8 +4135,6 @@
 	bmi nameRegProcessAdd32
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .nameRegProcessRight
 
@@ -4516,8 +4155,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .nameRegProcessCursor
 
 	jsr nameRegCursorUpdate			; update new cursor box position
@@ -4528,8 +4165,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .nameRegCursorUpdate
 
 	jsr nameRegCursorAddr			; erase old and draw new cursor box
@@ -4538,8 +4173,6 @@
 	jmp nameRegCursorDraw
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .nameRegProcessDelete
 
@@ -4574,8 +4207,6 @@
 	jmp nameRegProcessCursor
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .nameRegProcessChr
 
@@ -4624,34 +4255,34 @@
 	jsr drawExtraTile
 
 	clc
-	;~ lda drawMapTileAddr
+;~ lda drawMapTileAddr
 	adc #lo(chrRow - 3 * chrColumn)
-	;~ sta drawMapTileAddr
-	;~ lda drawMapTileAddr + 1
+;~ sta drawMapTileAddr
+;~ lda drawMapTileAddr + 1
 	adc #hi(chrRow - 3 * chrColumn)
-	;~ sta drawMapTileAddr + 1
+;~ sta drawMapTileAddr + 1
 
 	lda #extraTileBlank
 	jsr drawExtraTile
 
 	clc
-	;~ lda drawMapTileAddr
+;~ lda drawMapTileAddr
 	adc #lo(chrColumn)
-	;~ sta drawMapTileAddr
-	;~ lda drawMapTileAddr + 1
+;~ sta drawMapTileAddr
+;~ lda drawMapTileAddr + 1
 	adc #hi(chrColumn)
-	;~ sta drawMapTileAddr + 1
+;~ sta drawMapTileAddr + 1
 
 	lda #extraTileBlank
 	jsr drawExtraTile
 
 	clc
-	;~ lda drawMapTileAddr
+;~ lda drawMapTileAddr
 	adc #lo(chrRow - 3 * chrColumn)
-	;~ sta drawMapTileAddr
-	;~ lda drawMapTileAddr + 1
+;~ sta drawMapTileAddr
+;~ lda drawMapTileAddr + 1
 	adc #hi(chrRow - 3 * chrColumn)
-	;~ sta drawMapTileAddr + 1
+;~ sta drawMapTileAddr + 1
 
 	lda #extraTileBlank
 	jsr drawExtraTile
@@ -4676,34 +4307,34 @@
 	jsr drawExtraTile
 
 	clc
-	;~ lda drawMapTileAddr
+;~ lda drawMapTileAddr
 	adc #lo(chrRow - 3 * chrColumn)
-	;~ sta drawMapTileAddr
-	;~ lda drawMapTileAddr + 1
+;~ sta drawMapTileAddr
+;~ lda drawMapTileAddr + 1
 	adc #hi(chrRow - 3 * chrColumn)
-	;~ sta drawMapTileAddr + 1
+;~ sta drawMapTileAddr + 1
 
 	lda #registrationVL
 	jsr drawExtraTile
 
 	clc
-	;~ lda drawMapTileAddr
+;~ lda drawMapTileAddr
 	adc #lo(chrColumn)
-	;~ sta drawMapTileAddr
-	;~ lda drawMapTileAddr + 1
+;~ sta drawMapTileAddr
+;~ lda drawMapTileAddr + 1
 	adc #hi(chrColumn)
-	;~ sta drawMapTileAddr + 1
+;~ sta drawMapTileAddr + 1
 
 	lda #registrationVR
 	jsr drawExtraTile
 
 	clc
-	;~ lda drawMapTileAddr
+;~ lda drawMapTileAddr
 	adc #lo(chrRow - 3 * chrColumn)
-	;~ sta drawMapTileAddr
-	;~ lda drawMapTileAddr + 1
+;~ sta drawMapTileAddr
+;~ lda drawMapTileAddr + 1
 	adc #hi(chrRow - 3 * chrColumn)
-	;~ sta drawMapTileAddr + 1
+;~ sta drawMapTileAddr + 1
 
 	lda #registrationBL
 	jsr drawExtraTile
@@ -4713,8 +4344,6 @@
 	jmp drawExtraTile
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .nameRegCursorAddr
 
@@ -4731,10 +4360,10 @@
 	tax
 	lda screenRowLo, y
 	adc screenColumnLo, x			; (carry is clear here, no need for clc)
-	;~ sta drawMapTileAddr
+;~ sta drawMapTileAddr
 	lda screenRowHi, y
 	adc screenColumnHi, x
-	;~ sta drawMapTileAddr + 1
+;~ sta drawMapTileAddr + 1
 
 	lda nameRegCursor			; copy new cursor to old
 	sta nameRegCursorOld
@@ -4754,28 +4383,16 @@
 	lda ladybugEntryEnable			; if ladybug entry animation is enabled then return
 	bne checkBonusExit
 
-
-
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; check if diamond bonus is required
+; check if diamond bonus is required
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	lda bonusDiamondActive
 	bne checkBonusDiamondActive
 
-
-
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; check if special bonus is required
+; check if special bonus is required
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .checkBonusSpecial
 
@@ -4807,12 +4424,8 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; check if extra bonus is required
+; check if extra bonus is required
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .checkBonusExtra
 
@@ -4842,12 +4455,8 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; return to game (no bonus)
+; return to game (no bonus)
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .checkBonusExit
 
@@ -4857,12 +4466,8 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; diamond bonus
+; diamond bonus
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .checkBonusDiamondActive
 
@@ -4896,12 +4501,8 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; special bonus
+; special bonus
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .checkBonusSpecialActive
 
@@ -4943,12 +4544,8 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; extra bonus
+; extra bonus
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .checkBonusExtraActive
 
@@ -5151,12 +4748,8 @@
 	beq enemyReleaseExit
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; search enemy list to find which enemy is waiting to be released
+; search enemy list to find which enemy is waiting to be released
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	ldx #spritesTotal - 1			; start with last enemy in list
 
@@ -5170,15 +4763,11 @@
 	dex					; then try next enemy
 	bne enemyReleaseLoop			; until all checked
 
-	; the above branch is a branch always as an enemy will be found before x = 0
+; the above branch is a branch always as an enemy will be found before x = 0
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; pending enemy found so calculate delay for this enemy to be released
+; pending enemy found so calculate delay for this enemy to be released
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .enemyReleaseTime
 
@@ -5210,8 +4799,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .enemyReleaseBonusItem
 
 	lda #&ff				; else activate center bonus item (vegetable/diamond)
@@ -5219,12 +4806,9 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .enemyReleaseExit
 
 	rts					; return
-
 
 
 
@@ -5236,12 +4820,8 @@
 .enemySpawn
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; firstly check box is empty
+; first check the box is empty
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	ldx #spritesTotal - 1			; start at last enemy in list
 
@@ -5257,12 +4837,8 @@
 	bne enemySpawnCheckEmpty		; until all checked
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; next find inactive enemy
+; next find inactive enemy
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	ldx #spritesTotal - 1			; start at last enemy in list
 
@@ -5277,26 +4853,18 @@
 	bne enemySpawnCheckAvailable		; until all checked (bne used as branch always, enemy will be found before x = 0)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; then spawn enemy into the center box with the correct enemy type for current level
+; then spawn enemy into the center box with the correct enemy type for current level
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .enemySpawnType
 
 	lda level				; if level >= 9
-	cmp #&09
+	cmp #9
 	bcc enemySpawnLevelImage
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; level is 9 or higher so pick a random enemy type that isnt already active to make sure that all 4 enemys on screen will be different
+; level is 9 or higher so pick a random enemy type that isnt already active to make sure that all 4 enemys on screen will be different
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	lda #&ff				; set enemy image as invalid
 	sta spritesImg, x
@@ -5326,12 +4894,8 @@
 	bne enemySpawnImage			; and setup enemy image and position (bne used as branch always as enemy number > 0)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; level is 1 to 8 so pick the enemy type to match the level number
+; level is 1 to 8 so pick the enemy type to match the level number
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .enemySpawnLevelImage
 
@@ -5339,12 +4903,8 @@
 	lda spriteBaseImg, y			; set enemy image
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; setup the chosen enemy type and exit
+; setup the chosen enemy type and exit
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .enemySpawnImage
 
@@ -5377,12 +4937,8 @@
 	sta ladybugDeathEnable
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; if entry animation is disabled then spawn ladybug at regular start position
+; if entry animation is disabled then spawn ladybug at regular start position
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	lda spriteBaseImg + 0			; set ladybug image
 	sta spritesImg + 0
@@ -5401,12 +4957,8 @@
 	rts					; return
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; if entry animation enabled then initialize ladybug entry animation
+; if entry animation enabled then initialize ladybug entry animation
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .ladybugSpawnEntry
 
@@ -5438,14 +4990,8 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 						; erased and drawn without tearing
 						; if there are more than this to be redrawn then they will be processed next frame (auto frame-skip)
 ;-------------------------------------------------------------------------------------------------------------------------------
-
+; setup maximum number of sprites and choose upper or lower half
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; setup maximum number of sprites and choose upper or lower half
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .redrawSprites
 
@@ -5459,9 +5005,7 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	bmi redrawSpritesUpper
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; set threshold and index for lower half
+; set threshold and index for lower half
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -5479,12 +5023,8 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	bne redrawSpritesLadybug		; (bne used as branch always)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; set threshold and index for upper half
+; set threshold and index for upper half
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .redrawSpritesUpper
 
@@ -5492,17 +5032,13 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	sta redrawSpritesEraseThreshold
 	sta redrawSpritesDrawThreshold
 
-	;lda #redrawSpritesIndexUpper		; use the upper index pointer
+;lda #redrawSpritesIndexUpper		; use the upper index pointer
 	sta redrawSpritesErase + 1
 	sta redrawSpritesUpdateIndex + 1
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; process ladybug first so that the sprite is always drawn at 50Hz without frame skip
+; process ladybug first so that the sprite is always drawn at 50Hz without frame skip
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .redrawSpritesLadybug
 
@@ -5510,18 +5046,14 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	beq redrawSpritesEraseLoop
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; process enemy sprites (auto frame skip active)
+; process enemy sprites (auto frame skip active)
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .redrawSpritesErase
 
-	; --------------------------------------------------------------------------------------------------------------------------------------------
-	; the following address is modified to point to either the upper or lower sprite index
-	; --------------------------------------------------------------------------------------------------------------------------------------------
+; ------------------------------------------------------------------------------------------------------------------------------
+; the following address is modified to point to either the upper or lower sprite index
+; ------------------------------------------------------------------------------------------------------------------------------
 
 ;	ldx dummy8				; get sprite index so we can continue (address previously setup)
 
@@ -5532,12 +5064,12 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 
 .redrawSpritesEraseThreshold
 
-	; --------------------------------------------------------------------------------------------------------------------------------------------
-	; the following BNE instruction is overwritten by redrawSpritesLower/redrawSpritesUpper (see above) and replaced with
-	; BCC for threshold test (sprite y < upperlower threshold)
-	; or
-	; BCS for threshold test (sprite y >= upperlower threshold)
-	; --------------------------------------------------------------------------------------------------------------------------------------------
+; ------------------------------------------------------------------------------------------------------------------------------
+; the following BNE instruction is overwritten by redrawSpritesLower/redrawSpritesUpper (see above) and replaced with
+; BCC for threshold test (sprite y < upperlower threshold)
+; or
+; BCS for threshold test (sprite y >= upperlower threshold)
+; ------------------------------------------------------------------------------------------------------------------------------
 
 	bne redrawSpritesDraw			; if sprite is within the current half
 						; (bne instruction replaced by bcc or bcs from above code)
@@ -5553,12 +5085,8 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	sta spritesErased, x
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; draw a sprite
+; draw a sprite
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .redrawSpritesDraw
 
@@ -5571,12 +5099,12 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 
 .redrawSpritesDrawThreshold
 
-	; --------------------------------------------------------------------------------------------------------------------------------------------
-	; the following BNE instruction is overwritten by redrawSpritesLower/redrawSpritesUpper (see above) and replaced with
-	; BCC for threshold test (sprite y < upperlower threshold)
-	; or
-	; BCS for threshold test (sprite y >= upperlower threshold)
-	; --------------------------------------------------------------------------------------------------------------------------------------------
+; ------------------------------------------------------------------------------------------------------------------------------
+; the following BNE instruction is overwritten by redrawSpritesLower/redrawSpritesUpper (see above) and replaced with
+; BCC for threshold test (sprite y < upperlower threshold)
+; or
+; BCS for threshold test (sprite y >= upperlower threshold)
+; ------------------------------------------------------------------------------------------------------------------------------
 
 	bne redrawSpritesNext			; if sprite is within the current half
 						; (bne instruction replaced by bcc or bcs from above code)
@@ -5597,12 +5125,8 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	sta spritesErased, x
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; calculate animation img offset
+; calculate animation img offset
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 	lda spritesImgFrame			; get current animation frame number, add to sprite img value and draw
 	cmp #3					; unless its animation frame 3, use frame 1 instead. gives the sequence 0 1 2 1
@@ -5616,12 +5140,8 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	sta drawSpriteImg			; store sprite image number
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; calculate direction img offset
+; calculate direction img offset
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .redrawSpritesDirection
 
@@ -5637,7 +5157,7 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 
 	bpl redrawSpritesDirOffset		; if negative
 
-	;~ jsr drawSpriteFlipped			; then draw vertically flipped sprite
+;~ jsr drawSpriteFlipped			; then draw vertically flipped sprite
 	jmp redrawSpritesDrawn
 
 .redrawSpritesDirOffset
@@ -5648,24 +5168,16 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	jsr drawSprite				; draw the sprite
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; sprite has been drawn so reduce counter by 1
+; sprite has been drawn so reduce counter by 1
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .redrawSpritesDrawn
 
 	dec redrawSpritesMax			; reduce the drawn sprites counter by 1
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; if we just processed ladybug then jump back and start processing enemies else continue processing enemies
+; if we just processed ladybug then jump back and start processing enemies else continue processing enemies
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .redrawSpritesNext
 
@@ -5690,12 +5202,8 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 .redrawSpritesUpdateIndex
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; following instruction address replaced with lower/upper index address
+; following instruction address replaced with lower/upper index address
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 ;	stx dummy8				; save current sprite index for continuation next frame
 
@@ -6002,12 +5510,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	bne bonusColorUpdateSet1
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; color set 0 = red/magenta, yellow/green, blue/blue
+; color set 0 = red/magenta, yellow/green, blue/blue
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .bonusColorUpdateSet0
 
@@ -6029,12 +5533,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	rts					; return
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; color set 1 = magenta/red, green/yellow, blue/blue
+; color set 1 = magenta/red, green/yellow, blue/blue
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .bonusColorUpdateSet1
 
@@ -6259,11 +5759,11 @@ animateLadybugInstructions	= 6		; instructions animation index
 	lda objectMode				; if object mode is blue then update the multiplier
 	bne checkForObjectScore
 
-	jsr drawUpperInfoBonus		; update playfield upper to show the multiplier changes
+	jsr drawUpperInfoBonus			; update playfield upper to show the multiplier changes
 
 	inc scoreMultiplier			; inc the score multiplier
 
-	; continue down to add heart value to score
+; continue down to add heart value to score
 
 
 
@@ -6376,7 +5876,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	lda objectLetterBitsYellow, x
 	and bonusBits + 0
 	sta bonusBits + 0
-	; continue down to update letter bit
+
+; continue down to update letter bit
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; update upper letter display
@@ -6384,7 +5885,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .checkForObjectLetterUpdate
 
-	jsr drawUpperInfoBonus		; update upper bonus display
+	jsr drawUpperInfoBonus			; update upper bonus display
 
 	jmp checkForObjectScore			; add the object score and return
 
@@ -6713,7 +6214,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	ldx ladybugUpdateNewDirY		; if ladybug y direction chosen then set new direction
 	bmi ladybugUpdateExit
 
-	; continue down to set new direction
+; continue down to set new direction
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; set ladybug new direction combined with original blanking
@@ -6843,7 +6344,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	ldx ladybugUpdateNewDirY		; set y direction
 	jsr ladybugUpdateNewDirection
 
-	; continue down to check if turnstile push is required
+; continue down to check if turnstile push is required
 
 
 
@@ -6900,9 +6401,9 @@ animateLadybugInstructions	= 6		; instructions animation index
 	sta spriteToAddrY
 	jsr spriteToAddr
 
-	;~ lda drawMapTileAddr			; copy screen tile address to turnstile screen address
+;~ lda drawMapTileAddr			; copy screen tile address to turnstile screen address
 	sta drawTurnstileAddr
-	;~ lda drawMapTileAddr + 1
+;~ lda drawMapTileAddr + 1
 	sta drawTurnstileAddr + 1
 
 	txa					; choose horizontal or vertical from ladybug direction
@@ -6965,8 +6466,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 	lda #1					; set turnstile direction to horizontal for drawTurnstile
 	sta drawTurnstileDir
 
-	; continue down to ladybugUpdateTurnstileExit
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; play the turnstile sound and exit
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -7011,11 +6510,11 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	lda #lo(chrRow + chrColumn)		; offset drawMapTileAddr to be under sprite
 	clc
-	;~ adc drawMapTileAddr
-	;~ sta drawMapTileAddr
+;~ adc drawMapTileAddr
+;~ sta drawMapTileAddr
 	lda #hi(chrRow + chrColumn)
-	;~ adc drawMapTileAddr + 1
-	;~ sta drawMapTileAddr + 1
+;~ adc drawMapTileAddr + 1
+;~ sta drawMapTileAddr + 1
 
 	rts					; return
 
@@ -7075,10 +6574,10 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 	clc					; convert raw grid coordinates to screen address (drawMapTile)
 	lda screenColumnLo, x
 	adc screenRowLo, y
-	;~ sta drawMapTileAddr
+;~ sta drawMapTileAddr
 	lda screenColumnHi, x
 	adc screenRowHi, y
-	;~ sta drawMapTileAddr + 1
+;~ sta drawMapTileAddr + 1
 
 	ldy spriteToAddrSaveY			; restore registers
 	ldx spriteToAddrSaveX
@@ -7118,12 +6617,12 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 
 .readKey
 
-	;~ sta via1PortA				; select key
+;~ sta via1PortA				; select key
 
-	;~ lda via1PortA				; read key status (bit 7)
+;~ lda via1PortA				; read key status (bit 7)
 
-	;~ asl a					; shift bit 7 into carry
-	;~ rol playerInput				; and shift carry into playerInput bits
+;~ asl a					; shift bit 7 into carry
+;~ rol playerInput				; and shift carry into playerInput bits
 
 	rts					; return
 
@@ -7487,12 +6986,8 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 	next
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; generate lo address table for the 10x10 pixel bonus vegetable/diamond/points sprites
+; generate lo address table for the 10x10 pixel bonus vegetable/diamond/points sprites
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .spriteImgAddrLo
 
@@ -7501,35 +6996,23 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 ;	next
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; generate lo address table for the 10x14 pixel ladybug, enemies and angel sprites
+; generate lo address table for the 10x14 pixel ladybug, enemies and angel sprites
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 ;	for n, ladybugBin, spriteBinEnd - 1, spriteTileBytes
 ;	equb lo(n)
 ;	next
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; generate lo address table for the 10x7 diamond tiles
+; generate lo address table for the 10x7 diamond tiles
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 ;	equb lo(diamondBin)
 ;	equb lo(diamondBin + diamondTileBytes)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; generate hi address table for bonus vegetable/diamond/point tiles
+; generate hi address table for bonus vegetable/diamond/point tiles
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .spriteImgAddrHi
 
@@ -7538,24 +7021,16 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 ;	next
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; generate hi address table for ladybug, enemies and angel sprites
+; generate hi address table for ladybug, enemies and angel sprites
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 ;	for n, ladybugBin, spriteBinEnd - 1, spriteTileBytes
 ;	equb hi(n)
 ;	next
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-	; generate hi address table for the 10x7 diamond tiles
+; generate hi address table for the 10x7 diamond tiles
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 ;	equb hi(diamondBin)
 ;	equb hi(diamondBin + diamondTileBytes)

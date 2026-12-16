@@ -27,6 +27,8 @@
 	include "asm/soundTables.asm"		; sound effects and music data
 	include "asm/initMemory.asm"		; first run (cold boot) initialize memory to sensible values
 	include "asm/initScreen.asm"		; initialize palette, hide all sprites, clear the name tables
+	
+	include "asm/todo.asm"			; these functions are yet to be written
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -41,38 +43,6 @@
 
 	assert programEnd <= cpuVectors		; show error if program rom exceeds maximum available space
 	include "asm/vectors.asm"		; add the nmi, reset, irq/brk vectors
-
-
-
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-;~ ; shift everything down 32K to make room for 4x8K graphics data
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-
-	;~ print "----------------------------------------------------"
-	;~ print " shifting prg rom down 8K to make room for chr rom"
-	;~ print "----------------------------------------------------"
-
-	;~ copyblock inesHeader, romEnd, inesHeader - 8192
-	;~ clear programEnd - 8192, cpuVectors - 8192
-	;~ clear romEnd - 8192, romEnd
-
-	;~ print
-	;~ print
-	;~ print
-
-
-
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-;~ ; append the graphics data
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-
-	;~ org romEnd - 8192
-	;~ incbin "img/sprite.bin"			; load test sprite pattern table
-	;~ incbin "img/background.bin"		; load test background pattern table
-
-	;~ print
-	;~ print
-	;~ print
 
 
 

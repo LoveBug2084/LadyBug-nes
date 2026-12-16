@@ -78,7 +78,7 @@ echo
 echo "Appending graphics"
 echo
 
-cat "img/sprite0.bin" "img/background0.bin" "img/sprite1.bin" "img/background1.bin" "img/sprite2.bin" "img/background2.bin" "img/sprite1.bin" "img/background3.bin" >> "$(<projectName).nes"
+cat "img/sprite0.bin" "img/background0.bin" "img/sprite1.bin" "img/background0.bin" "img/sprite2.bin" "img/background0.bin" "img/sprite1.bin" "img/background0.bin" >> "$(<projectName).nes"
 
 #----------------------------------------
 # update README.md with new build number
