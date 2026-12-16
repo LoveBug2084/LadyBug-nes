@@ -4489,48 +4489,48 @@ Macro bw:
      DF07   20
      DF08   40
 End macro bw
-     DF09   6D
-     DF0A   6E
-     DF0B   6E
-     DF0C   6E
-     DF0D   6E
-     DF0E   6E
-     DF0F   6E
-     DF10   6E
-     DF11   6F
-     DF12   70
-     DF13   70
-     DF14   70
-     DF15   70
-     DF16   70
-     DF17   71
-     DF18   72
-     DF19   72
-     DF1A   72
-     DF1B   72
-     DF1C   72
-     DF1D   72
-     DF1E   72
-     DF1F   73
+     DF09   74
+     DF0A   75
+     DF0B   75
+     DF0C   75
+     DF0D   75
+     DF0E   75
+     DF0F   75
+     DF10   75
+     DF11   76
+     DF12   77
+     DF13   77
+     DF14   77
+     DF15   77
+     DF16   77
+     DF17   78
+     DF18   79
+     DF19   79
+     DF1A   79
+     DF1B   79
+     DF1C   79
+     DF1D   79
+     DF1E   79
+     DF1F   7A
      DF20   FF
      DF21   20 D3 E0   JSR &E0D3
 Macro bw:
      DF24   20
      DF25   60
 End macro bw
-     DF26   74
+     DF26   7B
      DF27   00 00 00 ...
-     DF2E   75
+     DF2E   7C
      DF2F   00 00 00 ...
-     DF34   76
+     DF34   7D
      DF35   00 
-     DF36   6C
+     DF36   6B
      DF37   00 
-     DF38   6C
+     DF38   6B
      DF39   00 
-     DF3A   6C
+     DF3A   6B
      DF3B   00 
-     DF3C   77
+     DF3C   7E
      DF3D   FF
 .drawUpperInfoBonus
      DF3E   86 53      STX &53
@@ -4571,12 +4571,12 @@ End macro bw
 .drawUpperInfoBonusMultiplierLoop
      DF7A   98         TYA
      DF7B   18         CLC
-     DF7C   69 68      ADC #&68
+     DF7C   69 70      ADC #&70
      DF7E   C4 32      CPY &32
      DF80   F0 04      BEQ &DF86
      DF82   98         TYA
      DF83   18         CLC
-     DF84   69 64      ADC #&64
+     DF84   69 6C      ADC #&6C
 .drawUpperInfoBonusMultiplierTile
      DF86   8D 07 20   STA &2007
      DF89   AD 07 20   LDA &2007
@@ -4599,31 +4599,31 @@ End macro bw
      DFA5   D0 EB      BNE &DF92
      DFA7   60         RTS
 .upperBonusText1
-     DFA8   58
-     DFA9   59
-     DFAA   5A
-     DFAB   5B
-     DFAC   5C
-     DFAD   5D
-     DFAE   5E
-     DFAF   5F
-     DFB0   60
-     DFB1   61
-     DFB2   62
-     DFB3   63
+     DFA8   53
+     DFA9   54
+     DFAA   55
+     DFAB   56
+     DFAC   57
+     DFAD   58
+     DFAE   59
+     DFAF   61
+     DFB0   62
+     DFB1   63
+     DFB2   64
+     DFB3   65
 .upperBonusText0
-     DFB4   49
-     DFB5   4A
-     DFB6   4B
-     DFB7   4C
-     DFB8   4D
-     DFB9   4E
-     DFBA   4F
-     DFBB   53
-     DFBC   54
-     DFBD   55
-     DFBE   56
-     DFBF   57
+     DFB4   5A
+     DFB5   5B
+     DFB6   5C
+     DFB7   5D
+     DFB8   5E
+     DFB9   5F
+     DFBA   60
+     DFBB   66
+     DFBC   67
+     DFBD   68
+     DFBE   69
+     DFBF   6A
 .drawLowerInfo
      DFC0   A9 CF      LDA #&CF
      DFC2   8D 00 02   STA &0200

@@ -583,7 +583,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	equb mapTileBonusRYP
 	equb "     "
 	equb mapTileBonusYCP
-	equb " ",mapTileBonusH," ",mapTileBonusH," ",mapTileBonusH," "
+	equb " ",mapTileMh," ",mapTileMh," ",mapTileMh," "
 	equb mapTileBonusCP
 	equb end
 
@@ -605,7 +605,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawUpperInfoBonus
 
-	stx drawUpperInfoBonusSaveX	; preserve registers
+	stx drawUpperInfoBonusSaveX		; preserve registers
 	sty drawUpperInfoBonusSaveY
 
 	lda bonusBits + 0			; copy bonus bits (shifting everything left one bit to drop the unused bit 15)
@@ -634,7 +634,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	ldx #0					; index 0 for special
 	ldy #7					; 7 letters
-	jsr drawUpperInfoText		; draw letters for bonus bits in special
+	jsr drawUpperInfoText			; draw letters for bonus bits in special
 
 	lda ppuData				; skip one chr position
 
@@ -643,7 +643,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	ldy #5					; 5 letters
-	jsr drawUpperInfoText		; draw letters for bonus bits in extra
+	jsr drawUpperInfoText			; draw letters for bonus bits in extra
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; draw the Multiplier tiles
@@ -668,12 +668,12 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	tya					; get multiplier value (0-3)
 	clc
-	adc #mapTileBonusY1			; if this is the current multiplier then display multiplier number highlighted
+	adc #mapTileMH1				; if this is the current multiplier then display multiplier number highlighted
 	cpy scoreMultiplier
 	beq drawUpperInfoBonusMultiplierTile
 	tya					; else display it in cyan
 	clc
-	adc #mapTileBonusC1
+	adc #mapTileMC1
 
 .drawUpperInfoBonusMultiplierTile
 
@@ -718,13 +718,13 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .upperBonusText1				; red special and yellow extra when not illuminated
 
-	equb mapTileRS, mapTileRP, mapTileRE, mapTileRC, mapTileRI, mapTileRA, mapTileRL
-	equb mapTileYE, mapTileYX, mapTileYT, mapTileYR, mapTileYA
+	equb mapTileSs, mapTileSp, mapTileSe, mapTileSc, mapTileSi, mapTileSa, mapTileSl
+	equb mapTileEe, mapTileEx, mapTileEt, mapTileEr, mapTileEa
 
 .upperBonusText0				; red special and yellow extra when illuminated
 
-	equb mapTileS, mapTileP, mapTileE, mapTileC, mapTileI, mapTileA, mapTileL
-	equb mapTileBE, mapTileBX, mapTileBT, mapTileBR, mapTileBA
+	equb mapTileSS, mapTileSP, mapTileSE, mapTileSC, mapTileSI, mapTileSA, mapTileSL
+	equb mapTileEE, mapTileEX, mapTileET, mapTileER, mapTileEA
 
 
 

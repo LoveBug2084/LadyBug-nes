@@ -213,10 +213,11 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; special game characters
+; main text and special characters
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	chrSpace		= &00		; space
+
 	chr0			= &20		; digits
 	chr1			= &21
 	chr2			= &22
@@ -227,6 +228,7 @@
 	chr7			= &27
 	chr8			= &28
 	chr9			= &29
+
 	chrA			= &2a		; letters
 	chrB			= &2b
 	chrC			= &2d
@@ -253,6 +255,7 @@
 	chrX			= &41
 	chrY			= &42
 	chrZ			= &43
+
 	chrCopyright		= &44		; copyright
 	chrPoint		= &45		; .
 	chrPling		= &46		; !
@@ -271,10 +274,9 @@
 	mapchar '!', chrPling
 	mapchar 'h', chrHeart
 	mapchar 'c', chrCopyright
-	mapchar 'd', 41
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; object tile codes
+; color changing maze objects
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	mapTileHeart	= chrHeart		; heart
@@ -282,10 +284,6 @@
 	mapTileSkull	= mapTileHeart + 1	; skull
 
 	objectTileIndex	= mapTileSkull + 1	; letter object tiles start here
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; letters, skull, heart (color changing objects), also used in top bonus display
-;-------------------------------------------------------------------------------------------------------------------------------
 
 	mapTileS	= objectTileIndex + 0	; S
 	mapTileP	= objectTileIndex + 1	; P
@@ -298,49 +296,73 @@
 	mapTileT	= objectTileIndex + 8	; T
 	mapTileR	= objectTileIndex + 9	; R
 
-	mapTileBE	= objectTileIndex + 10	; E
-	mapTileBX	= objectTileIndex + 11	; X
-	mapTileBT	= objectTileIndex + 12	; T
-	mapTileBR	= objectTileIndex + 13	; R
-	mapTileBA	= objectTileIndex + 14	; A
+;-------------------------------------------------------------------------------------------------------------------------------
+; top info bonus special and highlighted special
+;-------------------------------------------------------------------------------------------------------------------------------
 
-	mapTileRS	= objectTileIndex + 15	; S
-	mapTileRP	= objectTileIndex + 16	; P
-	mapTileRE	= objectTileIndex + 17	; E
-	mapTileRC	= objectTileIndex + 18	; C
-	mapTileRI	= objectTileIndex + 19	; I
-	mapTileRA	= objectTileIndex + 20	; A
-	mapTileRL	= objectTileIndex + 21	; L
+	mapTileSs	= objectTileIndex + 10	; S top info panel SPECIAL
+	mapTileSp	= objectTileIndex + 11	; P
+	mapTileSe	= objectTileIndex + 12	; E
+	mapTileSc	= objectTileIndex + 13	; C
+	mapTileSi	= objectTileIndex + 14	; I
+	mapTileSa	= objectTileIndex + 15	; A
+	mapTileSl	= objectTileIndex + 16	; L
 
-	mapTileYE	= objectTileIndex + 22	; E
-	mapTileYX	= objectTileIndex + 23	; X
-	mapTileYT	= objectTileIndex + 24	; T
-	mapTileYR	= objectTileIndex + 25	; R
-	mapTileYA	= objectTileIndex + 26	; A
+	mapTileSS	= objectTileIndex + 17	; S top info panel highlighted SPECIAL
+	mapTileSP	= objectTileIndex + 18	; P
+	mapTileSE	= objectTileIndex + 19	; E
+	mapTileSC	= objectTileIndex + 20	; C
+	mapTileSI	= objectTileIndex + 21	; I
+	mapTileSA	= objectTileIndex + 22	; A
+	mapTileSL	= objectTileIndex + 23	; L
 
-	mapTileBonusC1	= objectTileIndex + 27	; bonus top cyan 1
-	mapTileBonusC2	= objectTileIndex + 28	; bonus top cyan 2
-	mapTileBonusC3	= objectTileIndex + 29	; bonus top cyan 3
-	mapTileBonusC5	= objectTileIndex + 30	; bonus top cyan 5
-	mapTileBonusY1	= objectTileIndex + 31	; bonus top yellow 1
-	mapTileBonusY2	= objectTileIndex + 32	; bonus top yellow 2
-	mapTileBonusY3	= objectTileIndex + 33	; bonus top yellow 3
-	mapTileBonusY5	= objectTileIndex + 34	; bonus top yellow 5
+;-------------------------------------------------------------------------------------------------------------------------------
+; top info bonus extra and highlighted extra
+;-------------------------------------------------------------------------------------------------------------------------------
 
-	mapTileBonusH	= objectTileIndex + 35	; bonus top cyan heart
+	mapTileEe	= objectTileIndex + 24	; E top info panel EXTRA	
+	mapTileEx	= objectTileIndex + 25	; X
+	mapTileEt	= objectTileIndex + 26	; T
+	mapTileEr	= objectTileIndex + 27	; R
+	mapTileEa	= objectTileIndex + 28	; A
 
-	mapTileBonusRL	= objectTileIndex + 36	; bonus red top left
-	mapTileBonusRT	= objectTileIndex + 37	; bonus red top
-	mapTileBonusRYM	= objectTileIndex + 38	; bonus red yellow top middle
-	mapTileBonusYT	= objectTileIndex + 39	; bonus yellow top
-	mapTileBonusYCM	= objectTileIndex + 40	; bonus yellow cyan top middle
-	mapTileBonusCT	= objectTileIndex + 41	; bonus cyan top
-	mapTileBonusCR	= objectTileIndex + 42	; bonus cyan top right
+	mapTileEE	= objectTileIndex + 29	; E top info panel highlighted EXTRA
+	mapTileEX	= objectTileIndex + 30	; X
+	mapTileET	= objectTileIndex + 31	; T
+	mapTileER	= objectTileIndex + 32	; R
+	mapTileEA	= objectTileIndex + 33	; XA
 
-	mapTileBonusRP	= objectTileIndex + 43	; bonus red post left
-	mapTileBonusRYP	= objectTileIndex + 44	; bonus red yellow post
-	mapTileBonusYCP	= objectTileIndex + 45	; bonus yellow cyan post
-	mapTileBonusCP	= objectTileIndex + 46	; bonus cyan post right
+;-------------------------------------------------------------------------------------------------------------------------------
+; top info bonus multiplier and highlighted multiplier
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	mapTileMh	= objectTileIndex + 34	; multiplier heart
+
+	mapTileMC1	= objectTileIndex + 35	; multiplier 1
+	mapTileMC2	= objectTileIndex + 36	; multiplier 2
+	mapTileMC3	= objectTileIndex + 37	; multiplier 3
+	mapTileMC5	= objectTileIndex + 38	; multiplier 5
+	mapTileMH1	= objectTileIndex + 39	; multiplier highlighted 1
+	mapTileMH2	= objectTileIndex + 40	; multiplier highlighted 2
+	mapTileMH3	= objectTileIndex + 41	; multiplier highlighted 3
+	mapTileMH5	= objectTileIndex + 42	; multiplier highlighted 5
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; top info background graphics
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	mapTileBonusRL	= objectTileIndex + 43	; bonus red top left
+	mapTileBonusRT	= objectTileIndex + 44	; bonus red top
+	mapTileBonusRYM	= objectTileIndex + 45	; bonus red yellow top middle
+	mapTileBonusYT	= objectTileIndex + 46	; bonus yellow top
+	mapTileBonusYCM	= objectTileIndex + 47	; bonus yellow cyan top middle
+	mapTileBonusCT	= objectTileIndex + 48	; bonus cyan top
+	mapTileBonusCR	= objectTileIndex + 49	; bonus cyan top right
+
+	mapTileBonusRP	= objectTileIndex + 50	; bonus red post left
+	mapTileBonusRYP	= objectTileIndex + 51	; bonus red yellow post
+	mapTileBonusYCP	= objectTileIndex + 52	; bonus yellow cyan post
+	mapTileBonusCP	= objectTileIndex + 53	; bonus cyan post right
 
 	heartAttr	= %00000001
 	letterAttr	= %00000001
