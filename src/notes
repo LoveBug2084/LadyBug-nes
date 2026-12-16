@@ -18,30 +18,7 @@ sprite assignment
 7 object points
 8 center bonus item/bonus item score
 
+oma rotations by ppuOamAddr causes corruption so dont do this, sprite rotation has to be done by rotating data sent to the sprite table in ram before dma transfer
+ppuOamAddr most always be 0
 
-oma rotate ? it might be possible to set ppuOamAddr to a changing value so that the ppu rotates the oma updates
-to reduce the sprite flicker but we must set the ppuOamAddr to 0 afterwards
-
-this has to be tried on a real nes, something like this
-
-original code
-
-	lda #0					; transfer 256 bytes of sprite data via dma
-	sta ppuOamAddr
-	lda #>spriteTable
-	sta ppuOamDma
-
-
-
-rotattion code
-
-	lda oamOffset				; transfer 256 bytes of sprite data via dma
-	clc
-	adc #156
-	sta oamOffset
-	sta ppuOamAddr
-	lda #>spriteTable
-	sta ppuOamDma
-	lda #0					; reset oam address to prevent glitching
-	sta ppuOamAddr
 
