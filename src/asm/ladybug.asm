@@ -1026,6 +1026,13 @@
 
 	jsr drawTileMap				; copy the tileMap contents to the screen
 
+; test code - fill some sprites
+
+	jsr testSprites
+
+; test code end
+
+
 ;~ jsr enemySpawn				; spawn 1st enemy in center box ready to be active on release timer
 
 ;~ jsr ladybugSpawn			; spawn ladybug

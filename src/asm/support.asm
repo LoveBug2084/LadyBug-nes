@@ -171,6 +171,107 @@ endmacro
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
+; testSprites					place all enemy sprites on screen to check animation
+;
+;-------------------------------------------------------------------------------------------------------------------------------
+; entry parameters	none
+;-------------------------------------------------------------------------------------------------------------------------------
+; exit			A
+;			X
+;			Y
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.testSprites
+
+	ldy #16 - 1				; start at y pos = 16
+
+	ldx #0					; start with the first sprite
+
+.testSpritesPickRandom
+
+	jsr random
+	cmp #36
+	bcs testSpritesPickRandom
+	
+	asl a
+	asl a
+
+.testSpritesLoop
+
+	pha
+
+	tya
+	sta spriteTable + 0, x			; sprite y position
+	sta spriteTable + 4, x
+	clc
+	adc #8
+	sta spriteTable + 8, x
+	sta spriteTable + 12, x
+
+	pla
+
+	sta spriteTable + 1, x			; sprite tile index
+	clc
+	adc #1
+	sta spriteTable + 5, x
+	clc
+	adc #1
+	sta spriteTable + 9, x
+	clc
+	adc #1
+	sta spriteTable + 13, x
+	clc
+	adc #1
+
+	cmp #36 * 4
+	bcc testSpritesSaveIndex
+	
+	lda #0
+
+.testSpritesSaveIndex
+
+	pha
+
+	lda #0					; sprite attributes
+	sta spriteTable + 2, x
+	sta spriteTable + 6, x
+	sta spriteTable + 10, x
+	sta spriteTable + 14, x
+
+
+	lda #16					; sprite x position
+	sta spriteTable + 3, x
+	sta spriteTable + 11, x
+	lda #24
+	sta spriteTable + 7, x
+	sta spriteTable + 15, x
+
+	txa
+	clc
+	adc #16
+	tax
+
+	tya
+	clc
+	adc #16
+	tay
+
+	pla
+
+	cpy #208 - 1
+	bcc testSpritesLoop
+
+	rts
+
+
+
+
+	lda #0					; start with the first sprite
+
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
 
 	print
 	print

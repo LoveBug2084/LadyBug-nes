@@ -46,6 +46,7 @@ hashCompile() {
     fi
 }
 
+hashCompile c/sheetprocess.c tools/sheetprocess
 hashCompile c/pngsprite.c tools/pngsprite
 hashCompile c/pngbackground.c tools/pngbackground
 echo

@@ -1,0 +1,187 @@
+//---------------------------------------------------------
+// sheetprocess by lovebug
+// rearranges 16x16 sprite blocks with rotation
+//---------------------------------------------------------
+
+// required
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
+
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "stb_image_write.h"
+
+#define BLOCK_SIZE 16
+#define INPUT_WIDTH 256
+#define OUTPUT_WIDTH 128
+#define BLOCKS_PER_INPUT_ROW 16
+#define BLOCKS_PER_OUTPUT_ROW 8
+#define CHANNELS 4
+
+typedef struct {
+    unsigned char pixels[BLOCK_SIZE * BLOCK_SIZE * CHANNELS];
+} Block;
+
+void extract_block(const unsigned char *input, int input_width, int block_row, int block_col, Block *out_block) {
+    int start_x = block_col * BLOCK_SIZE;
+    int start_y = block_row * BLOCK_SIZE;
+    
+    for (int y = 0; y < BLOCK_SIZE; y++) {
+        for (int x = 0; x < BLOCK_SIZE; x++) {
+            int src_idx = ((start_y + y) * input_width + (start_x + x)) * CHANNELS;
+            int dst_idx = (y * BLOCK_SIZE + x) * CHANNELS;
+            for (int c = 0; c < CHANNELS; c++) {
+                out_block->pixels[dst_idx + c] = input[src_idx + c];
+            }
+        }
+    }
+}
+
+void rotate180(const Block *src, Block *dst) {
+    for (int y = 0; y < BLOCK_SIZE; y++) {
+        for (int x = 0; x < BLOCK_SIZE; x++) {
+            int src_idx = (y * BLOCK_SIZE + x) * CHANNELS;
+            int dst_idx = ((BLOCK_SIZE - 1 - y) * BLOCK_SIZE + (BLOCK_SIZE - 1 - x)) * CHANNELS;
+            for (int c = 0; c < CHANNELS; c++) {
+                dst->pixels[dst_idx + c] = src->pixels[src_idx + c];
+            }
+        }
+    }
+}
+
+void copy_block(const Block *src, Block *dst) {
+    memcpy(dst->pixels, src->pixels, BLOCK_SIZE * BLOCK_SIZE * CHANNELS);
+}
+
+void place_block(unsigned char *output, int output_width, int out_row, int out_col, const Block *block) {
+    int start_x = out_col * BLOCK_SIZE;
+    int start_y = out_row * BLOCK_SIZE;
+    
+    for (int y = 0; y < BLOCK_SIZE; y++) {
+        for (int x = 0; x < BLOCK_SIZE; x++) {
+            int src_idx = (y * BLOCK_SIZE + x) * CHANNELS;
+            int dst_idx = ((start_y + y) * output_width + (start_x + x)) * CHANNELS;
+            for (int c = 0; c < CHANNELS; c++) {
+                output[dst_idx + c] = block->pixels[src_idx + c];
+            }
+        }
+    }
+}
+
+void process_sheet(const unsigned char *input, int input_height, unsigned char *output, int *output_height) {
+    int block_rows = input_height / BLOCK_SIZE;
+    int total_blocks = block_rows * BLOCKS_PER_INPUT_ROW;
+    
+    Block *blocks = malloc(total_blocks * sizeof(Block));
+    if (!blocks) {
+        fprintf(stderr, "\n**** issue **** memory allocation failed\n");
+        exit(EXIT_FAILURE);
+    }
+    
+    for (int br = 0; br < block_rows; br++) {
+        for (int bc = 0; bc < BLOCKS_PER_INPUT_ROW; bc++) {
+            extract_block(input, INPUT_WIDTH, br, bc, &blocks[br * BLOCKS_PER_INPUT_ROW + bc]);
+        }
+    }
+    
+    int out_row = 0, out_col = 0;
+    
+    for (int start = 3; start < total_blocks; start += 6) {
+        int pair = start - 3;
+        int indices[4] = {start, start, pair, pair};
+        int rotations[4] = {0, 180, 180, 0};
+        
+        for (int i = 0; i < 4; i++) {
+            Block temp;
+            if (rotations[i] == 180) rotate180(&blocks[indices[i]], &temp);
+            else copy_block(&blocks[indices[i]], &temp);
+            
+            place_block(output, OUTPUT_WIDTH, out_row, out_col, &temp);
+            
+            out_col++;
+            if (out_col == BLOCKS_PER_OUTPUT_ROW) {
+                out_col = 0;
+                out_row++;
+            }
+        }
+    }
+    
+    *output_height = (out_row + (out_col > 0)) * BLOCK_SIZE;
+    free(blocks);
+}
+
+int main(int argc, char *argv[]) {
+    if (argc < 3) {
+        printf("----------------------------------------------------------\n");
+        printf(" sheetprocess by LoveBug\n");
+        printf(" rearranges 16x16 sprite blocks with rotation\n");
+        printf("----------------------------------------------------------\n\n");
+        printf("Usage: sheetprocess pngInput pngOutput\n\n");
+        exit(EXIT_FAILURE);
+    }
+    
+    if (strcmp(argv[1], argv[2]) == 0) {
+        fprintf(stderr, "\n**** issue **** duplicate file names\n");
+        exit(EXIT_FAILURE);
+    }
+    
+    char *input_file = argv[1];
+    char *output_file = argv[2];
+    
+    int width, height, channels;
+    unsigned char *pngData = stbi_load(input_file, &width, &height, &channels, CHANNELS);
+    if (!pngData) {
+        fprintf(stderr, "\n**** issue **** PNG load failed: %s\n", stbi_failure_reason());
+        exit(EXIT_FAILURE);
+    }
+    if (channels != 3 && channels != 4) {
+        fprintf(stderr, "\n**** issue **** expected 3 channel RGB or 4 channel RGBA but received %d channels\n", channels);
+        stbi_image_free(pngData);
+        exit(EXIT_FAILURE);
+    }
+    
+    if (width != INPUT_WIDTH) {
+        fprintf(stderr, "\n**** issue **** image width must be exactly %d pixels (got %d)\n", INPUT_WIDTH, width);
+        stbi_image_free(pngData);
+        exit(EXIT_FAILURE);
+    }
+    
+    if (height % BLOCK_SIZE != 0) {
+        fprintf(stderr, "\n**** issue **** image height must be a multiple of %d pixels (got %d)\n", BLOCK_SIZE, height);
+        stbi_image_free(pngData);
+        exit(EXIT_FAILURE);
+    }
+    
+    int block_rows = height / BLOCK_SIZE;
+    int total_blocks = block_rows * BLOCKS_PER_INPUT_ROW;
+    int groups = (total_blocks - 4) / 6 + 1;
+    int output_blocks = groups * 4;
+    int output_rows = (output_blocks + BLOCKS_PER_OUTPUT_ROW - 1) / BLOCKS_PER_OUTPUT_ROW;
+    int output_height = output_rows * BLOCK_SIZE;
+    
+    unsigned char *output = malloc(OUTPUT_WIDTH * output_height * CHANNELS);
+    if (!output) {
+        fprintf(stderr, "\n**** issue **** memory allocation failed\n");
+        stbi_image_free(pngData);
+        exit(EXIT_FAILURE);
+    }
+    
+    int actual_output_height;
+    process_sheet(pngData, height, output, &actual_output_height);
+    
+    if (!stbi_write_png(output_file, OUTPUT_WIDTH, actual_output_height, CHANNELS, output, OUTPUT_WIDTH * CHANNELS)) {
+        fprintf(stderr, "\n**** issue **** PNG write failed\n");
+        free(output);
+        stbi_image_free(pngData);
+        exit(EXIT_FAILURE);
+    }
+    
+    free(output);
+    stbi_image_free(pngData);
+    
+    printf("Processed %d blocks -> %dx%d output\n", total_blocks, OUTPUT_WIDTH, actual_output_height);
+    exit(EXIT_SUCCESS);
+}

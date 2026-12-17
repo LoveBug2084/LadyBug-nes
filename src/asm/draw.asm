@@ -734,7 +734,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;						ladybug sprite
 ;						2 digit lives value (no leading zero blanking)
 ;						bonus object sprite (vegetable/diamond)
-;						4 digit bonus object score (no leading zero blanking)
+;						4 digit bonus object score for vegetable (no leading zero blanking) or !!!! for diamond score
 ;						2 digit level number with 'L' prefix (no leading zero blanking)
 ;						7 digit score (with leading zero blanking)
 ;						7 digit highScore (with leading zero blanking)
@@ -753,33 +753,33 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ; test code - a quick and dirty and extremely inefficient way to place a sprite !!!
 
 	lda #<(27 * 8 - yscroll - 1)		; y position a ladybug sprite at the bottom left
-	sta spriteTable + 0
-	sta spriteTable + 4
+	sta spriteTable + &f0
+	sta spriteTable + &f4
 	lda #<(28 * 8 - yscroll - 1)
-	sta spriteTable + 8
-	sta spriteTable + 12
+	sta spriteTable + &f8
+	sta spriteTable + &fc
 
 	lda #12					; index
-	sta spriteTable + 1
+	sta spriteTable + &f1
 	lda #13
-	sta spriteTable + 5
+	sta spriteTable + &f5
 	lda #14
-	sta spriteTable + 9
+	sta spriteTable + &f9
 	lda #15
-	sta spriteTable + 13
+	sta spriteTable + &fd
 
 	lda #0					; attributes
-	sta spriteTable + 2
-	sta spriteTable + 6
-	sta spriteTable + 10
-	sta spriteTable + 14
+	sta spriteTable + &f2
+	sta spriteTable + &f6
+	sta spriteTable + &fa
+	sta spriteTable + &fe
 
 	lda #<(0 - xscroll)			; x position
-	sta spriteTable + 3
-	sta spriteTable + 11
+	sta spriteTable + &f3
+	sta spriteTable + &fb
 	lda #<(8 - xscroll)
-	sta spriteTable + 7
-	sta spriteTable + 15
+	sta spriteTable + &f7
+	sta spriteTable + &ff
 
 ; test code end
 
@@ -834,12 +834,12 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawDemoModeOrName
 
-	lda demoMode				; if demo mode then draw "GAME OVER "
+	lda demoMode				; if demo mode then draw "hGAME OVER"
 	beq drawHighScoreName
 
 	jsr drawString
 	bw screenAddr + 6 + 28 * chrRow
-	equs "GAME OVER ", end
+	equs "hGAME OVER ", end
 
 	rts
 
