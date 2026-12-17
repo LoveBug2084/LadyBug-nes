@@ -232,7 +232,8 @@ endmacro
 
 	pha
 
-	lda #0					; sprite attributes
+	jsr random				; sprite attributes
+	and #3
 	sta spriteTable + 2, x
 	sta spriteTable + 6, x
 	sta spriteTable + 10, x

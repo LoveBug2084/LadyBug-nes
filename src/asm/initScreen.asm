@@ -29,7 +29,7 @@
 	equb &3f, &26, &2a, &39			; sprite 0 ladybug black,red,green,light-yellow
 	equb &3f, &04, &14, &24			; sprite 1 enemy
 	equb &3f, &00, &10, &20			; sprite 2 center/lower bonus fruit / diamond
-	equb &3f, &00, &10, &20			; sprite 3 object points
+	equb &3f, &0c, &12, &27			; sprite 3 object points
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
