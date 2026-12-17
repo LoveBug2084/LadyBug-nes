@@ -4,4 +4,4 @@
 # run the project
 #-----------------
 
-fceux --fullscreen 1 "$(<projectName).nes"
+fceux --fullscreen 1 "$(<project/name).nes"

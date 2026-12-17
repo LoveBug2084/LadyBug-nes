@@ -185,18 +185,14 @@ endmacro
 
 	ldy #16 - 1				; start at y pos = 16
 
-	ldx #0					; start with the first sprite
+.testSpritesLoop
 
-.testSpritesPickRandom
-
-	jsr random
+	jsr random				; pick a random sprite 0-35
 	cmp #36
-	bcs testSpritesPickRandom
+	bcs testSpritesLoop
 	
 	asl a
 	asl a
-
-.testSpritesLoop
 
 	pha
 
@@ -220,17 +216,6 @@ endmacro
 	clc
 	adc #1
 	sta spriteTable + 13, x
-	clc
-	adc #1
-
-	cmp #36 * 4
-	bcc testSpritesSaveIndex
-	
-	lda #0
-
-.testSpritesSaveIndex
-
-	pha
 
 	jsr random				; sprite attributes
 	and #3
@@ -238,7 +223,6 @@ endmacro
 	sta spriteTable + 6, x
 	sta spriteTable + 10, x
 	sta spriteTable + 14, x
-
 
 	lda #16					; sprite x position
 	sta spriteTable + 3, x
@@ -257,9 +241,7 @@ endmacro
 	adc #16
 	tay
 
-	pla
-
-	cpy #208 - 1
+	cpy #13 * 16 - 1
 	bcc testSpritesLoop
 
 	rts

@@ -69,7 +69,7 @@ echo
 echo "Building project code"
 echo
 
-beebasm -S projectName="$(<projectName).nes" -v -i asm/build.asm -dd -labels output/projectLabels >output/projectListing
+beebasm -S projectName="$(<project/name).nes" -v -i asm/build.asm -dd -labels output/projectLabels >output/projectListing
 echo
 
 #--------------------
@@ -79,7 +79,7 @@ echo
 echo "Appending graphics"
 echo
 
-cat "img/sprite0.bin" "img/background0.bin" "img/sprite1.bin" "img/background0.bin" "img/sprite2.bin" "img/background0.bin" "img/sprite1.bin" "img/background0.bin" >> "$(<projectName).nes"
+cat "img/sprite0.bin" "img/background0.bin" "img/sprite1.bin" "img/background0.bin" "img/sprite2.bin" "img/background0.bin" "img/sprite1.bin" "img/background0.bin" >> "$(<project/name).nes"
 
 #----------------------------------------
 # update README.md with new build number
@@ -92,7 +92,7 @@ echo "**Build $(<output/projectBuild)**">../README.md.build
 tail -n +2 ../README.md>>../README.md.build
 rm ../README.md
 mv ../README.md.build ../README.md
-echo "$(<projectName)" - Build "$(<output/projectBuild)"
+echo "$(<project/name)" - Build "$(<output/projectBuild)"
 echo
 
 #------------------

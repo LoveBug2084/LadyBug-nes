@@ -40,18 +40,18 @@
 
 	lda vsyncCounter			; if vsyncCounter & 7 == 0
 	and #7
-	bne irqVsyncPause
+	bne nmiPauseCounter
 
 	dec idleCounter				; then idleCounter -= 1
 
-.irqVsyncPause
+.nmiPauseCounter
 
 	and #1					; if vsyncCounter & 1 == 0
-	bne irqVsyncExit
+	bne nmiExit
 
 	dec pauseCounter			; then pauseCounter -= 1
 
- .irqVsyncExit
+ .nmiExit
 
 	pla					; restore A
 	rti					; return to main program

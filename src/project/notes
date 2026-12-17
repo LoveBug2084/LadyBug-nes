@@ -1,0 +1,33 @@
+-------------------
+various draft ideas
+-------------------
+
+each sprite consists of four 8x8 tile sprites
+
+ladybug and enemies can mostly be horizontally or vertically mirrored saving tiles
+
+sprite assignment
+
+during normal game the enemies sprites should have a higher priority than the ladybug sprite
+so that when they are chasing her and are right on her tail they can be seen above her otherwise
+ladybugs tail will cover the enemies heads
+
+but once ladybug collects the center fruit bonus and the enemies are frozen then ladybug needs to be the highest priority
+so that when she walks over the enemies she is visible on top
+
+the bonus fruit sprite needs to be a lower priority than ladybug so she walks over it when collecting
+
+0 ladybug when in fruit bonus mode
+1 enemy
+2 enemy
+3 enemy
+4 enemy
+5 ladybug when in normal mode
+6 center bonus item
+7 lower info panel ladybug
+8 lower info vegetable/diamond
+9 object points
+
+oma rotations by ppuOamAddr causes corruption so dont do this, sprite rotation has to be done by rotating data sent to the sprite table in ram before dma transfer
+ppuOamAddr most always be 0
+
