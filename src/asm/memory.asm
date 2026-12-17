@@ -241,10 +241,10 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 
 .drawScoreTableZero	skip 1			; leading zero blanking flag for drawing score table
 
-.initPlayfieldMiddleRead
+.initTileMapRead
 			skip 2			; maze data source address
 
-.initPlayfieldMiddleWrite
+.initTileMapWrite
 			skip 2			; map data destination address
 
 .playerInput		skip 1			; player input bits (see constants.asm)

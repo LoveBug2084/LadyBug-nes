@@ -274,6 +274,7 @@
 	mapchar '!', chrPling
 	mapchar 'h', chrHeart
 	mapchar 'c', chrCopyright
+	mapchar '#', end
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; color changing maze objects

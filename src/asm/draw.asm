@@ -806,8 +806,8 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	jsr drawDec
 
 	jsr drawString				; position for the level
-	bw screenAddr + 11 + 27 * chrRow
-	equb "L", end
+	bw screenAddr + 12 + 27 * chrRow
+	equb "L#"
 
 						; leading zero blanking already disabled
 
@@ -834,12 +834,12 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawDemoModeOrName
 
-	lda demoMode				; if demo mode then draw "hGAME OVER"
+	lda demoMode				; if demo mode then draw "GAME  OVER"
 	beq drawHighScoreName
 
 	jsr drawString
 	bw screenAddr + 6 + 28 * chrRow
-	equs "hGAME OVER ", end
+	equs "GAME  OVER#"
 
 	rts
 

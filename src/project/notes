@@ -31,3 +31,20 @@ the bonus fruit sprite needs to be a lower priority than ladybug so she walks ov
 oma rotations by ppuOamAddr causes corruption so dont do this, sprite rotation has to be done by rotating data sent to the sprite table in ram before dma transfer
 ppuOamAddr most always be 0
 
+palette
+
+background
+
+we need a function that sets the palette colors
+enter with 0 1 2 for the main maze maps 0 1 2
+
+numbers above this can be used for main menu, level into, name registration etc
+		0	1	2	3
+background 0	black	dots	wall	turnstile
+background 1	black	object	wall	turnstile
+background 2	black	skull	wall	turnstile
+background 3	black	red	yellow	cyan
+
+the 3 maze maps will be in 3 different color themes so we need to store the dot, wall, turnstile colors
+black is always hardcoded , dot is stored in palette 0 only, wall and turnstile must be stored in 0,1 and 2
+

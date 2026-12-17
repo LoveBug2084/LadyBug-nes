@@ -91,10 +91,6 @@
 	sta spriteTable, x
 
 	inx
-	inx
-	inx
-	inx
-
 	bne initScreenSprites
 
 	rts					; return

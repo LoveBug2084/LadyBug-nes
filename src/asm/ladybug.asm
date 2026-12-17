@@ -255,7 +255,7 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; initPlayfieldMiddle				copy map maze tiles to tileMap, count the number of dots and store in levelEdibles
+; initTileMap					copy map maze tiles to tileMap, count the number of dots and store in levelEdibles
 ;						place hearts in the map replacing dots
 ;						place letters in the map replacing dots
 ;						place skulls in map replacing dots
@@ -268,13 +268,13 @@
 ;			Y			destroyed
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.initPlayfieldMiddleMazeTable
+.initTileMapMazeTable
 
 	equw map1, map2, map3			; address locations of the three maze maps
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.initPlayfieldMiddle
+.initTileMap
 
 	lda #0					; initialize edibles to 0
 	sta levelEdibles
@@ -283,55 +283,55 @@
 	and #%0110				; remove bit 0 so that 0,1,2,3,4,5 becomes 0,0,2,2,4,4 (index into the 3 word maze list above)
 
 	tay					; set start address of maze data using masked map number as index
-	lda initPlayfieldMiddleMazeTable + 0, y
-	sta initPlayfieldMiddleRead + 0
-	lda initPlayfieldMiddleMazeTable + 1, y
-	sta initPlayfieldMiddleRead + 1
+	lda initTileMapMazeTable + 0, y
+	sta initTileMapRead + 0
+	lda initTileMapMazeTable + 1, y
+	sta initTileMapRead + 1
 
 	lda #<(tileMap + 24)			; set start address of tile map to row 1 column 1 (inside the timer tiles)
-	sta initPlayfieldMiddleWrite + 0
+	sta initTileMapWrite + 0
 	lda #>(tileMap + 24)
-	sta initPlayfieldMiddleWrite + 1
+	sta initTileMapWrite + 1
 
 	ldx #21 - 1				; 21 rows to copy
 
-.initPlayfieldMiddleRow
+.initTileMapRow
 
 	ldy #21 - 1				; 21 columns to copy
 
-.initPlayfieldMiddleColumn
+.initTileMapColumn
 
-	lda (initPlayfieldMiddleRead), y	; copy tile from map data to tileMap
-	sta (initPlayfieldMiddleWrite), y
+	lda (initTileMapRead), y		; copy tile from map data to tileMap
+	sta (initTileMapWrite), y
 
 	cmp #mapTileDot				; if its a dot
-	bne initPlayfieldMiddleContinue
+	bne initTileMapContinue
 
 	inc levelEdibles			; then increment levelEdibles (count the dots)
 
-.initPlayfieldMiddleContinue
+.initTileMapContinue
 
 	dey					; until all columns done
-	bpl initPlayfieldMiddleColumn
+	bpl initTileMapColumn
 
 	lda #21					; add 21 to map data address
 	clc
-	adc initPlayfieldMiddleRead + 0
-	sta initPlayfieldMiddleRead + 0
+	adc initTileMapRead + 0
+	sta initTileMapRead + 0
 	lda #0
-	adc initPlayfieldMiddleRead + 1
-	sta initPlayfieldMiddleRead + 1
+	adc initTileMapRead + 1
+	sta initTileMapRead + 1
 
 	lda #23					; add 23 to tileMap address
 	clc
-	adc initPlayfieldMiddleWrite + 0
-	sta initPlayfieldMiddleWrite + 0
+	adc initTileMapWrite + 0
+	sta initTileMapWrite + 0
 	lda #0
-	adc initPlayfieldMiddleWrite + 1
-	sta initPlayfieldMiddleWrite + 1
+	adc initTileMapWrite + 1
+	sta initTileMapWrite + 1
 
 	dex					; until all rows done
-	bpl initPlayfieldMiddleRow
+	bpl initTileMapRow
 
 	ldx #attrMainGame			; choose attributes for game
 	jsr initAttributes
@@ -341,6 +341,82 @@
 	jsr placeTileMapLetters			; place 3 random letters at random positions in the tileMap (replacing dots)
 
 	jmp placeTileMapSkulls			; place the correct number of skulls at random positions in the tileMap (replacing dots) and exit
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; tileMapPalette				setup the palette for the current mazeMap
+;-------------------------------------------------------------------------------------------------------------------------------
+; entry parameters	none
+;-------------------------------------------------------------------------------------------------------------------------------
+; exit			A			destroyed
+;			X			destroyed
+;			Y			preserved
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.tileMapPaletteTable
+
+	equb &13, &24, &2a			; 0 dark-purple, purple, green
+	equb &00, &11, &27			; 1 grey, cyan-blue, orange
+	equb &12, &15, &28			; 2 blue, red, orange
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.tileMapPalette
+
+	lda #>(paletteAddr + 1)			; set PPU address to background palette 0:1
+	sta ppuAddr
+	lda #<(paletteAddr + 1)
+	sta ppuAddr
+
+	ldx mazeMap				; get current mazeMap value 0,1,2,3,4,5
+
+	lda #0					; a = 0
+
+	cpx #2					; if x >= 2 then a += 3
+	bcc tileMapPalette2
+
+	adc #3 - 1
+
+.tileMapPalette2
+
+	cpx #4					; if x >= 4 then a += 3
+	bcc tileMapPalette4
+
+	adc #3 - 1
+
+.tileMapPalette4
+
+	tax
+
+	lda tileMapPaletteTable + 0, x		; 0:1 = dot color
+	sta ppuData
+	
+	lda tileMapPaletteTable + 1, x		; 0:2 = wall color
+	sta ppuData
+	
+	lda tileMapPaletteTable + 2, x
+	sta ppuData				; 0:3 = turnstile color
+
+	lda ppuData				; 1:0 skip
+	lda ppuData				; 1:1 skip
+
+	lda tileMapPaletteTable + 1, x		; 1:2 = wall color
+	sta ppuData
+	
+	lda tileMapPaletteTable + 2, x
+	sta ppuData				; 1:3 = turnstile color
+	
+	lda ppuData				; 2:0 skip
+	lda ppuData				; 2:1 skip
+	
+	lda tileMapPaletteTable + 1, x		; 2:2 = wall color
+	sta ppuData
+	
+	lda tileMapPaletteTable + 2, x
+	sta ppuData				; 2:3 = turnstile color
+	
+	rts					; return
 
 
 
@@ -996,7 +1072,9 @@
 
 ;~ jsr drawLevelIntro			; draw the level intro screen showing information about current level
 
-	jsr initPlayfieldMiddle			; copy current maze map to the background tileMap and count number of edible items (dots/hearts/letters)
+	jsr initTileMap				; copy current maze map to the background tileMap and count number of edible items (dots/hearts/letters)
+
+	jsr tileMapPalette			; select the correct palette for the current tileMap
 
 	ldx #objectModeRed			; red object mode
 	jsr objectTimerUpdateColor
@@ -1251,7 +1329,7 @@
 
 	jsr drawString				; draw game over message
 	bw screenAddr + 7 + 13 * chrRow
-	equs "GAME OVER", end
+	equs "GAME OVER#"
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; update bonus colors while waiting for the pauseCounter to timeout

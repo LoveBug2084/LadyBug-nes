@@ -29,28 +29,28 @@
 .initMemoryHighScoreTable
 
 	equb 00,45,00				; 45000
-	equs "UNIVERSAL",chrHeart,end
+	equs "UNIVERSALh#"
 
 	equb 00,40,00				; 40000
-	equs "ASTEROIDS ",end
+	equs "ASTEROIDS #"
 
 	equb 00,35,00				; 35000
-	equs "CENTIPEDE ",end
+	equs "CENTIPEDE #"
 
 	equb 00,30,00				; 30000
-	equs "GALAXIAN  ",end
+	equs "GALAXIAN  #"
 
 	equb 00,25,00				; 25000
-	equs "DEFENDER  ",end
+	equs "DEFENDER  #"
 
 	equb 00,20,00				; 20000
-	equs "ROBOTRON  ",end
+	equs "ROBOTRON  #"
 
 	equb 00,15,00				; 15000
-	equs "SCRAMBLE  ",end
+	equs "SCRAMBLE  #"
 
 	equb 00,10,00				; 10000
-	equs "GAUNTLET  ",end
+	equs "GAUNTLET  #"
 
 .initMemoryHighScoreTableEnd
 
