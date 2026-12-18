@@ -354,11 +354,14 @@
 ;			Y			preserved
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.tileMapPaletteTable
 
-	equb &13, &00, &13, &12			; dark purple	grey		dark-purple	blue
-	equb &24, &11, &1b, &15			; purple	cyan-blue	green		red
-	equb &2a, &27, &21, &28			; green		orange		cyan-blue	orange
+_mazePaletteTotal = 4				; maze palette total = 4 (this really should be a multiple of 3 so it stays in sync with the maps
+mpt = _mazePaletteTotal
+.mazePaletteTable				; palette 0	palette 1	palette 2	palette 3
+
+	equb &13, &00, &12, &13			; dark purple	grey		blue		dark-purple
+	equb &24, &11, &15, &1b			; purple	cyan-blue	red		green
+	equb &2a, &27, &28, &21			; green		orange		orange		cyan-blue
 
 
 
@@ -372,37 +375,34 @@
 	lda #<(paletteAddr + 1)
 	sta ppuAddr
 
-	lda mazeMapColor			; x = (mazeMapColor / 2) & 3
-	lsr a					
-	and #3
-	tax
+ 	ldx mazePalette				; x = mazeMapPalette
 
-	lda tileMapPaletteTable + 0, x		; 0:1 = dot color
+	lda mazePaletteTable + 0, x		; 0:1 = dot color
 	sta ppuData
 	
-	lda tileMapPaletteTable + 4, x		; 0:2 = wall color
+	lda mazePaletteTable + mpt, x		; 0:2 = wall color
 	sta ppuData
 	
-	lda tileMapPaletteTable + 8, x
-	sta ppuData				; 0:3 = turnstile color
+	lda mazePaletteTable + 2 * mpt, x	; 0:3 = turnstile color
+	sta ppuData
 
 	lda ppuData				; 1:0 skip
 	lda ppuData				; 1:1 skip
 
-	lda tileMapPaletteTable + 4, x		; 1:2 = wall color
+	lda mazePaletteTable + mpt, x		; 1:2 = wall color
 	sta ppuData
 	
-	lda tileMapPaletteTable + 8, x
-	sta ppuData				; 1:3 = turnstile color
+	lda mazePaletteTable + 2 * mpt, x	; 1:3 = turnstile color
+	sta ppuData
 	
 	lda ppuData				; 2:0 skip
 	lda ppuData				; 2:1 skip
 	
-	lda tileMapPaletteTable + 4, x		; 2:2 = wall color
+	lda mazePaletteTable + mpt, x		; 2:2 = wall color
 	sta ppuData
 	
-	lda tileMapPaletteTable + 8, x
-	sta ppuData				; 2:3 = turnstile color
+	lda mazePaletteTable + 2 * mpt, x	; 2:3 = turnstile color
+	sta ppuData
 	
 	rts					; return
 
@@ -890,7 +890,7 @@
 	sta score + 2
 
 	sta mazeMap				; start with mazeMap 0
-	sta mazeMapColor			; start with first palette
+	sta mazePalette				; start with maze palette 0
 
 	sta idleMode				; make sure that after a game (player or demo) that the main menu idle first shows score table
 
@@ -2166,16 +2166,28 @@
 
 .levelAdvanceMazeMap
 
-	inc mazeMapColor			; mazeMapColor += 1
-
 	inc mazeMap				; mazeMap += 1
 
 	lda mazeMap				; if mazeMap >= 6
 	cmp #6
-	bcc levelAdvanceExit
+	bcc levelAdvancePalette
 
 	lda #0					; then mazeMap = 0
 	sta mazeMap
+
+.levelAdvancePalette
+
+	and #1					; if mazeMap and 1 = 0
+	bne levelAdvanceExit
+	
+	inc mazePalette				; then mazePalette += 1
+	
+	lda mazePalette				; if mazePalette >= _mazePaletteTotal
+	cmp #_mazePaletteTotal
+	bcc levelAdvanceExit
+	
+	lda #0					; then mazePalette = 0
+	sta mazePalette
 
 .levelAdvanceExit
 

@@ -42,7 +42,9 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	magicNumber		= &6955		; used to detect warm boot
+	;magicNumber		= &6955		; used to detect warm boot
+
+	magicNumber		= 'N' - 'A'
 
 	frame			= 60		; 1 second = 60 * 60Hz vsync frames
 	pause			= frame / 2	; 1 second pause = frame / 2

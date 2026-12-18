@@ -68,7 +68,7 @@
 .escCounter		skip 1			; escape key counter (times how long esc is pressed)
 
 .mazeMap		skip 1			; current maze map value 0-5   0,1=map1 2,3=map2 4,5=map3
-.mazeMapColor		skip 1			; current maze map color index 0-7 (divided by two gives one of 4 palettes)
+.mazePalette		skip 1			; current maze map palette
 
 .highScorePtr		skip 2			; pointer to high score position check
 
