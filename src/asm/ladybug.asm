@@ -356,7 +356,7 @@
 
 .tileMapPaletteTable
 
-	equb &13, &24, &2a			; 0 dark-purple, purple, green
+	equb &13, &1b, &21			; 0 dark-purple, green, cyan-blue
 	equb &00, &11, &27			; 1 grey, cyan-blue, orange
 	equb &12, &15, &28			; 2 blue, red, orange
 

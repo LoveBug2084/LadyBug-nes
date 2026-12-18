@@ -55,44 +55,50 @@
 .initMemoryHighScoreTableEnd
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; initMemory
+; initMemory					; warm boot just copy variables, do not initialize randomSeed or high score table
+;						; cold boot initialize everything
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .initMemory					; copy the initial values to page zero veriables
 
-	ldx #endOfInitializedVariables - 1
-
 	lda warmBoot + 0			; if warmboot detected
 	cmp #<magicNumber
-	bne initMemoryCopyVar
+	bne coldBoot
 
 	lda warmBoot + 1
 	cmp #>magicNumber
-	bne initMemoryCopyVar
+	bne coldBoot
 
-	ldx #endOfInitializedVariables - 3	; then initialize all except the randomSeed
+	ldx #endOfInitializedVariables - 3	; then initialize variables only
 
-.initMemoryCopyVar
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.initMemoryCopy
 
 	lda initMemoryVar, x
 	sta pageZero, x
 
 	dex
-	bpl initMemoryCopyVar
+	bpl initMemoryCopy
 
-						; copy initial high score table to memory
+	rts					; return
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.coldBoot					; cold boot, initialize high score table, randomSeed and variables
 
 	ldx #initMemoryHighScoreTableEnd - initMemoryHighScoreTable - 1
 
-.initMemoryCopyHighScoreTable
+.coldBootLoop
 
 	lda initMemoryHighScoreTable, x
 	sta highScoreTable, x
 
 	dex
-	bpl initMemoryCopyHighScoreTable
+	bpl coldBootLoop
 
-	rts
+	ldx #endOfInitializedVariables - 1
+	jmp initMemoryCopy
 
 
 

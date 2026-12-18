@@ -14,8 +14,8 @@ free          &EA - &FF , 22 bytes
 ----------------------------------------------------
 rom
 ----------------------------------------------------
-used          &C000 - &EA0A , 10763 bytes
-free          &EA0B - &FFF9 , 5615 bytes
+used          &C000 - &EA0D , 10766 bytes
+free          &EA0E - &FFF9 , 5612 bytes
 ----------------------------------------------------
 
 
@@ -657,8 +657,8 @@ free          &EA0B - &FFF9 , 5615 bytes
      C19C   4C 7B C3   JMP &C37B
 .tileMapPaletteTable
      C19F   13
-     C1A0   24
-     C1A1   2A
+     C1A0   1B
+     C1A1   21
      C1A2   00
      C1A3   11
      C1A4   27
@@ -1022,7 +1022,7 @@ free          &EA0B - &FFF9 , 5615 bytes
      C401   A2 FF      LDX #&FF
      C403   9A         TXS
      C404   20 02 E9   JSR &E902
-     C407   20 46 E9   JSR &E946
+     C407   20 49 E9   JSR &E949
      C40A   20 4E DF   JSR &DF4E
      C40D   A9 90      LDA #&90
      C40F   8D 00 20   STA &2000
@@ -1555,7 +1555,7 @@ End macro bw
      C7B4   38         SEC
      C7B5   E9 02      SBC #&02
      C7B7   85 A3      STA &A3
-     C7B9   20 0A EA   JSR &EA0A
+     C7B9   20 0D EA   JSR &EA0D
 .pauseTimersUpdateCenterScore
      C7BC   A5 34      LDA &34
      C7BE   F0 1A      BEQ &C7DA
@@ -2989,7 +2989,7 @@ End macro bw
      D1B4   B5 8D      LDA &8D,X
      D1B6   D0 07      BNE &D1BF
 .redrawSpritesEraseSprite
-     D1B8   20 8F E9   JSR &E98F
+     D1B8   20 92 E9   JSR &E992
      D1BB   A9 FF      LDA #&FF
      D1BD   95 8D      STA &8D,X
 .redrawSpritesDraw
@@ -3486,7 +3486,7 @@ End macro bw
      D475   85 A2      STA &A2
      D477   A9 58      LDA #&58
      D479   85 A3      STA &A3
-     D47B   20 0A EA   JSR &EA0A
+     D47B   20 0D EA   JSR &EA0D
      D47E   A9 FF      LDA #&FF
      D480   85 2A      STA &2A
      D482   F8         SED
@@ -6607,26 +6607,28 @@ End macro bw
      E8F7   30 2A 3E ...
 .initMemoryHighScoreTableEnd
 .initMemory
-     E902   A2 14      LDX #&14
-     E904   A5 00      LDA &00
-     E906   C9 55      CMP #&55
-     E908   D0 08      BNE &E912
-     E90A   A5 01      LDA &01
-     E90C   C9 69      CMP #&69
-     E90E   D0 02      BNE &E912
-     E910   A2 12      LDX #&12
-.initMemoryCopyVar
-     E912   BD 7D E8   LDA &E87D,X
-     E915   95 00      STA &00,X
-     E917   CA         DEX
-     E918   10 F8      BPL &E912
-     E91A   A2 6F      LDX #&6F
-.initMemoryCopyHighScoreTable
-     E91C   BD 92 E8   LDA &E892,X
-     E91F   9D 00 03   STA &0300,X
-     E922   CA         DEX
-     E923   10 F7      BPL &E91C
-     E925   60         RTS
+     E902   A5 00      LDA &00
+     E904   C9 55      CMP #&55
+     E906   D0 11      BNE &E919
+     E908   A5 01      LDA &01
+     E90A   C9 69      CMP #&69
+     E90C   D0 0B      BNE &E919
+     E90E   A2 12      LDX #&12
+.initMemoryCopy
+     E910   BD 7D E8   LDA &E87D,X
+     E913   95 00      STA &00,X
+     E915   CA         DEX
+     E916   10 F8      BPL &E910
+     E918   60         RTS
+.coldBoot
+     E919   A2 6F      LDX #&6F
+.coldBootLoop
+     E91B   BD 92 E8   LDA &E892,X
+     E91E   9D 00 03   STA &0300,X
+     E921   CA         DEX
+     E922   10 F7      BPL &E91B
+     E924   A2 14      LDX #&14
+     E926   4C 10 E9   JMP &E910
 
 
 
@@ -6635,154 +6637,154 @@ End macro bw
 ----------------------------------------------------
 
 .initScreenPalette
-     E926   3F
-     E927   13
-     E928   24
-     E929   2A
-     E92A   3F
-     E92B   2C
-     E92C   24
-     E92D   2A
-     E92E   3F
-     E92F   30
-     E930   24
-     E931   2A
-     E932   3F
-     E933   26
-     E934   39
-     E935   2C
-     E936   3F
-     E937   26
-     E938   2A
-     E939   39
-     E93A   3F
-     E93B   04
-     E93C   14
-     E93D   24
-     E93E   3F
-     E93F   00
-     E940   10
-     E941   20
-     E942   3F
-     E943   0C
-     E944   12
-     E945   27
+     E929   3F
+     E92A   13
+     E92B   24
+     E92C   2A
+     E92D   3F
+     E92E   2C
+     E92F   24
+     E930   2A
+     E931   3F
+     E932   30
+     E933   24
+     E934   2A
+     E935   3F
+     E936   26
+     E937   39
+     E938   2C
+     E939   3F
+     E93A   26
+     E93B   2A
+     E93C   39
+     E93D   3F
+     E93E   04
+     E93F   14
+     E940   24
+     E941   3F
+     E942   00
+     E943   10
+     E944   20
+     E945   3F
+     E946   0C
+     E947   12
+     E948   27
 .initScreen
-     E946   20 13 C0   JSR &C013
      E949   20 13 C0   JSR &C013
-     E94C   A9 20      LDA #&20
-     E94E   8D 06 20   STA &2006
-     E951   A9 00      LDA #&00
-     E953   8D 06 20   STA &2006
-     E956   A9 00      LDA #&00
-     E958   A0 80      LDY #&80
+     E94C   20 13 C0   JSR &C013
+     E94F   A9 20      LDA #&20
+     E951   8D 06 20   STA &2006
+     E954   A9 00      LDA #&00
+     E956   8D 06 20   STA &2006
+     E959   A9 00      LDA #&00
+     E95B   A0 80      LDY #&80
 .initScreenRow
-     E95A   A2 20      LDX #&20
+     E95D   A2 20      LDX #&20
 .initScreenColumn
-     E95C   8D 07 20   STA &2007
-     E95F   CA         DEX
-     E960   D0 FA      BNE &E95C
-     E962   88         DEY
-     E963   D0 F5      BNE &E95A
-     E965   A9 3F      LDA #&3F
-     E967   8D 06 20   STA &2006
-     E96A   A9 00      LDA #&00
-     E96C   8D 06 20   STA &2006
-     E96F   A2 00      LDX #&00
+     E95F   8D 07 20   STA &2007
+     E962   CA         DEX
+     E963   D0 FA      BNE &E95F
+     E965   88         DEY
+     E966   D0 F5      BNE &E95D
+     E968   A9 3F      LDA #&3F
+     E96A   8D 06 20   STA &2006
+     E96D   A9 00      LDA #&00
+     E96F   8D 06 20   STA &2006
+     E972   A2 00      LDX #&00
 .initScreenCopyPalette
-     E971   BD 26 E9   LDA &E926,X
-     E974   8D 07 20   STA &2007
-     E977   E8         INX
-     E978   E0 20      CPX #&20
-     E97A   D0 F5      BNE &E971
-     E97C   A9 FF      LDA #&FF
-     E97E   A2 00      LDX #&00
+     E974   BD 29 E9   LDA &E929,X
+     E977   8D 07 20   STA &2007
+     E97A   E8         INX
+     E97B   E0 20      CPX #&20
+     E97D   D0 F5      BNE &E974
+     E97F   A9 FF      LDA #&FF
+     E981   A2 00      LDX #&00
 .initScreenSprites
-     E980   9D 00 02   STA &0200,X
-     E983   E8         INX
-     E984   D0 FA      BNE &E980
-     E986   60         RTS
+     E983   9D 00 02   STA &0200,X
+     E986   E8         INX
+     E987   D0 FA      BNE &E983
+     E989   60         RTS
 
 
 
 .eraseSpriteTileX
-     E987   07
-     E988   07
-     E989   0E
-     E98A   00
+     E98A   07
+     E98B   07
+     E98C   0E
+     E98D   00
 .eraseSpriteTileY
-     E98B   0E
-     E98C   00
-     E98D   07
-     E98E   07
+     E98E   0E
+     E98F   00
+     E990   07
+     E991   07
 .eraseSprite
-     E98F   86 AA      STX &AA
-     E991   84 AB      STY &AB
-     E993   B5 92      LDA &92,X
-     E995   85 A2      STA &A2
-     E997   B5 97      LDA &97,X
-     E999   85 A3      STA &A3
-     E99B   20 0A EA   JSR &EA0A
-     E99E   A6 AA      LDX &AA
-     E9A0   B5 9C      LDA &9C,X
-     E9A2   29 04      AND #&04
-     E9A4   D0 40      BNE &E9E6
-     E9A6   B5 9C      LDA &9C,X
-     E9A8   29 03      AND #&03
-     E9AA   A8         TAY
-     E9AB   B5 92      LDA &92,X
-     E9AD   18         CLC
-     E9AE   79 87 E9   ADC &E987,Y
-     E9B1   85 66      STA &66
-     E9B3   B5 97      LDA &97,X
-     E9B5   18         CLC
-     E9B6   79 8B E9   ADC &E98B,Y
-     E9B9   85 67      STA &67
-     E9BB   20 3B D6   JSR &D63B
-     E9BE   A0 00      LDY #&00
-     E9C0   B1 6A      LDA (&6A),Y
-     E9C2   C9 00      CMP #&00
-     E9C4   F0 06      BEQ &E9CC
-     E9C6   20 4C DF   JSR &DF4C
-     E9C9   4C D1 E9   JMP &E9D1
+     E992   86 AA      STX &AA
+     E994   84 AB      STY &AB
+     E996   B5 92      LDA &92,X
+     E998   85 A2      STA &A2
+     E99A   B5 97      LDA &97,X
+     E99C   85 A3      STA &A3
+     E99E   20 0D EA   JSR &EA0D
+     E9A1   A6 AA      LDX &AA
+     E9A3   B5 9C      LDA &9C,X
+     E9A5   29 04      AND #&04
+     E9A7   D0 40      BNE &E9E9
+     E9A9   B5 9C      LDA &9C,X
+     E9AB   29 03      AND #&03
+     E9AD   A8         TAY
+     E9AE   B5 92      LDA &92,X
+     E9B0   18         CLC
+     E9B1   79 8A E9   ADC &E98A,Y
+     E9B4   85 66      STA &66
+     E9B6   B5 97      LDA &97,X
+     E9B8   18         CLC
+     E9B9   79 8E E9   ADC &E98E,Y
+     E9BC   85 67      STA &67
+     E9BE   20 3B D6   JSR &D63B
+     E9C1   A0 00      LDY #&00
+     E9C3   B1 6A      LDA (&6A),Y
+     E9C5   C9 00      CMP #&00
+     E9C7   F0 06      BEQ &E9CF
+     E9C9   20 4C DF   JSR &DF4C
+     E9CC   4C D4 E9   JMP &E9D4
 .eraseSpriteAdjustAddress
-     E9CC   A9 18      LDA #&18
-     E9CE   20 F4 E0   JSR &E0F4
+     E9CF   A9 18      LDA #&18
+     E9D1   20 F4 E0   JSR &E0F4
 .eraseSpriteCheckLeft
-     E9D1   B5 9C      LDA &9C,X
-     E9D3   29 03      AND #&03
-     E9D5   C9 02      CMP #&02
-     E9D7   D0 12      BNE &E9EB
-     E9D9   A0 01      LDY #&01
-     E9DB   B1 6A      LDA (&6A),Y
-     E9DD   30 07      BMI &E9E6
-     E9DF   C9 49      CMP #&49
-     E9E1   90 03      BCC &E9E6
-     E9E3   20 4C DF   JSR &DF4C
+     E9D4   B5 9C      LDA &9C,X
+     E9D6   29 03      AND #&03
+     E9D8   C9 02      CMP #&02
+     E9DA   D0 12      BNE &E9EE
+     E9DC   A0 01      LDY #&01
+     E9DE   B1 6A      LDA (&6A),Y
+     E9E0   30 07      BMI &E9E9
+     E9E2   C9 49      CMP #&49
+     E9E4   90 03      BCC &E9E9
+     E9E6   20 4C DF   JSR &DF4C
 .eraseSpriteExit
-     E9E6   A4 AB      LDY &AB
-     E9E8   A6 AA      LDX &AA
-     E9EA   60         RTS
+     E9E9   A4 AB      LDY &AB
+     E9EB   A6 AA      LDX &AA
+     E9ED   60         RTS
 .eraseSpriteCheckUp
-     E9EB   B5 9C      LDA &9C,X
-     E9ED   29 03      AND #&03
-     E9EF   C9 00      CMP #&00
-     E9F1   D0 F3      BNE &E9E6
-     E9F3   B5 97      LDA &97,X
-     E9F5   C9 A0      CMP #&A0
-     E9F7   B0 ED      BCS &E9E6
-     E9F9   A0 17      LDY #&17
-     E9FB   B1 6A      LDA (&6A),Y
-     E9FD   30 E7      BMI &E9E6
-     E9FF   C9 49      CMP #&49
-     EA01   90 E3      BCC &E9E6
-     EA03   69 07      ADC #&07
-     EA05   69 00      ADC #&00
-     EA07   4C E6 E9   JMP &E9E6
+     E9EE   B5 9C      LDA &9C,X
+     E9F0   29 03      AND #&03
+     E9F2   C9 00      CMP #&00
+     E9F4   D0 F3      BNE &E9E9
+     E9F6   B5 97      LDA &97,X
+     E9F8   C9 A0      CMP #&A0
+     E9FA   B0 ED      BCS &E9E9
+     E9FC   A0 17      LDY #&17
+     E9FE   B1 6A      LDA (&6A),Y
+     EA00   30 E7      BMI &E9E9
+     EA02   C9 49      CMP #&49
+     EA04   90 E3      BCC &E9E9
+     EA06   69 07      ADC #&07
+     EA08   69 00      ADC #&00
+     EA0A   4C E9 E9   JMP &E9E9
 .eraseBlock
-     EA0A   60         RTS
+     EA0D   60         RTS
 .programEnd
-     EA0B
+     EA0E
 ----------------------------------------------------
  vectors.asm 
 ----------------------------------------------------
