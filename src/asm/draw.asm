@@ -834,12 +834,12 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawDemoModeOrName
 
-	lda demoMode				; if demo mode then draw "GAME  OVER"
+	lda demoMode				; if demo mode then draw " GAME OVER"
 	beq drawHighScoreName
 
 	jsr drawString
 	bw screenAddr + 6 + 28 * chrRow
-	equs "GAME  OVER#"
+	equs " GAME OVER#"
 
 	rts
 

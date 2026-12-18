@@ -37,9 +37,11 @@
 	sta ppuOamDma
 
 	inc vsyncCounter			; vsyncCounter += 1
+	lda vsyncCounter
 
-	lda vsyncCounter			; if vsyncCounter & 7 == 0
-	and #7
+.nmiIdleCounter
+
+	and #7					; if vsyncCounter & 7 == 0
 	bne nmiPauseCounter
 
 	dec idleCounter				; then idleCounter -= 1
@@ -71,8 +73,8 @@
 
 .objectTimerUpdatePalette			; palette colors for letters and hearts
 
-	equb &2c				; cyan
-	equb &26				; red
+	equb &21				; cyan-blue
+	equb &26				; light-red
 	equb &39				; light-yellow
 
 .objectTimerUpdateDuration			; duration of the colors for letters and hearts
@@ -355,16 +357,14 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 
-_mazePaletteTotal = 4				; maze palette total = 4 (this really should be a multiple of 3 so it stays in sync with the maps
-mpt = _mazePaletteTotal
-.mazePaletteTable				; palette 0	palette 1	palette 2	palette 3
+mazePaletteTotal = 6				; maze palette total = 4 (this really should be a multiple of 3 so it stays in sync with the maps
+mpt = mazePaletteTotal
 
-	equb &13, &00, &12, &13			; dark purple	grey		blue		dark-purple
-	equb &24, &11, &15, &1b			; purple	cyan-blue	red		green
-	equb &2a, &27, &28, &21			; green		orange		orange		cyan-blue
+.mazePaletteTable				; palette 0	palette 1	palette 2	palette 3	palette 4	palette 5
 
-
-
+	equb &13, &00, &12, &13, &1b, &05	; dark purple	grey		blue		dark-purple	dark-green	red
+	equb &25, &11, &15, &1b, &13, &00	; pink		cyan-blue	red		green		purple		dark-grey
+	equb &2a, &27, &28, &21, &28, &21	; green		orange		orange		cyan-blue	orange		cyan-blue
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -2183,7 +2183,7 @@ mpt = _mazePaletteTotal
 	inc mazePalette				; then mazePalette += 1
 	
 	lda mazePalette				; if mazePalette >= _mazePaletteTotal
-	cmp #_mazePaletteTotal
+	cmp #mazePaletteTotal
 	bcc levelAdvanceExit
 	
 	lda #0					; then mazePalette = 0
