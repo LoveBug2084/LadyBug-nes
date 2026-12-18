@@ -356,9 +356,12 @@
 
 .tileMapPaletteTable
 
-	equb &13, &1b, &21			; 0 dark-purple, green, cyan-blue
-	equb &00, &11, &27			; 1 grey, cyan-blue, orange
-	equb &12, &15, &28			; 2 blue, red, orange
+	equb &13, &00, &13, &12			; dark purple	grey		dark-purple	blue
+	equb &24, &11, &1b, &15			; purple	cyan-blue	green		red
+	equb &2a, &27, &21, &28			; green		orange		cyan-blue	orange
+
+
+
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -369,51 +372,36 @@
 	lda #<(paletteAddr + 1)
 	sta ppuAddr
 
-	ldx mazeMap				; get current mazeMap value 0,1,2,3,4,5
-
-	lda #0					; a = 0
-
-	cpx #2					; if x >= 2 then a += 3
-	bcc tileMapPalette2
-
-	adc #3 - 1
-
-.tileMapPalette2
-
-	cpx #4					; if x >= 4 then a += 3
-	bcc tileMapPalette4
-
-	adc #3 - 1
-
-.tileMapPalette4
-
+	lda mazeMapColor			; x = (mazeMapColor / 2) & 3
+	lsr a					
+	and #3
 	tax
 
 	lda tileMapPaletteTable + 0, x		; 0:1 = dot color
 	sta ppuData
 	
-	lda tileMapPaletteTable + 1, x		; 0:2 = wall color
+	lda tileMapPaletteTable + 4, x		; 0:2 = wall color
 	sta ppuData
 	
-	lda tileMapPaletteTable + 2, x
+	lda tileMapPaletteTable + 8, x
 	sta ppuData				; 0:3 = turnstile color
 
 	lda ppuData				; 1:0 skip
 	lda ppuData				; 1:1 skip
 
-	lda tileMapPaletteTable + 1, x		; 1:2 = wall color
+	lda tileMapPaletteTable + 4, x		; 1:2 = wall color
 	sta ppuData
 	
-	lda tileMapPaletteTable + 2, x
+	lda tileMapPaletteTable + 8, x
 	sta ppuData				; 1:3 = turnstile color
 	
 	lda ppuData				; 2:0 skip
 	lda ppuData				; 2:1 skip
 	
-	lda tileMapPaletteTable + 1, x		; 2:2 = wall color
+	lda tileMapPaletteTable + 4, x		; 2:2 = wall color
 	sta ppuData
 	
-	lda tileMapPaletteTable + 2, x
+	lda tileMapPaletteTable + 8, x
 	sta ppuData				; 2:3 = turnstile color
 	
 	rts					; return
@@ -902,6 +890,7 @@
 	sta score + 2
 
 	sta mazeMap				; start with mazeMap 0
+	sta mazeMapColor			; start with first palette
 
 	sta idleMode				; make sure that after a game (player or demo) that the main menu idle first shows score table
 
@@ -1037,10 +1026,13 @@
 
 .gameNew
 
-; test code - enable demo mode so that we get a random level
+; test code - enable demo mode so that we get a random level, also make sure enemyPause is not paused
 
 	lda #&ff
 	sta demoMode
+
+	lda #0
+	sta pauseEnemy
 
 ; test code end
 
@@ -1546,8 +1538,6 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 	lda #endLevelTime			; pause ladybug and enemies
 	sta pauseLadybug
 	sta pauseEnemy
@@ -1565,16 +1555,12 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .checkLevelEndFalse
 
 	clc					; flag end level as false and return
 	rts
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .checkLevelEndTrue
 
@@ -2180,7 +2166,9 @@
 
 .levelAdvanceMazeMap
 
-	inc mazeMap				; add 1 to mazeMap
+	inc mazeMapColor			; mazeMapColor += 1
+
+	inc mazeMap				; mazeMap += 1
 
 	lda mazeMap				; if mazeMap >= 6
 	cmp #6

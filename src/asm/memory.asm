@@ -17,7 +17,7 @@
 	org pageZero
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; initialized variables - see initMemory.asm
+; start of initialized variables - see initMemory.asm
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .warmBoot		equw magicNumber	; these values indicate a warm boot which means do not initialize the prng
@@ -44,11 +44,9 @@
 
 .randomSeed		equw 0			; random number generator seed = 0 at start (cold boot)
 
-.endOfInitializedVariables
-			skip 0
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; end of initialized variables
+.zpInitializeEnd	skip 0
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .score			skip 3			; player score last digit always 0 and not stored
@@ -70,6 +68,7 @@
 .escCounter		skip 1			; escape key counter (times how long esc is pressed)
 
 .mazeMap		skip 1			; current maze map value 0-5   0,1=map1 2,3=map2 4,5=map3
+.mazeMapColor		skip 1			; current maze map color index 0-7 (divided by two gives one of 4 palettes)
 
 .highScorePtr		skip 2			; pointer to high score position check
 

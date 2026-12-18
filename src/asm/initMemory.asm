@@ -19,8 +19,8 @@
 .initMemoryVar
 	skip 0
 
-	copyblock pageZero, endOfInitializedVariables, initMemoryVar
-	org initMemoryVar + endOfInitializedVariables
+	copyblock pageZero, zpInitializeEnd, initMemoryVar
+	org initMemoryVar + zpInitializeEnd
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; initial high score table
@@ -61,6 +61,7 @@
 
 .initMemory					; copy the initial values to page zero veriables
 
+
 	lda warmBoot + 0			; if warmboot detected
 	cmp #<magicNumber
 	bne coldBoot
@@ -69,7 +70,7 @@
 	cmp #>magicNumber
 	bne coldBoot
 
-	ldx #endOfInitializedVariables - 3	; then initialize variables only
+	ldx #zpInitializeEnd - 3		; then initialize variables only
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -97,7 +98,7 @@
 	dex
 	bpl coldBootLoop
 
-	ldx #endOfInitializedVariables - 1
+	ldx #zpInitializeEnd - 1
 	jmp initMemoryCopy
 
 
