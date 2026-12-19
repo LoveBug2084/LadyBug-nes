@@ -379,10 +379,10 @@ mpt = mazePaletteTotal
 
 	lda mazePaletteTable + 0, x		; 0:1 = dot color
 	sta ppuData
-	
+
 	lda mazePaletteTable + mpt, x		; 0:2 = wall color
 	sta ppuData
-	
+
 	lda mazePaletteTable + 2 * mpt, x	; 0:3 = turnstile color
 	sta ppuData
 
@@ -391,19 +391,19 @@ mpt = mazePaletteTotal
 
 	lda mazePaletteTable + mpt, x		; 1:2 = wall color
 	sta ppuData
-	
+
 	lda mazePaletteTable + 2 * mpt, x	; 1:3 = turnstile color
 	sta ppuData
-	
+
 	lda ppuData				; 2:0 skip
 	lda ppuData				; 2:1 skip
-	
+
 	lda mazePaletteTable + mpt, x		; 2:2 = wall color
 	sta ppuData
-	
+
 	lda mazePaletteTable + 2 * mpt, x	; 2:3 = turnstile color
 	sta ppuData
-	
+
 	rts					; return
 
 
@@ -902,7 +902,7 @@ mpt = mazePaletteTotal
 	sta bonusDiamondEnable			; enable the possibility of getting a diamond bonus
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; if demo mode then use default number of lives and choose a random level (50% chance level 1-8 or 50% change level 1-24)
+; if demo mode then use default number of lives and choose a random level between 1 and 24
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	lda demoMode				; if demo mode is active then
@@ -911,19 +911,13 @@ mpt = mazePaletteTotal
 	lda #defaultLives			; override the lives setting and use the default lives for the demo
 	sta lives
 
-	lda #8					; 50% chance of picking level 1-8
-	sta demoGameLevelRange
-	jsr random
-	bpl gameLevelChoose
-	lda #24					; 50% chance of picking level 1-24
-	sta demoGameLevelRange
-
 .gameLevelChoose
 
-	jsr random				; pick random number 0 - 255
+	jsr random				; pick random number 0 - 31
+	and #31
 	beq gameLevelExit			; if = 0 then exit (no need to advance level)
 
-	cmp demoGameLevelRange			; if chosen number >= this value then choose another
+	cmp #24					; if chosen number >= 24 then choose another
 	bcs gameLevelChoose
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -1155,6 +1149,12 @@ mpt = mazePaletteTotal
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; now process game logic
 ;-------------------------------------------------------------------------------------------------------------------------------
+
+; test code - keep generating random numbers
+
+	jsr random
+
+; test code end
 
 	jsr animationFrameUpdate		; update the sprite animation frame number
 
@@ -2164,13 +2164,13 @@ mpt = mazePaletteTotal
 
 	and #1					; if mazeMap and 1 = 0
 	bne levelAdvanceExit
-	
+
 	inc mazePalette				; then mazePalette += 1
-	
+
 	lda mazePalette				; if mazePalette >= _mazePaletteTotal
 	cmp #mazePaletteTotal
 	bcc levelAdvanceExit
-	
+
 	lda #0					; then mazePalette = 0
 	sta mazePalette
 
@@ -2634,7 +2634,7 @@ mpt = mazePaletteTotal
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-; todo 
+; todo
 ;	lda spriteImgTable + 9			; setup angel sprite image and position
 	sta drawSpriteImg
 	lda spritesX + 0
