@@ -58,6 +58,7 @@ echo
 echo "Converting images"
 echo
 
+tools/sheetprocess "img/sprite-sheet.png" "img/sprite.png"
 tools/pngsprite "img/sprite.png" "img/sprite.bin"
 tools/pngbackground "img/background.png" "img/background.bin"
 echo

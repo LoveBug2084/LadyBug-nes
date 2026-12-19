@@ -42,9 +42,7 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	;magicNumber		= &6955		; used to detect warm boot
-
-	magicNumber		= 'N' - 'A'
+	magicNumber		= 'N'+'E'*'S'	; used to detect warm boot
 
 	frame			= 60		; 1 second = 60 * 60Hz vsync frames
 	pause			= frame / 2	; 1 second pause = frame / 2
@@ -58,7 +56,7 @@
 	aiRandomRange		= 12		; if enemy is this close to ladybug then choose a random direction instead of the target direction
 						; (this will give the player a chance to escape when an enemy is on ladybugs tail)
 
-	escTime			= frame * 2.00	; hold esc for 2.00 seconds to quit game and return back to menu
+	quitTime		= frame * 2.00	; hold select + start for 2.00 seconds to quit game and return back to menu
 
 	levelIntroTime		= pause * 3.00	; 3.00 seconds level intro screen time
 
@@ -122,19 +120,6 @@
 	centerBoxLeft		= 11 * 23 + 10	; map coordinate for left of box center
 	centerBoxRight		= 11 * 23 + 12	; map coordinate for right of box center
 	centerBoxCenter		= 11 * 23 + 11	; map coordinate for box center
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; playerInput bit assignments
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	keyBitStart		= %00000001	; internal player control bit
-	keyBitLeft		= %00000010
-	keyBitDown		= %00000100
-	keyBitUp		= %00001000
-	keyBitRight		= %00010000
-	keyBitEsc		= %00100000
-
-
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; sprite control bits
@@ -323,7 +308,7 @@
 ; top info bonus extra and highlighted extra
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	mapTileEe	= objectTileIndex + 17	; E top info panel EXTRA	
+	mapTileEe	= objectTileIndex + 17	; E top info panel EXTRA
 	mapTileEx	= objectTileIndex + 18	; X
 	mapTileEt	= objectTileIndex + 19	; T
 	mapTileEr	= objectTileIndex + 20	; R
@@ -649,9 +634,9 @@
 ; generate image index for sprite sets
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	imgVegetables		= 0		; todo
+	imgLadybugEnemies	= 0		; ladybug, enemies, angel starts at sprite 0
+	imgVegetables		= 36		; vegetables start at sprite 36
 	ImgPoints		= 0		; todo
-	ImgLadybugEnemiesAngel	= 0		; todo
 
 
 

@@ -362,9 +362,9 @@ mpt = mazePaletteTotal
 
 .mazePaletteTable				; palette 0	palette 1	palette 2	palette 3	palette 4	palette 5
 
-	equb &13, &00, &12, &13, &1b, &05	; dark purple	grey		blue		dark-purple	dark-green	red
-	equb &25, &11, &15, &1b, &13, &00	; pink		cyan-blue	red		green		purple		dark-grey
-	equb &2a, &27, &28, &21, &28, &21	; green		orange		orange		cyan-blue	orange		cyan-blue
+	equb &13, &00, &12, &13, &1b, &05	; dark-purple	grey		blue		dark-purple	dark-green	red
+	equb &25, &11, &15, &1b, &13, &0c	; pink		cyan-blue	red		green		purple		dark-cyan
+	equb &20, &27, &28, &21, &28, &21	; white		orange		orange		cyan-blue	orange		cyan-blue
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -833,10 +833,6 @@ mpt = mazePaletteTotal
 
 .initSprites
 
-; todo
-
-	rts
-
 	ldx #spritesTotal - 1			; total number of sprites to initialize
 
 .initSpritesLoop				; repeat
@@ -1062,7 +1058,7 @@ mpt = mazePaletteTotal
 
 	jsr drawLowerInfo			; draw playfield lower section (info panel)
 
-;~ jsr drawLevelIntro			; draw the level intro screen showing information about current level
+	jsr drawLevelIntro			; draw the level intro screen showing information about current level
 
 	jsr initTileMap				; copy current maze map to the background tileMap and count number of edible items (dots/hearts/letters)
 
@@ -1103,33 +1099,33 @@ mpt = mazePaletteTotal
 ; test code end
 
 
-;~ jsr enemySpawn				; spawn 1st enemy in center box ready to be active on release timer
+	jsr enemySpawn				; spawn 1st enemy in center box ready to be active on release timer
 
-;~ jsr ladybugSpawn			; spawn ladybug
+	jsr ladybugSpawn			; spawn ladybug
 
-;~ lda #0
+	lda #0
 
-;~ sta bonusItemActive			; disable center bonus item
+	sta bonusItemActive			; disable center bonus item
 
-;~ sta centerScoreActive		; disable center vegetable score display
+	sta centerScoreActive			; disable center vegetable score display
 
-;~ sta objectScoreImg			; disable object score display
+	sta objectScoreImg			; disable object score display
 
-;~ sta playerInput				; clear any previous pending player control inputs
+	sta playerInput				; clear any previous pending player control inputs
 
-;~ sta demoDir				; set demo direction to up to match the direction of ladybug at the entry position
+	sta demoDir				; set demo direction to up to match the direction of ladybug at the entry position
 
-;~ sta pauseLadybug			; unpause ladybug
+	sta pauseLadybug			; unpause ladybug
 
-;~ sta enemySpeedCounter			; reset enemy speed fraction counter
-;~ sta enemyMoveCounter			; reset enemy move counter used by enemy release delay
+	sta enemySpeedCounter			; reset enemy speed fraction counter
+	sta enemyMoveCounter			; reset enemy move counter used by enemy release delay
 
-;~ lda #escTime				; reset esc key timer
-;~ sta escCounter
+	lda #quitTime				; reset quit timer
+	sta quitCounter
 
 ;*******************************************************************************************************************************
 ;
-; game loop
+; game loop					main game logic
 ;
 ;*******************************************************************************************************************************
 
@@ -1146,7 +1142,7 @@ mpt = mazePaletteTotal
 	jsr waitNmi				; wait for nmi vblank interrupt
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; we now update ppu and screen contents during vlank period (only about 20 raster lines are available for this)
+; update ppu and screen contents during vlank period (only about 20 raster lines are available for this)
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	jsr skullColorUpdate			; update the skull palette color
@@ -1160,21 +1156,19 @@ mpt = mazePaletteTotal
 ; now process game logic
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-; test code - increment score +99
+	jsr animationFrameUpdate		; update the sprite animation frame number
 
-	jsr random
+	ldx spritesImgFrame			; send the animation frame number to the chr bank select
+	jsr selectBank
 
-	lda #99
-	jsr addScore
+; test code - disable this for now because it will pause the enemies and the timer
 
-	jsr drawScore
+;	jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
 
 ; test code end
 
-;~ jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
-
-;~ jsr checkBonus				; check if special, extra or diamond bonus screens are required
-;~ bcs gameLevelStart			; if bonus was awarded then start a new level (level was advanced by checkBonus)
+	jsr checkBonus				; check if special, extra or diamond bonus screens are required
+	bcs gameLevelStart			; if bonus was awarded then start a new level (level was advanced by checkBonus)
 
 ;~ jsr checkLevelEnd			; check if current level has ended
 ;~ bcs gameLevelStart			; if level has ended then start new level (level was advanced by checkLevelEnd)
@@ -1212,18 +1206,9 @@ mpt = mazePaletteTotal
 
 ;~ jsr drawObjectScore			; draw object score (if enabled)
 
-	jsr animationFrameUpdate		; update the sprite animation frame number
-
-; test code - use animation frame number as cnrom bank
-
-	ldx spritesImgFrame
-	jsr selectBank
-
-; test code end
-
 ;~ jsr drawScore				; draw a single score digit, move to next score digit ready for next time around
 
-;~ jsr inputScan				; read keyboard input and joystick (if enabled)
+;~ jsr joystick				; read keyboard input and joystick (if enabled)
 
 ;~ jsr checkEsc				; if we need to quit the game (esc held)
 ;~ bcc gameLoopCheckPause
@@ -1251,8 +1236,8 @@ mpt = mazePaletteTotal
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; checkEsc					if esc key not pressed then reset esc counter and return false
-;						if esc key pressed then decrement esc counter
+; checkQuit					if quit (select+start) not pressed then reset quit counter and return false
+;						if quit pressed then decrement quit counter
 ;						if counter = 0 then return true else return false
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
@@ -1260,34 +1245,34 @@ mpt = mazePaletteTotal
 ; exit			A			destroyed
 ;			X			preserved
 ;			Y			preserved
-;			C			set if esc key held long enough for timer to reach 0
+;			C			set if quit held long enough for timer to reach 0
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.checkEsc
+.checkQuit
 
-	lda playerInput				; if esc key not pressed
-	cmp #keyBitEsc
-	beq checkEscPressed
+	lda playerInput				; if select not pressed
+	cmp #joySelect
+	beq checkQuitPressed
 
-	lda #escTime				; then reset escCounter
-	sta escCounter
+	lda #quitTime				; then reset quitCounter
+	sta quitCounter
 
-.checkEscReturnFalse
+.checkQuitReturnFalse
 
 	clc					; return false
 	rts
 
-.checkEscPressed
+.checkQuitPressed
 
-	lda demoMode				; if demo mode is enabled then skip waiting for escCounter to timeout
-	bne checkEscReturnTrue
+	lda demoMode				; if demo mode is enabled then skip waiting for quitCounter to timeout and do an instant quit
+	bne checkQuitReturnTrue
 
-	dec escCounter				; else decrement escCounter
-	bne checkEscReturnFalse			; if escCounter != 0 then return false
+	dec quitCounter				; else decrement quitCounter
+	bne checkQuitReturnFalse		; if quitCounter != 0 then return false
 
-.checkEscReturnTrue
+.checkQuitReturnTrue
 
-	jsr playSoundSilence			; esc time has passed so terminate any current sound effects or music
+	jsr playSoundSilence			; quit time has passed so terminate any current sound effects or music
 
 	lda #sfxSkull				; play skull sound
 	jsr playSound
@@ -2446,10 +2431,10 @@ mpt = mazePaletteTotal
 
 	beq instructionsPress			; until an input bit is active
 
-	cmp #keyBitStart			; if start key was pressed then return with true status (start game)
+	cmp #joyStart				; if start was pressed then return with true status (start game)
 	beq instructionsReturnTrue
 
-	cmp #keyBitEsc				; if esc key was pressed then return with false status (return to menu)
+	cmp #joySelect				; if select was pressed then return with false status (return to menu)
 	beq instructionsReturnFalse
 
 	bne instructionsRelease			; else loop back and wait for release again
@@ -2515,7 +2500,7 @@ mpt = mazePaletteTotal
 
 	jsr random				; call random so that when game is started objects are randomized
 
-	jsr inputScan				; read keyboard input and joystick (if enabled)
+	jsr readJoypad				; read the joypad
 
 	lda playerInput				; return with input bits
 	rts
@@ -2649,7 +2634,8 @@ mpt = mazePaletteTotal
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda spriteBaseImg + 9			; setup angel sprite image and position
+; todo 
+;	lda spriteImgTable + 9			; setup angel sprite image and position
 	sta drawSpriteImg
 	lda spritesX + 0
 	sta drawSpriteX
@@ -3087,7 +3073,7 @@ mpt = mazePaletteTotal
 
 	jsr random				; call to random so that when the player starts a new game it'll have a random letter choice
 
-	jsr inputScan				; read keyboard input and joystick (if enabled)
+	jsr readJoypad				; read the joypad
 
 	lda mainMenuCursor			; if the cursor is on the timer volume selection
 	cmp #6
@@ -3101,8 +3087,8 @@ mpt = mazePaletteTotal
 
 .mainMenuFunctionsExit
 
-	lda playerInput				; return with input bits (esc key bit removed)
-	and #keyBitEsc eor &ff
+	lda playerInput				; return with input bits (select removed)
+	and #joySelect eor &ff
 
 	rts
 
@@ -3116,13 +3102,13 @@ mpt = mazePaletteTotal
 
 	lda playerInput				; get player input
 
-	cmp #keyBitUp				; if up pressed then run up function
+	cmp #joyUp				; if up pressed then run up function
 	beq mainMenuProcessUp
 
-	cmp #keyBitDown				; if down pressed then run down function
+	cmp #joyDown				; if down pressed then run down function
 	beq mainMenuProcessDown
 
-	cmp #keyBitStart			; if start pressed then run start function
+	cmp #joyStart				; if start pressed then run start function
 	beq mainMenuProcessStart
 
 .mainMenuProcessFalse
@@ -3826,8 +3812,6 @@ mpt = mazePaletteTotal
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .mainMenuDrawEnemies
 
 	jsr random				; pick a random direction and enemy for the draw loop
@@ -3849,7 +3833,7 @@ mpt = mazePaletteTotal
 	lda randomSeed + 0			; set enemy sprite image
 	and #7
 	tay
-	lda spriteBaseImg + 1, y
+; todo	lda spriteImgTable + 1, y
 	sta spritesImg + 1, x
 
 	lda randomSeed + 1			; set sprite direction (not moving)
@@ -3896,7 +3880,7 @@ mpt = mazePaletteTotal
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	lda playerInput				; if start not pressed
-	cmp #keyBitStart
+	cmp #joyStart
 	beq checkPauseGameActivate
 
 .checkPauseGameReturnFalse
@@ -3925,11 +3909,11 @@ mpt = mazePaletteTotal
 .checkPauseGameTrue
 
 	lda playerInput				; if start is not pressed
-	and #keyBitStart
+	and #joyStart
 	bne checkPauseGameReturnTrue
 
 	lda playerInput				; and if any of up down left right are pressed
-	and #keyBitUp + keyBitDown + keyBitLeft + keyBitRight
+	and #joyUp + joyDown + joyLeft + joyRight
 	beq checkPauseGameReturnTrue
 
 	lda #0					; disable game pause
@@ -4104,7 +4088,7 @@ mpt = mazePaletteTotal
 
 	jsr bonusColorUpdate			; update the bonus letters palette colors
 
-	jsr inputScan				; read keyboard input and joystick (if enabled)
+	jsr readJoypad				; read the joypad
 
 	lda enemyTimer				; if timer is at position 1
 	cmp #1
@@ -4898,8 +4882,8 @@ mpt = mazePaletteTotal
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; enemySpawn					firstly check that there is currently no enemy waiting in the box
-;						then find a blanked (non active) enemy and spawn it into the bix
+; enemySpawn					first thing is to check that there is currently no enemy waiting in the box
+;						then find a blanked (inactive) enemy and spawn it into the box
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .enemySpawn
@@ -4963,7 +4947,7 @@ mpt = mazePaletteTotal
 	tay
 	iny
 
-	lda spriteBaseImg, y			; get enemy image id for chosen type
+	lda spriteImgTable, y			; get enemy image id for chosen type
 
 	ldx #spritesTotal - 1			; check all enemy sprites make sure that random enemy isnt already in list
 
@@ -4985,7 +4969,7 @@ mpt = mazePaletteTotal
 .enemySpawnLevelImage
 
 	tay					; pick enemy type from level number 1 to 8
-	lda spriteBaseImg, y			; set enemy image
+	lda spriteImgTable, y			; set enemy image
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; setup the chosen enemy type and exit
@@ -5025,7 +5009,7 @@ mpt = mazePaletteTotal
 ; if entry animation is disabled then spawn ladybug at regular start position
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda spriteBaseImg + 0			; set ladybug image
+	lda spriteImgTable + 0			; set ladybug image
 	sta spritesImg + 0
 
 	lda ladybugEntryEnable			; if ladybug entry animation disabled
@@ -5518,7 +5502,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	lda animateLadybugInitTable, y
 	sta spritesY + 0
 
-	lda spriteBaseImg			; set image for ladybug
+	lda spriteImgTable			; set image for ladybug
 	sta spritesImg + 0
 
 	lda #0					; initialize counter
@@ -7061,64 +7045,14 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; sprite image base and address tables
+; sprite image numbers for ladybug and enemies
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.spriteBaseImg
+.spriteImgTable
 
-	for n, 0, 9				; img index for base sprite of ladybug, the 8 enemies and the angel
-	equb n * 15 + ImgLadybugEnemiesAngel
+	for n, 0, 8				; img index for base sprite of ladybug and 8 enemies
+	equb n * 4 + imgLadybugEnemies
 	next
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; generate lo address table for the 10x10 pixel bonus vegetable/diamond/points sprites
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.spriteImgAddrLo
-
-;	for n, sprite10x10Bin, sprite10x10BinEnd - 1, sprite10x10Bytes
-;	equb lo(n)
-;	next
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; generate lo address table for the 10x14 pixel ladybug, enemies and angel sprites
-;-------------------------------------------------------------------------------------------------------------------------------
-
-;	for n, ladybugBin, spriteBinEnd - 1, spriteTileBytes
-;	equb lo(n)
-;	next
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; generate lo address table for the 10x7 diamond tiles
-;-------------------------------------------------------------------------------------------------------------------------------
-
-;	equb lo(diamondBin)
-;	equb lo(diamondBin + diamondTileBytes)
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; generate hi address table for bonus vegetable/diamond/point tiles
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.spriteImgAddrHi
-
-;	for n,  sprite10x10Bin, sprite10x10BinEnd - 1, sprite10x10Bytes
-;	equb hi(n)
-;	next
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; generate hi address table for ladybug, enemies and angel sprites
-;-------------------------------------------------------------------------------------------------------------------------------
-
-;	for n, ladybugBin, spriteBinEnd - 1, spriteTileBytes
-;	equb hi(n)
-;	next
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; generate hi address table for the 10x7 diamond tiles
-;-------------------------------------------------------------------------------------------------------------------------------
-
-;	equb hi(diamondBin)
-;	equb hi(diamondBin + diamondTileBytes)
 
 
 

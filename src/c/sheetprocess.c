@@ -77,8 +77,12 @@ void place_block(unsigned char *output, int output_width, int out_row, int out_c
 void process_pass(const Block *blocks, int total_blocks, int start_offset, int pass_index, unsigned char *output) {
     int out_row = pass_index * OUTPUT_ROWS_PER_PASS;
     int out_col = 0;
+    Block temp;
     
-    for (int start = start_offset; start < total_blocks; start += 6) {
+    // Pattern part: 9 starts per pass (step 6, up to 51/52/53)
+    int max_pattern_start = start_offset + 48;
+    
+    for (int start = start_offset; start <= max_pattern_start && start < total_blocks; start += 6) {
         int pair = start - 3;
         if (pair < 0 || pair >= total_blocks) continue;
         
@@ -86,7 +90,6 @@ void process_pass(const Block *blocks, int total_blocks, int start_offset, int p
         int rotations[4] = {0, 180, 180, 0};
         
         for (int i = 0; i < 4; i++) {
-            Block temp;
             if (rotations[i] == 180) rotate180(&blocks[indices[i]], &temp);
             else copy_block(&blocks[indices[i]], &temp);
             
@@ -98,6 +101,20 @@ void process_pass(const Block *blocks, int total_blocks, int start_offset, int p
                 out_row++;
             }
         }
+    }
+    
+    // Sequential part: copy blocks 54-81 directly, no rotation
+    for (int seq_block = 54; seq_block <= 81 && seq_block < total_blocks; seq_block++) {
+        if (out_col == BLOCKS_PER_OUTPUT_ROW) {
+            out_col = 0;
+            out_row++;
+        }
+        // Don't exceed this pass's 8-row section
+        if (out_row >= (pass_index + 1) * OUTPUT_ROWS_PER_PASS) break;
+        
+        copy_block(&blocks[seq_block], &temp);
+        place_block(output, OUTPUT_WIDTH, out_row, out_col, &temp);
+        out_col++;
     }
 }
 

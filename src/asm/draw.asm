@@ -1711,7 +1711,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 ;~ jsr bonusColorUpdate			; update the bonus letters palette colors
 
-;~ jsr inputScan				; read keyboard input and joystick (if enabled)
+;~ jsr joystick				; read keyboard input and joystick (if enabled)
 
 ;~ lda playerInput				; return with input bits
 ;~ rts

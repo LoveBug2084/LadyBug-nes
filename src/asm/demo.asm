@@ -20,7 +20,7 @@
 
 .demoDirBits					; used to simulate key presses, convert demo direction 0-3 to key bit
 
-	equb keyBitUp, keyBitDown, keyBitLeft, keyBitRight
+	equb joyUp, joyDown, joyLeft, joyRight
 
 .demoMapDir
 
@@ -89,8 +89,8 @@
 
 .demoSetDir
 
-	lda playerInput				; remove all inputs except esc and combine with demo direction
-	and #keyBitEsc
+	lda playerInput				; remove all inputs except select and combine with demo direction
+	and #joySelect
 	ldx demoDir
 	ora demoDirBits, x
 	sta playerInput

@@ -109,64 +109,35 @@ endmacro
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; inputScan					check up down left right start and esc keys
-;						combine with joystickInput so either keyboard or joystick can control the game
+; readJoypad					read joypad1 and store in playerInput
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; exit			A			destroyed
 ;			X			destroyed
 ;			Y			destroyed
-;			playerInput		bit 0=start 1=left 2=down 3=up 4=right 5=esc
+;			playerInput		bits 7 a, 6 b, 5 select, 4 start, 3 up, 2 down, 1 left, 0 right
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.inputScan
+.readJoypad
 
-	lda #0
-	sta playerInput
+	ldx #9					; strobe high
+	sta joypad1
+
+	dex					; strobe low
+	sta joypad1
+
+.readJoypadLoop
+
+	lda joypad1				; shift bit in from joypad
+
+	lsr a					; and shift it out to playerInput
+	rol playerInput
+	
+	dex					; repeat this until all 8 bits are shifted in
+	bpl readJoypadLoop
 
 	rts
-
-
-;	lda #%01111111				; set port A bit 7 as input (from keyboard output)
-;	sta via1PortDdrA
-
-;	lda #sbKeyboard + sbLow			; keyboard output -enable low (connect keyboard output to port A bit 7)
-;	sta via1PortB
-
-;	lda #0					; clear player input flags
-;	sta playerInput
-
-;	lda #keyEsc				; read esc key into playerInput bits
-;	jsr readKey
-
-;	ldx #3					; read 4 user defined movement keys
-
-.inputScanLoop					; repeat
-
-;	inx					; change order from 3 2 1 0 to 0 3 2 1 so that key input order matches joystick order
-;	txa
-;	and #3
-;	tay
-;	dex
-
-;	lda optionKeys, y			; read user defined key matrix code from optionKeys
-
-;	jsr readKey				; read key into playerInput bits
-
-;	dex					; until all 4 keys are read in
-;	bpl inputScanLoop
-
-;	lda #keyReturn				; read start key (return) into playerInput bits
-;	jsr readKey
-
-;	lda #sbKeyboard + sbHigh		; slow bus keyboard -enable high (disconnect keyboard output)
-;	sta via1PortB
-
-;	lda #%11111111				; set port A all bits output
-;	sta via1PortDdrA
-
-;	rts
 
 
 
@@ -190,7 +161,7 @@ endmacro
 	jsr random				; pick a random sprite 0-35
 	cmp #36
 	bcs testSpritesLoop
-	
+
 	asl a
 	asl a
 

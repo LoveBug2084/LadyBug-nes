@@ -65,7 +65,7 @@
 .idleCounter		skip 1			; 6.25Hz idle counter (decrements every 8 vsyncs)
 .screenHalf		skip 1			; &00 = upper scanlines 0 to 155, &ff = lower scanlines 156 to 311
 
-.escCounter		skip 1			; escape key counter (times how long esc is pressed)
+.quitCounter		skip 1			; quit counter (times how long select + start  is pressed)
 
 .mazeMap		skip 1			; current maze map value 0-5   0,1=map1 2,3=map2 4,5=map3
 .mazePalette		skip 1			; current maze map palette
