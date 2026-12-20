@@ -17,8 +17,6 @@
 	lda spritesY + 0
 	clc
 	adc #19
-;	clc
-;	adc #yscroll
 	sta oamSprites + 0
 	sta oamSprites + 4
 	clc
@@ -26,16 +24,19 @@
 	sta oamSprites + 8
 	sta oamSprites + 12
 
-	lda spritesImg + 0
-	clc
-	adc spritesDir + 0
-	sta oamSprites + 1
-	adc #1
-	sta oamSprites + 5
-	adc #1
-	sta oamSprites + 9
-	adc #1
-	sta oamSprites + 13
+	lda spritesDir + 0
+	and #3
+	asl a
+	asl a
+	adc spriteImgTable + 0 
+	tax
+	stx oamSprites + 1
+	inx
+	stx oamSprites + 5
+	inx
+	stx oamSprites + 9
+	inx
+	stx oamSprites + 13
 
 	lda #0
 	sta oamSprites + 2
@@ -1212,8 +1213,8 @@ mpt = mazePaletteTotal
 
 ; test code end
 
-	jsr checkBonus				; check if special, extra or diamond bonus screens are required
-	bcs gameLevelStart			; if bonus was awarded then start a new level (level was advanced by checkBonus)
+	;~ jsr checkBonus				; check if special, extra or diamond bonus screens are required
+	;~ bcs gameLevelStart			; if bonus was awarded then start a new level (level was advanced by checkBonus)
 
 ;jsr checkLevelEnd			; check if current level has ended
 ;bcs gameLevelStart			; if level has ended then start new level (level was advanced by checkLevelEnd)
@@ -1275,6 +1276,8 @@ jsr moveSprites				; move all sprites, handle enemy collision with skulls and la
 	jsr enemyRelease			; release an enemy (if enabled)
 
 	jsr pauseTimersUpdate			; update ladybug and enemy pause timers (also handles erasure of object score and bonus item score)
+
+	jsr readJoypad
 
 	jmp gameLoop				; loop back to game main loop
 
@@ -5332,8 +5335,8 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 
 .animateLadybugEntryTable
 
-ladybugEntryX		= 8			; starting position
-ladybugEntryY		= 168
+ladybugEntryX		= 4			; starting position
+ladybugEntryY		= 187
 
 	equb (ladybugStartX - ladybugEntryX) - 1, moveRight
 	equb (ladybugEntryY - ladybugStartY) - 1, moveUp
