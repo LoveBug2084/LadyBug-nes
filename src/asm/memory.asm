@@ -20,7 +20,7 @@
 ; start of initialized variables - see initMemory.asm
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.warmBoot		equw magicNumber	; these values indicate a warm boot which means do not initialize the prng
+.warmBoot		equw magicNumber	; flag for detecting cold or warm boot
 .level			equb 1			; game level initialize here for main menu first run
 .centerScore		equb 0, 1		; center score 100 * 10
 .centerScoreDraw	equb 10			; center score (draw) 10xx
@@ -31,9 +31,7 @@
 .spritesImgFrame	equb 0			; current sprite animation frame (3,2,1,0)
 .demoMode		equb 0			; = 0 normal game mode, != 0 demo game mode
 .idleMode		equb 0			; = 0 show high score table, != 0 start demo game
-
-.drawScoreAddr		equw 0			; pointer for drawing score and highscore
-
+.drawScoreAddr		equw 0			; pointer for drawing score and highscore (we need to initialize the msb here)
 .gameSettings					; start of user adjustable game settings
 
 .settingsLives		equb defaultLives	; number of ladybugs per game
@@ -42,6 +40,8 @@
 
 .gameSettingsEnd				; end of game settings
 
+.score			equb 0,0,0		; player score last digit always 0 and not stored (initialize to 0 here for reset)
+
 .randomSeed		equw 0			; random number generator seed = 0 at start (cold boot)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -49,7 +49,6 @@
 .zpInitializeEnd	skip 0
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.score			skip 3			; player score last digit always 0 and not stored
 .highScore		skip 3			; highest score last digit always 0 and not stored
 .lives			skip 1			; number of lives
 

@@ -10,6 +10,54 @@
 	print "----------------------------------------------------"
 	print
 
+; test code - misc
+
+.testCode
+
+	lda spritesY + 0
+	clc
+	adc #19
+;	clc
+;	adc #yscroll
+	sta oamSprites + 0
+	sta oamSprites + 4
+	clc
+	adc #8
+	sta oamSprites + 8
+	sta oamSprites + 12
+
+	lda spritesImg + 0
+	clc
+	adc spritesDir + 0
+	sta oamSprites + 1
+	adc #1
+	sta oamSprites + 5
+	adc #1
+	sta oamSprites + 9
+	adc #1
+	sta oamSprites + 13
+
+	lda #0
+	sta oamSprites + 2
+	sta oamSprites + 6
+	sta oamSprites + 10
+	sta oamSprites + 14
+
+	lda spritesX + 0
+	clc
+	adc #32
+	sta oamSprites + 3
+	sta oamSprites + 11
+	clc
+	adc #8
+	sta oamSprites + 7
+	sta oamSprites + 15
+	rts
+
+
+; test code end
+
+
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; nmi interrupt					handle vblank
@@ -33,7 +81,7 @@
 
 	lda #0					; transfer 256 bytes of sprite data via dma
 	sta ppuOamAddr
-	lda #>spriteTable
+	lda #>oamSprites
 	sta ppuOamDma
 
 	inc vsyncCounter			; vsyncCounter += 1
@@ -902,7 +950,7 @@ mpt = mazePaletteTotal
 	sta bonusDiamondEnable			; enable the possibility of getting a diamond bonus
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; if demo mode then use default number of lives and choose a random level between 1 and 24
+; if demo mode then use default number of lives and advance the level a random amount (0-23 times) so final level is 1 to 24
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	lda demoMode				; if demo mode is active then
@@ -991,6 +1039,10 @@ mpt = mazePaletteTotal
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .gameIntroScreen
+
+	jsr testSprites
+
+
 
 	jsr highScoreFirstPlaceUpdate		; copy first place high score from table to lower panel and display it
 
@@ -1086,13 +1138,6 @@ mpt = mazePaletteTotal
 
 	jsr drawTileMap				; copy the tileMap contents to the screen
 
-; test code - fill some sprites
-
-	jsr testSprites
-
-; test code end
-
-
 	jsr enemySpawn				; spawn 1st enemy in center box ready to be active on release timer
 
 	jsr ladybugSpawn			; spawn ladybug
@@ -1152,7 +1197,7 @@ mpt = mazePaletteTotal
 
 ; test code - keep generating random numbers
 
-	jsr random
+	jsr testCode
 
 ; test code end
 
@@ -1163,15 +1208,15 @@ mpt = mazePaletteTotal
 
 ; test code - disable this for now because it will pause the enemies and the timer
 
-;	jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
+	jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
 
 ; test code end
 
 	jsr checkBonus				; check if special, extra or diamond bonus screens are required
 	bcs gameLevelStart			; if bonus was awarded then start a new level (level was advanced by checkBonus)
 
-;~ jsr checkLevelEnd			; check if current level has ended
-;~ bcs gameLevelStart			; if level has ended then start new level (level was advanced by checkLevelEnd)
+;jsr checkLevelEnd			; check if current level has ended
+;bcs gameLevelStart			; if level has ended then start new level (level was advanced by checkLevelEnd)
 
 ;~ jsr redrawSprites			; erase and redraw sprites (below the center line split lines 156-311)
 
@@ -1191,7 +1236,7 @@ mpt = mazePaletteTotal
 
 ;~ jsr ladybugUpdate			; update ladybug direction, handle turnstile and object detection
 
-;~ jsr moveSprites				; move all sprites, handle enemy collision with skulls and ladybug
+jsr moveSprites				; move all sprites, handle enemy collision with skulls and ladybug
 
 ;~ jsr processSound			; process sound effects and music
 
@@ -1227,9 +1272,9 @@ mpt = mazePaletteTotal
 
 	jsr enemyTimerUpdate			; update the enemy timer and draw the new timer tile when needed
 
-;~ jsr enemyRelease			; release an enemy (if enabled)
+	jsr enemyRelease			; release an enemy (if enabled)
 
-;~ jsr pauseTimersUpdate			; update ladybug and enemy pause timers (also handles erasure of object score and bonus item score)
+	jsr pauseTimersUpdate			; update ladybug and enemy pause timers (also handles erasure of object score and bonus item score)
 
 	jmp gameLoop				; loop back to game main loop
 
@@ -2209,13 +2254,15 @@ mpt = mazePaletteTotal
 	lda #0					; then disable it
 	sta objectScoreImg
 
-	lda objectScoreX			; and erase it from screen
-	sta drawSpriteX
-	lda objectScoreY
-	sec
-	sbc #2
-	sta drawSpriteY
-	jsr eraseBlock
+; todo
+
+	;~ lda objectScoreX			; and erase it from screen
+	;~ sta drawSpriteX
+	;~ lda objectScoreY
+	;~ sec
+	;~ sbc #2
+	;~ sta drawSpriteY
+	;~ jsr eraseBlock
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -2229,22 +2276,21 @@ mpt = mazePaletteTotal
 
 ; todo
 
+						;~ ; position to 1 tile left of center box
 
-						; position to 1 tile left of center box
+	;~ lda #lo(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
+	;~ sta drawMapTileAddr
+	;~ lda #hi(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
+	;~ sta drawMapTileAddr + 1
 
-	lda #lo(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
-;~ sta drawMapTileAddr
-	lda #hi(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
-;~ sta drawMapTileAddr + 1
+	;~ lda tileMap + centerBoxLeft		; redraw the 3 tiles that were over written by vegetable bonus score
+	;~ jsr drawMapTile
 
-	lda tileMap + centerBoxLeft		; redraw the 3 tiles that were over written by vegetable bonus score
-	jsr drawMapTile
+	;~ lda tileMap + centerBoxCenter
+	;~ jsr drawMapTile
 
-	lda tileMap + centerBoxCenter
-	jsr drawMapTile
-
-	lda tileMap + centerBoxRight
-	jsr drawMapTile
+	;~ lda tileMap + centerBoxRight
+	;~ jsr drawMapTile
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 

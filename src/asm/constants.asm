@@ -622,7 +622,7 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	pageZero		= &0000		; variables
-	spriteTable		= &0200		; ram copy of sprite data (transferred to ppu via nmi interrupt)
+	oamSprites		= &0200		; ram copy of sprite data (transferred to ppu via nmi interrupt)
 	pageStorage		= &0300		; storage for high score table and user adjustable game settings
 	prgRom			= &c000		; nes program rom c000-ffff
 	inesHeader		= prgRom - 16	; ines header for emulators

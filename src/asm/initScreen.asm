@@ -88,7 +88,7 @@
 
 .initScreenSprites
 
-	sta spriteTable, x
+	sta oamSprites, x
 
 	inx
 	bne initScreenSprites

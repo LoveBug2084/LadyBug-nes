@@ -168,39 +168,39 @@ endmacro
 	pha
 
 	tya
-	sta spriteTable + 0, x			; sprite y position
-	sta spriteTable + 4, x
+	sta oamSprites + 0, x			; sprite y position
+	sta oamSprites + 4, x
 	clc
 	adc #8
-	sta spriteTable + 8, x
-	sta spriteTable + 12, x
+	sta oamSprites + 8, x
+	sta oamSprites + 12, x
 
 	pla
 
-	sta spriteTable + 1, x			; sprite tile index
+	sta oamSprites + 1, x			; sprite tile index
 	clc
 	adc #1
-	sta spriteTable + 5, x
+	sta oamSprites + 5, x
 	clc
 	adc #1
-	sta spriteTable + 9, x
+	sta oamSprites + 9, x
 	clc
 	adc #1
-	sta spriteTable + 13, x
+	sta oamSprites + 13, x
 
 	jsr random				; sprite attributes
 	and #3
-	sta spriteTable + 2, x
-	sta spriteTable + 6, x
-	sta spriteTable + 10, x
-	sta spriteTable + 14, x
+	sta oamSprites + 2, x
+	sta oamSprites + 6, x
+	sta oamSprites + 10, x
+	sta oamSprites + 14, x
 
 	lda #16					; sprite x position
-	sta spriteTable + 3, x
-	sta spriteTable + 11, x
+	sta oamSprites + 3, x
+	sta oamSprites + 11, x
 	lda #24
-	sta spriteTable + 7, x
-	sta spriteTable + 15, x
+	sta oamSprites + 7, x
+	sta oamSprites + 15, x
 
 	txa
 	clc

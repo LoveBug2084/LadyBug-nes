@@ -753,33 +753,33 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ; test code - a quick and dirty and extremely inefficient way to place a sprite !!!
 
 	lda #<(27 * 8 - yscroll - 1)		; y position a ladybug sprite at the bottom left
-	sta spriteTable + &f0
-	sta spriteTable + &f4
+	sta oamSprites + &f0
+	sta oamSprites + &f4
 	lda #<(28 * 8 - yscroll - 1)
-	sta spriteTable + &f8
-	sta spriteTable + &fc
+	sta oamSprites + &f8
+	sta oamSprites + &fc
 
 	lda #12					; index
-	sta spriteTable + &f1
+	sta oamSprites + &f1
 	lda #13
-	sta spriteTable + &f5
+	sta oamSprites + &f5
 	lda #14
-	sta spriteTable + &f9
+	sta oamSprites + &f9
 	lda #15
-	sta spriteTable + &fd
+	sta oamSprites + &fd
 
 	lda #0					; attributes
-	sta spriteTable + &f2
-	sta spriteTable + &f6
-	sta spriteTable + &fa
-	sta spriteTable + &fe
+	sta oamSprites + &f2
+	sta oamSprites + &f6
+	sta oamSprites + &fa
+	sta oamSprites + &fe
 
 	lda #<(0 - xscroll)			; x position
-	sta spriteTable + &f3
-	sta spriteTable + &fb
+	sta oamSprites + &f3
+	sta oamSprites + &fb
 	lda #<(8 - xscroll)
-	sta spriteTable + &f7
-	sta spriteTable + &ff
+	sta oamSprites + &f7
+	sta oamSprites + &ff
 
 ; test code end
 
