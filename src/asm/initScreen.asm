@@ -24,7 +24,7 @@
 	equb &3f, &3f, &3f, &3f			; background 0 dots, walls, turnstiles (colors set by tileMapPalette)
 	equb &3f, &3f, &3f, &3f			; background 1 hearts/letters, walls, turnstiles (colors set by tileMapPalette)
 	equb &3f, &3f, &3f, &3f			; background 2 skulls, walls, turnstiles (colors set by tileMapPalette)
-	equb &3f, &26, &39, &21			; background 3 black, red, light-yellow, cyan-blue (upper an and lower info panels)
+	equb &3f, &16, &39, &21			; background 3 black, red, light-yellow, cyan-blue (upper an and lower info panels)
 
 	equb &3f, &16, &2a, &39			; sprite 0 ladybug black,red,green,light-yellow
 	equb &3f, &04, &14, &24			; sprite 1 enemy

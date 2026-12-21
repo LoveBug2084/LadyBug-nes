@@ -103,11 +103,14 @@
 ; object positions
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	ladybugStartX		= 88		; sprite coordinates for ladybug starting position
-	ladybugStartY		= 136
+	ladybugEntryX		= 0		; starting position
+	ladybugEntryY		= 24 * 8
+
+	ladybugStartX		= 11 * 8	; sprite coordinates for ladybug starting position
+	ladybugStartY		= 17 * 8
 
 	lowerDiamondX		= 20		; sprite coordinates for diamond available indicator
-	lowerDiamondY		= 197
+	lowerDiamondY		= 198
 
 	centerScoreX		= 10		; tile coordinates for vegetable score
 	centerScoreY		= 12

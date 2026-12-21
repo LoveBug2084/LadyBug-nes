@@ -49,6 +49,8 @@
 .zpInitializeEnd	skip 0
 ;-------------------------------------------------------------------------------------------------------------------------------
 
+.testCodeSaveX		skip 1			; test code save register
+
 .highScore		skip 3			; highest score last digit always 0 and not stored
 .lives			skip 1			; number of lives
 

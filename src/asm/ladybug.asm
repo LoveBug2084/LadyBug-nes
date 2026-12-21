@@ -10,49 +10,89 @@
 	print "----------------------------------------------------"
 	print
 
-; test code - misc
+; test code - copy sprites
 
 .testCode
 
-	lda spritesY + 0
+	ldy #0					; sprites index
+	ldx #0					; oam index
+
+.testCodeLoop
+
+	lda spritesImg + 0, y			; get sprite image
+
+	and #spriteBlanking			; if blanking enabled then place sprite off screen and move on to next sprite
+	beq testCodeSprite
+
+	lda #255
+	sta oamSprites + 0, x
+	sta oamSprites + 4, x
+	sta oamSprites + 8, x
+	sta oamSprites + 12, x
+	jmp testCodeNext
+
+.testCodeSprite
+
+	lda spritesY + 0, y			; copy sprite y to all 4 oam sprites
 	clc
-	adc #19
-	sta oamSprites + 0
-	sta oamSprites + 4
+	adc #<(yscroll + 12 - 1)
+	sta oamSprites + 0, x
+	sta oamSprites + 4, x
 	clc
 	adc #8
-	sta oamSprites + 8
-	sta oamSprites + 12
+	sta oamSprites + 8, x
+	sta oamSprites + 12, x
 
-	lda spritesDir + 0
-	and #3
-	asl a
-	asl a
-	adc spriteImgTable + 0 
+	stx testCodeSaveX			; save x
+
+	lda spritesImg + 0, y			; add direction offset to sprite img
 	tax
-	stx oamSprites + 1
-	inx
-	stx oamSprites + 5
-	inx
-	stx oamSprites + 9
-	inx
-	stx oamSprites + 13
+	lda spritesDir + 0, y
+	and #%11
+	asl a
+	asl a
+	adc spriteImgTable + 0, x		; add to tile for sprite and store in the 4 oam sprites
 
-	lda #0
-	sta oamSprites + 2
-	sta oamSprites + 6
-	sta oamSprites + 10
-	sta oamSprites + 14
+	ldx testCodeSaveX			; restore x
 
-	lda spritesX + 0
+	sta oamSprites + 1, x
 	clc
-	adc #32
-	sta oamSprites + 3
-	sta oamSprites + 11
+	adc #1
+	sta oamSprites + 5, x
+	clc
+	adc #1
+	sta oamSprites + 9, x
+	clc
+	adc #1
+	sta oamSprites + 13, x
+
+	lda #0					; set attribute to 0
+	sta oamSprites + 2, x
+	sta oamSprites + 6, x
+	sta oamSprites + 10, x
+	sta oamSprites + 14, x
+
+	lda spritesX + 0, y			; copy sprite x to oam
+	sec
+	sbc #<(xscroll + 4)
+	sta oamSprites + 3, x
+	sta oamSprites + 11, x
 	clc
 	adc #8
-	sta oamSprites + 7
-	sta oamSprites + 15
+	sta oamSprites + 7, x
+	sta oamSprites + 15, x
+
+.testCodeNext
+
+	inx
+	inx
+	inx
+	inx
+
+	iny
+	cpy #5
+	bne testCodeLoop
+
 	rts
 
 
@@ -123,7 +163,7 @@
 .objectTimerUpdatePalette			; palette colors for letters and hearts
 
 	equb &21				; cyan-blue
-	equb &26				; light-red
+	equb &16				; red
 	equb &39				; light-yellow
 
 .objectTimerUpdateDuration			; duration of the colors for letters and hearts
@@ -1074,9 +1114,6 @@ mpt = mazePaletteTotal
 	lda #&ff
 	sta demoMode
 
-	lda #0
-	sta pauseEnemy
-
 ; test code end
 
 	jsr initGameLevel			; setup game level 1 for normal game or random for demo game
@@ -1237,7 +1274,7 @@ mpt = mazePaletteTotal
 
 ;~ jsr ladybugUpdate			; update ladybug direction, handle turnstile and object detection
 
-jsr moveSprites				; move all sprites, handle enemy collision with skulls and ladybug
+	jsr moveSprites			; move all sprites, handle enemy collision with skulls and ladybug
 
 ;~ jsr processSound			; process sound effects and music
 
@@ -1606,13 +1643,7 @@ jsr moveSprites				; move all sprites, handle enemy collision with skulls and la
 	lda shield				; if shield != 0
 	beq checkLevelEndExit
 
-	sed					; then bcd mode
-
-	sec					; reduce shield by 1
-	sbc #1
-	sta shield
-
-	cld					; binary mode
+	dec shield				; reduce shield by 1
 
 .checkLevelEndExit
 
@@ -2248,7 +2279,7 @@ jsr moveSprites				; move all sprites, handle enemy collision with skulls and la
 	bne pauseTimersUpdateEnemy		; if pauseLadybug timer == 0 then
 
 	lda spritesDir + 0			; unblank ladybug sprite
-	and #spriteBlanking eor &ff
+	and #<not(spriteBlanking)
 	sta spritesDir + 0
 
 	lda objectScoreImg			; if there is currently an object score being displayed
@@ -3137,7 +3168,7 @@ jsr moveSprites				; move all sprites, handle enemy collision with skulls and la
 .mainMenuFunctionsExit
 
 	lda playerInput				; return with input bits (select removed)
-	and #joySelect eor &ff
+	and #<not(joySelect)
 
 	rts
 
@@ -4795,7 +4826,7 @@ jsr moveSprites				; move all sprites, handle enemy collision with skulls and la
 
 .skullColorUpdateTable
 
-	equb &02				; flashing skull colors
+	equb &02				; flashing skull colors blue to white
 	equb &02
 	equb &02
 	equb &12
@@ -4812,13 +4843,15 @@ jsr moveSprites				; move all sprites, handle enemy collision with skulls and la
 	equb &22
 	equb &12
 
+.skullColorUpdateTableShield
 
+	equb &16				; skull is fixed red when shield activated
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .skullColorUpdate
 
-	ldx #0					; if shield is active use index 0 from color table (red) for skull color
+	ldx #16					; if shield is active use index 0 from color table (red) for skull color
 	lda shield
 	bne skullColorUpdatePalette
 
@@ -5334,9 +5367,6 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .animateLadybugEntryTable
-
-ladybugEntryX		= 4			; starting position
-ladybugEntryY		= 187
 
 	equb (ladybugStartX - ladybugEntryX) - 1, moveRight
 	equb (ladybugEntryY - ladybugStartY) - 1, moveUp
@@ -5855,7 +5885,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	sta (tileMapAddr), y
 
 	lda #mapTileBlankObj			; erase skull from screen
-	jsr drawMapTile
+;	jsr drawMapTile
 
 	jmp ladybugKill				; kill ladybug and exit
 
@@ -6121,14 +6151,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	lda #&ff				; enable death animation
 	sta ladybugDeathEnable
 
-	sed					; bcd mode
-
-	sec					; reduce lives by 1
-	lda lives
-	sbc #1
-	sta lives
-
-	cld					; binary mode
+	dec lives				; reduce lives by 1
 
 	lda #ladybugDeathTime			; pause ladybug and enemies
 	sta pauseLadybug
@@ -6177,7 +6200,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	ora #moveStop
 	sta spritesDir + 0
 
-	and #moveStop eor &ff			; save current direction and blanking but with movement enabled
+	and #<not(moveStop)			; save current direction and blanking but with movement enabled
 	sta ladybugUpdateOldDir			; ( used later to slide ladybug when turned early for junction or turnstile )
 
 	lda #&ff				; clear new x and y directions

@@ -785,6 +785,9 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	jsr drawLowerInfoLives			; disable leading zero blanking and draw 2 digit lives value
 
+	jsr drawLowerInfoShields		; draw the current shields
+
+
 ;~ jsr drawLowerInfoDiamond			; draw a diamond if enabled else draw a space (see loader.asm)
 
 ;~ lda #34						; draw vegetable image to the right of ladybug
@@ -859,7 +862,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawLowerInfoLives			; draw lives value
+; drawLowerInfoLives				; draw lives value
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -880,6 +883,45 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	lda lives				; draw 2 digit lives value
 	jmp drawDec
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; drawLowerInfoShields				; if shield > 0 then draw a skull + shield value else draw 2 spaces
+;-------------------------------------------------------------------------------------------------------------------------------
+; entry parameters	none
+;-------------------------------------------------------------------------------------------------------------------------------
+; exit			A			destroyed
+;			X			preserved
+;			Y			preserved
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.drawLowerInfoShields
+
+	lda #>(screenAddr + 2 + 28 * chrRow)	; position just to the right of the ladybug in the lower info pane;
+	sta ppuAddr
+	lda #<(screenAddr + 2 + 28 * chrRow)
+	sta ppuAddr
+
+	lda shield				; if shield > 0
+	beq drawLowerInfoShieldsEmpty
+
+	clc					; draw the number of shields
+	adc #chr0
+	sta ppuData
+
+	lda #mapTileSkull			; draw a skull
+	sta ppuData
+
+	rts					; return
+
+.drawLowerInfoShieldsEmpty
+
+	lda #chrSpace				; shield empty so draw 2 spaces
+	sta ppuData
+	sta ppuData
+	
+	rts					; return
 
 
 
