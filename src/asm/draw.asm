@@ -657,7 +657,6 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	sta scoreMultiplier
 ; test code end
 
-
 	jsr drawString				; set screen address multiplier
 	bw screenAddr + 15 + 3 * chrRow
 	equb end
@@ -688,7 +687,12 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	cpy #4					; until all 4 done
 	bne drawUpperInfoBonusMultiplierLoop
 
+	ldy drawUpperInfoBonusSaveY		; restore registers
+	ldx drawUpperInfoBonusSaveX		; preserve registers
+
 	rts
+
+
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; drawUpperInfoText			draw the illuminated/non-illuminated SPECIAL and EXTRA tiles
@@ -2541,7 +2545,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;~ sta drawMapTileAddr + 1
 
 ;todo	lda #mapTileTurnstileU			; draw up tile
-	jsr drawMapTile
+;	jsr drawMapTile
 
 	clc					; tile offset 0,1
 ;~ lda drawMapTileAddr
@@ -2552,13 +2556,13 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;~ sta drawMapTileAddr + 1
 
 	lda #mapTileBlank			; draw blank tile
-	jsr drawMapTile
+;	jsr drawMapTile
 
 	lda #mapTileTurnstileCV			; draw center vertical tile
-	jsr drawMapTile
+;	jsr drawMapTile
 
 	lda #mapTileBlank			; draw blank tile
-	jsr drawMapTile
+;	jsr drawMapTile
 
 	clc					; tile offset 1,2
 ;~ lda drawMapTileAddr
@@ -2584,7 +2588,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;~ sta drawMapTileAddr + 1
 
 	lda #mapTileBlank			; draw blank
-	jsr drawMapTile
+;	jsr drawMapTile
 
 	clc					; tile offset 0,1
 ;~ lda drawMapTileAddr
@@ -2595,13 +2599,13 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;~ sta drawMapTileAddr + 1
 
 ;todo	lda #mapTileTurnstileL			; draw left tile
-	jsr drawMapTile
+;	jsr drawMapTile
 
 	lda #mapTileTurnstileCH			; draw center horizontal tile
-	jsr drawMapTile
+;	jsr drawMapTile
 
 ;todo	lda #mapTileTurnstileR			; draw right tile
-	jsr drawMapTile
+;	jsr drawMapTile
 
 	clc					; tile offset 1,2
 ;~ lda drawMapTileAddr

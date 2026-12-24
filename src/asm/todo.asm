@@ -57,13 +57,13 @@
 	cmp #mapTileBlank
 	beq eraseSpriteAdjustAddress
 
-	jsr drawMapTile				; then redraw it on screen
+;	jsr drawMapTile				; then redraw it on screen
 	jmp eraseSpriteCheckLeft
 
 .eraseSpriteAdjustAddress
 
 	lda #chrColumn				; else just advance the screen address without drawing the tile
-	jsr drawMapTileAddrAdvance
+;	jsr drawMapTileAddrAdvance
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -82,7 +82,7 @@
 	cmp #objectTileIndex			; if its not an object then then return
 	bcc eraseSpriteExit
 
-	jsr drawMapTile				; else draw the object tile to prevent cropping a column on objects caused by the previous tile draw
+;	jsr drawMapTile				; else draw the object tile to prevent cropping a column on objects caused by the previous tile draw
 
 .eraseSpriteExit
 

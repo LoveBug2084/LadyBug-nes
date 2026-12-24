@@ -19,12 +19,11 @@
 
 .testCodeLoop
 
-	lda spritesImg + 0, y			; get sprite image
-
-	and #spriteBlanking			; if blanking enabled then place sprite off screen and move on to next sprite
+	lda spritesDir, y			; if sprite is blanked
+	and #spriteBlanking
 	beq testCodeSprite
 
-	lda #255
+	lda #255				; then place it off screen
 	sta oamSprites + 0, x
 	sta oamSprites + 4, x
 	sta oamSprites + 8, x
@@ -33,29 +32,14 @@
 
 .testCodeSprite
 
-	lda spritesY + 0, y			; copy sprite y to all 4 oam sprites
-	clc
-	adc #<(yscroll + 12 - 1)
-	sta oamSprites + 0, x
-	sta oamSprites + 4, x
-	clc
-	adc #8
-	sta oamSprites + 8, x
-	sta oamSprites + 12, x
-
-	stx testCodeSaveX			; save x
-
-	lda spritesImg + 0, y			; add direction offset to sprite img
-	tax
-	lda spritesDir + 0, y
+	lda spritesDir, y			; sprite tile = ((spritesDir and &3) + spritesImg) * 4
 	and #%11
+	clc
+	adc spritesImg, y
 	asl a
 	asl a
-	adc spriteImgTable + 0, x		; add to tile for sprite and store in the 4 oam sprites
 
-	ldx testCodeSaveX			; restore x
-
-	sta oamSprites + 1, x
+	sta oamSprites + 1, x			; store tile, tile+1, tile+2, tile+3
 	clc
 	adc #1
 	sta oamSprites + 5, x
@@ -72,7 +56,7 @@
 	sta oamSprites + 10, x
 	sta oamSprites + 14, x
 
-	lda spritesX + 0, y			; copy sprite x to oam
+	lda spritesX, y				; copy sprite x to oam
 	sec
 	sbc #<(xscroll + 4)
 	sta oamSprites + 3, x
@@ -82,12 +66,22 @@
 	sta oamSprites + 7, x
 	sta oamSprites + 15, x
 
+	lda spritesY, y				; copy sprite y to oam
+	clc
+	adc #<(yscroll + 12 - 1)
+	sta oamSprites + 0, x
+	sta oamSprites + 4, x
+	clc
+	adc #8
+	sta oamSprites + 8, x
+	sta oamSprites + 12, x
+
 .testCodeNext
 
-	inx
-	inx
-	inx
-	inx
+	txa
+	clc
+	adc #16
+	tax
 
 	iny
 	cpy #5
@@ -116,6 +110,8 @@
 .nmiInterrupt
 
 	pha					; save register
+
+	lda ppuStatus
 
 	lda #_ppuMaskDisable			; disable rendering
 	sta ppuMask
@@ -1048,7 +1044,7 @@ mpt = mazePaletteTotal
 						; (4)enable spites, (3)enable background, (2)show sprites in leftmost 8 pixels of screen
 						; (1)show background in leftmost 8 pixels of screen, (0)disable grayscale
 
-	_ppuMaskDisable = %00000000		; (7)no blue emphasis, (6)no green empasis, (5)no red emphasis
+	_ppuMaskDisable = %00000110		; (7)no blue emphasis, (6)no green empasis, (5)no red emphasis
 						; (4)disable spites, (3)disable background, (2)show sprites in leftmost 8 pixels of screen
 						; (1)show background in leftmost 8 pixels of screen, (0)disable grayscale
 
@@ -1060,6 +1056,9 @@ mpt = mazePaletteTotal
 
 	lda #_ppuCtrlNmiDisabled		; setup ppu ctrl with nmi disabled
 	sta ppuCtrl
+
+	lda #0					; disable apu
+	sta apuCtrl
 
 	cld					; disable bcd mode (not used on nes but might be needed in an emulator ?)
 
@@ -1081,9 +1080,9 @@ mpt = mazePaletteTotal
 
 .gameIntroScreen
 
+	jsr waitNmi				; wait vblank (rendering disabled)
+
 	jsr testSprites
-
-
 
 	jsr highScoreFirstPlaceUpdate		; copy first place high score from table to lower panel and display it
 
@@ -1116,6 +1115,8 @@ mpt = mazePaletteTotal
 
 ; test code end
 
+	jsr waitNmi				; wait vblank (rendering disabled)
+
 	jsr initGameLevel			; setup game level 1 for normal game or random for demo game
 
 	jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
@@ -1135,6 +1136,8 @@ mpt = mazePaletteTotal
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .gameLevelStart
+
+	jsr waitNmi				; wait vblank (rendering disabled)
 
 	jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
 
@@ -1160,6 +1163,8 @@ mpt = mazePaletteTotal
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .gameLevelContinue
+
+	jsr waitNmi				; wait vblank (rendering disabled)
 
 	jsr drawLowerInfoLives			; update the lives value on screen
 
@@ -1208,13 +1213,18 @@ mpt = mazePaletteTotal
 
 .gameLoop
 
+	lda #>paletteAddr			; prevent palette corruption
+	sta ppuAddr
+	lda #<paletteAddr
+	sta ppuAddr
+
+	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
+	sta ppuCtrl
+
 	lda #<(xscroll)				; set x,y scroll offsets to center the screen
 	sta ppuScroll
 	lda #<(yscroll)
 	sta ppuScroll
-
-	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
-	sta ppuCtrl
 
 	jsr waitNmi				; wait for nmi vblank interrupt
 
@@ -1226,18 +1236,14 @@ mpt = mazePaletteTotal
 
 	jsr objectTimerUpdate			; update object timer, object mode and palette
 
+	jsr enemyTimerUpdate			; update the enemy timer and draw the new timer tile when needed
+
 	lda #_ppuMaskEnable			; enable rendering
 	sta ppuMask
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; now process game logic
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-; test code - keep generating random numbers
-
-	jsr testCode
-
-; test code end
 
 	jsr animationFrameUpdate		; update the sprite animation frame number
 
@@ -1256,10 +1262,8 @@ mpt = mazePaletteTotal
 ;jsr checkLevelEnd			; check if current level has ended
 ;bcs gameLevelStart			; if level has ended then start new level (level was advanced by checkLevelEnd)
 
-;~ jsr redrawSprites			; erase and redraw sprites (below the center line split lines 156-311)
-
-;~ jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
-;~ bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed
+	jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
+	bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed
 
 ;~ jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
 
@@ -1272,15 +1276,19 @@ mpt = mazePaletteTotal
 ;~ jsr checkPauseGame			; if game is paused then skip sprite movement and timer stuff
 ;~ bcs gameLoopWaitIntLower
 
-;~ jsr ladybugUpdate			; update ladybug direction, handle turnstile and object detection
+	jsr ladybugUpdate		; update ladybug direction, handle turnstile and object detection
 
 	jsr moveSprites			; move all sprites, handle enemy collision with skulls and ladybug
+
+; test code - update sprite data
+
+	jsr testCode
+
+; test code end
 
 ;~ jsr processSound			; process sound effects and music
 
 ;~ jsr drawBonusItemCenter			; draw the vegetable/diamond in the center bug box (if enabled)
-
-;~ jsr redrawSprites			; erase and redraw sprites (above the center line split lines 0-155)
 
 ;~ jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
 ;~ bcs gameLevelContinue			; continue current level if ladbug death animation has just completed
@@ -1308,13 +1316,15 @@ mpt = mazePaletteTotal
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr enemyTimerUpdate			; update the enemy timer and draw the new timer tile when needed
-
 	jsr enemyRelease			; release an enemy (if enabled)
 
 	jsr pauseTimersUpdate			; update ladybug and enemy pause timers (also handles erasure of object score and bonus item score)
 
-	jsr readJoypad
+; test code - currently readJoypad is constantly pressing right so I have disabled the call
+
+;	jsr readJoypad
+
+; test code end
 
 	jmp gameLoop				; loop back to game main loop
 
@@ -1848,7 +1858,7 @@ mpt = mazePaletteTotal
 	jsr offsetDrawMapTileAddr		; adjust mapTileAddress to be location underneath sprite center
 
 	lda #mapTileBlankObj			; and erase skull from screen
-	jsr drawMapTile
+;	jsr drawMapTile
 
 	lda #sfxSkull				; play skull sound
 	jsr playSound
@@ -2416,10 +2426,10 @@ mpt = mazePaletteTotal
 .instructionsHeartsLoop
 
 	lda #mapTileBlueHeart			; draw blue heart
-	jsr drawMapTile
+;	jsr drawMapTile
 
 	lda #column				; advance 1 column
-	jsr drawMapTileAddrAdvance
+;	jsr drawMapTileAddrAdvance
 
 	dex
 	bne instructionsHeartsLoop
@@ -2443,12 +2453,12 @@ mpt = mazePaletteTotal
 
 	bmi instructionsLettersAddrAdjust	; if its an object tile then draw it, if its a -1 then do nothing
 
-	jsr drawMapTile
+;	jsr drawMapTile
 
 .instructionsLettersAddrAdjust
 
 	lda #column				; advance 1 column
-	jsr drawMapTileAddrAdvance
+;	jsr drawMapTileAddrAdvance
 
 	inx					; move to next entry in table
 
@@ -2556,8 +2566,6 @@ mpt = mazePaletteTotal
 
 	jsr animateLadybug			; update ladybug direction and frame counter
 
-	jsr redrawSprites			; draw ladybug and enemy sprites
-
 	jsr moveSprites				; move ladybug sprite
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -2567,8 +2575,6 @@ mpt = mazePaletteTotal
 	jsr waitNmi				; wait for nmi vblank interrupt
 
 	jsr processSound			; process sound effects and music
-
-	jsr redrawSprites			; draw ladybug and enemy sprites
 
 	jsr animationFrameUpdate		; update the animtion frame number
 
@@ -2635,7 +2641,7 @@ mpt = mazePaletteTotal
 	sta ladybugDeathAnimationIndex		; initialize death animation index = 0 for 2nd part
 
 	lda spritesDir + 0
-	and #spriteBlanking eor 255
+	and #<not(spriteBlanking)
 	sta spritesDir + 0
 
 	jmp ladybugDeathAnimationCheckMusic
@@ -2666,73 +2672,16 @@ mpt = mazePaletteTotal
 
 .ladybugDeathAnimationDrawAngel
 
-	lda spritesY + 0			; check if we're in the correct screen half to draw sprite
-	cmp #upperLowerThreshold
-	ror a					; I very rarely write strange code but this bit is a little strange
-	eor screenHalf
-	bpl ladybugDeathAnimationCheckMusic
+; test code death animation skip
 
-	lda spritesX + 0			; copy ladybug xy position for address conversion and angel sprite drawing
-	sta spriteToAddrX
-	sta drawSpriteX
-	lda spritesY + 0
-	sta spriteToAddrY
-	sta drawSpriteY
+	jmp ladybugDeathAnimationCheckMusic
 
-	jsr spriteToAddr			; convert xy to tile map address and screen tile address
+; test code end
 
-;-------------------------------------------------------------------------------------------------------------------------------
 
-	ldy #0					; redraw 3x3 tiles around ladybug
-	ldx #3
 
-.ladybugDeathAnimationDrawTiles
-
-	lda (tileMapAddr), y
-	jsr drawMapTile
-	iny
-	lda (tileMapAddr), y
-	jsr drawMapTile
-	iny
-	lda (tileMapAddr), y
-	jsr drawMapTile
-	tya
-	clc
-	adc #23 - 2
-	tay
-
-	lda #lo(chrRow - 3 * chrColumn)		; move to next row
-	clc
-;~ adc drawMapTileAddr
-;~ sta drawMapTileAddr
-	lda #hi(chrRow - 3 * chrColumn)
-;~ adc drawMapTileAddr + 1
-;~ sta drawMapTileAddr + 1
-
-	dex
-	bne ladybugDeathAnimationDrawTiles
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-; todo
-;	lda spriteImgTable + 9			; setup angel sprite image and position
-	sta drawSpriteImg
-	lda spritesX + 0
-	sta drawSpriteX
-	lda spritesY + 0
-	sta drawSpriteY
-
-	lda pauseLadybug			; animate angel wings
-	and #4
-	bne ladybugDeathAnimationDrawAngelSprite
-
-	inc drawSpriteImg
-
-.ladybugDeathAnimationDrawAngelSprite
-
-	jsr drawSprite				; draw angel sprite
-
-;-------------------------------------------------------------------------------------------------------------------------------
+	lda spriteImgTable + 9			; setup angel sprite image and position
+	sta spritesImg + 0
 
 	lda pauseLadybug			; if its time to move
 	cmp #256 - ladybugDeathFlashTime - ladybugDeathWaitTime
@@ -3129,8 +3078,6 @@ mpt = mazePaletteTotal
 
 	jsr animateLadybug			; update ladybug direction and frame counter
 
-	jsr redrawSprites			; draw sprites
-
 	jsr moveSprites				; move sprites
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -3140,8 +3087,6 @@ mpt = mazePaletteTotal
 	jsr waitNmi				; wait for nmi vblank interrupt
 
 	jsr processSound			; process sound effects and music
-
-	jsr redrawSprites			; draw sprites
 
 	jsr animationFrameUpdate		; update the animtion frame number
 
@@ -4152,13 +4097,9 @@ mpt = mazePaletteTotal
 
 	jsr moveSprites				; move ladybug
 
-	jsr redrawSprites			; draw ladybug
-
 	jsr waitNmi				; wait for nmi vblank interrupt
 
 	jsr processSound			; process sound effects and music
-
-	jsr redrawSprites			; draw ladybug
 
 	jsr animationFrameUpdate		; update the animation frame number
 
@@ -5118,251 +5059,6 @@ mpt = mazePaletteTotal
 
 
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; redrawSprites					process sprite list for upper or lower area, for each sprite in the list
-;						erase sprite
-;						redraw background tile at tail end of sprite
-;						redraw sprite
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed
-;			Y			destroyed
-;-------------------------------------------------------------------------------------------------------------------------------
-
-						; lines 0-91 upper, lines 92-183 lower (visible display area for screen middle section)
-						; actual raster lines upper = 64-155, lower = 156-247
-
-						; sprite vertical switching point for upper/lower half
-upperLowerThreshold	= 92 - (spriteTileHeight / 2)
-
-spritesPerFrame		= 3			; maximum number of sprites in each half of the screen that can be safely
-						; erased and drawn without tearing
-						; if there are more than this to be redrawn then they will be processed next frame (auto frame-skip)
-;-------------------------------------------------------------------------------------------------------------------------------
-; setup maximum number of sprites and choose upper or lower half
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.redrawSprites
-
-	lda #spritesTotal - 1			; set length of sprites list to parse (start with enemies)
-	sta redrawSpritesCount
-
-	lda #spritesPerFrame			; maximum number of sprites to process within 1 frame before using frame skip
-	sta redrawSpritesMax
-
-	lda screenHalf				; check for upper/lower half
-	bmi redrawSpritesUpper
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; set threshold and index for lower half
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
-.redrawSpritesLower
-
-;	lda #opcodeBCC				; BCC instruction for lower threshold test
-	sta redrawSpritesEraseThreshold
-	sta redrawSpritesDrawThreshold
-
-;	lda #redrawSpritesIndexLower		; use the lower index pointer
-	sta redrawSpritesErase + 1
-	sta redrawSpritesUpdateIndex + 1
-
-	bne redrawSpritesLadybug		; (bne used as branch always)
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; set threshold and index for upper half
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.redrawSpritesUpper
-
-;	lda #opcodeBCS				; BCS instruction for upper threshold test
-	sta redrawSpritesEraseThreshold
-	sta redrawSpritesDrawThreshold
-
-;lda #redrawSpritesIndexUpper		; use the upper index pointer
-	sta redrawSpritesErase + 1
-	sta redrawSpritesUpdateIndex + 1
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; process ladybug first so that the sprite is always drawn at 50Hz without frame skip
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.redrawSpritesLadybug
-
-	ldx #0					; set index for sprite 0 (ladybug)
-	beq redrawSpritesEraseLoop
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; process enemy sprites (auto frame skip active)
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.redrawSpritesErase
-
-; ------------------------------------------------------------------------------------------------------------------------------
-; the following address is modified to point to either the upper or lower sprite index
-; ------------------------------------------------------------------------------------------------------------------------------
-
-;	ldx dummy8				; get sprite index so we can continue (address previously setup)
-
-.redrawSpritesEraseLoop				; repeat
-
-	lda spritesEraseY, x			; compare sprite y coordinate with upper/lower threshold
-	cmp #upperLowerThreshold
-
-.redrawSpritesEraseThreshold
-
-; ------------------------------------------------------------------------------------------------------------------------------
-; the following BNE instruction is overwritten by redrawSpritesLower/redrawSpritesUpper (see above) and replaced with
-; BCC for threshold test (sprite y < upperlower threshold)
-; or
-; BCS for threshold test (sprite y >= upperlower threshold)
-; ------------------------------------------------------------------------------------------------------------------------------
-
-	bne redrawSpritesDraw			; if sprite is within the current half
-						; (bne instruction replaced by bcc or bcs from above code)
-
-	lda spritesErased, x			; and if sprite needs to be erased
-	bne redrawSpritesDraw
-
-.redrawSpritesEraseSprite
-
-	jsr eraseSprite				; erase sprite and redraw background tile at tail end of sprite
-
-	lda #&ff				; mark sprite as erased
-	sta spritesErased, x
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; draw a sprite
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.redrawSpritesDraw
-
-	lda spritesDir, x			; if sprite is blanked then skip drawing it and go on to the next sprite
-	and #spriteBlanking
-	bne redrawSpritesNext
-
-	lda spritesY, x				; compare sprite y coordinate with upper/lower threshold
-	cmp #upperLowerThreshold
-
-.redrawSpritesDrawThreshold
-
-; ------------------------------------------------------------------------------------------------------------------------------
-; the following BNE instruction is overwritten by redrawSpritesLower/redrawSpritesUpper (see above) and replaced with
-; BCC for threshold test (sprite y < upperlower threshold)
-; or
-; BCS for threshold test (sprite y >= upperlower threshold)
-; ------------------------------------------------------------------------------------------------------------------------------
-
-	bne redrawSpritesNext			; if sprite is within the current half
-						; (bne instruction replaced by bcc or bcs from above code)
-
-	lda spritesErased, x			; if theres still a pending erase caused by the sprite crossing upper/lower boundary
-	beq redrawSpritesEraseSprite		; then we must ignore boundary and do an emergency erase otherwise part of
-						; the sprite will be left on screen just below the upper/lower boundary crossing
-
-	lda spritesX, x				; store sprite x for drawing (now) and erasing
-	sta drawSpriteX
-	sta spritesEraseX, x
-
-	lda spritesY, x				; store sprite y for drawing (now) and erasing
-	sta drawSpriteY
-	sta spritesEraseY, x
-
-	lda #0					; enable erasure for later
-	sta spritesErased, x
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; calculate animation img offset
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	lda spritesImgFrame			; get current animation frame number, add to sprite img value and draw
-	cmp #3					; unless its animation frame 3, use frame 1 instead. gives the sequence 0 1 2 1
-	bne redrawSpritesAnimation
-	lda #1
-
-.redrawSpritesAnimation
-
-	clc					; add animation offset to spriteImg
-	adc spritesImg, x
-	sta drawSpriteImg			; store sprite image number
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; calculate direction img offset
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.redrawSpritesDirection
-
-	lda spritesDir, x			; get sprite direction
-
-	sta spritesEraseDir, x			; save direction for later erasure
-
-						; keep just the direction bits
-	and #moveUp or moveDown or moveLeft or moveRight
-	tay
-
-	lda redrawSpritesImgDir, y		; get img offset for direction
-
-	bpl redrawSpritesDirOffset		; if negative
-
-;~ jsr drawSpriteFlipped			; then draw vertically flipped sprite
-	jmp redrawSpritesDrawn
-
-.redrawSpritesDirOffset
-
-	clc					; else add img offset to drawSpriteImg
-	adc drawSpriteImg
-	sta drawSpriteImg
-	jsr drawSprite				; draw the sprite
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; sprite has been drawn so reduce counter by 1
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.redrawSpritesDrawn
-
-	dec redrawSpritesMax			; reduce the drawn sprites counter by 1
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; if we just processed ladybug then jump back and start processing enemies else continue processing enemies
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.redrawSpritesNext
-
-	cpx #0					; if we just processed ladybug
-	beq redrawSpritesErase			; then loop back and start processing enemies
-
-	dex					; else point index to next enemy sprite
-
-	bne redrawSpritesCheckDrawn		; if index has past the end of the enemy sprite list
-	ldx #spritesTotal - 1			; then index = spritesTotal - 1 (wrap around the sprite buffer)
-
-.redrawSpritesCheckDrawn
-
-	lda redrawSpritesMax			; if max sprites drawn then return saving current index so that the remaining sprites
-	beq redrawSpritesUpdateIndex		; will be processed next frame (frameskip)
-
-.redrawSpritesCheckDone
-
-	dec redrawSpritesCount			; until all sprites processed
-	bne redrawSpritesEraseLoop
-
-.redrawSpritesUpdateIndex
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; following instruction address replaced with lower/upper index address
-;-------------------------------------------------------------------------------------------------------------------------------
-
-;	stx dummy8				; save current sprite index for continuation next frame
-
-	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
 ; ladybug animation tables
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -5374,8 +5070,6 @@ spritesPerFrame		= 3			; maximum number of sprites in each half of the screen th
 	equb 0
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .animateLadybugBonusSpecialTable
 
@@ -5392,8 +5086,6 @@ ladybugBonusY		= 11
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .animateLadybugBonusExtraTable
 
 ;ladybugBonusX		= 168			; starting position (already defined above)
@@ -5409,8 +5101,6 @@ ladybugBonusY		= 11
 	equb 0
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .animateLadybugBonusDiamondTable
 
@@ -5429,8 +5119,6 @@ ladybugBonusY		= 11
 	equb 0
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .animateLadybugNameRegTable
 
@@ -5477,8 +5165,6 @@ ladybugHighScoreY	= 69
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .animateLadybugMainMenuTable
 
 ladybugMainMenuX	= 165			; starting position
@@ -5496,8 +5182,6 @@ ladybugMainMenuY	= 89
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 .animateLadybugInstructionsTable
 
 ladybugInstructionsX	= 96			; starting position
@@ -5512,8 +5196,6 @@ ladybugInstructionsY	= 141
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
-
 animateLadybugEntry		= 0		; entry animation index
 animateLadybugBonusSpecial	= 1		; special bonus animation index
 animateLadybugBonusExtra	= 2		; extra bonus animation index
@@ -5523,8 +5205,6 @@ animateLadybugMainMenu		= 5		; main menu animation index
 animateLadybugInstructions	= 6		; instructions animation index
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
 
 .animateLadybugInitTable
 
@@ -6226,11 +5906,20 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	jsr spriteToAddr			; convert ladybug xy to tileMapAddr and drawTileAddr
 
-	jsr checkForObject			; check for object under ladybug (dot/heart/letter/skull) and do required action (multiplier/highlight/points/death)
+	jsr checkForObject			; check for object under ladybug (dot/heart/letter/skull) and do required action
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; check inputs and store selected directions
 ;-------------------------------------------------------------------------------------------------------------------------------
+
+;	joyBtnA			= %10000000
+;	joyBtnB			= %01000000
+;	joySelect		= %00100000
+;	joyStart		= %00010000
+;	joyUp			= %00001000
+;	joyDown			= %00000100
+;	joyLeft			= %00000010
+;	joyRight		= %00000001
 
 .ladybugUpdateInput
 
@@ -6238,9 +5927,24 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.ladybugUpdateInputStart
+.ladybugUpdateInputRight
 
-	lsr playerInput				; discard start/fire input
+	lsr playerInput				; get right input
+
+	bcc ladybugUpdateInputLeft		; if right was requested
+
+	ldx #moveRight				; set direction right
+
+	lda ladybugUpdateGridY			; if ladybug y is on exact grid (right direction allowed) then
+	bne ladybugUpdateInputRightAlign
+
+	stx ladybugUpdateNewDirX		; set new x direction to right
+	beq ladybugUpdateCheckGrid		; go check for grid alignment
+
+.ladybugUpdateInputRightAlign
+
+	lda ladybugUpdateOldDir			; else use old direction to align ladybug with grid
+	sta ladybugUpdateNewDirY
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -6290,7 +5994,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	lsr playerInput				; get up input
 
-	bcc ladybugUpdateInputRight		; if up was requested then
+	bcc ladybugUpdateCheckGrid		; if up was requested then
 
 	ldx #moveUp				; set direction up
 
@@ -6304,27 +6008,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	lda ladybugUpdateOldDir			; else use old direction to align ladybug with grid
 	sta ladybugUpdateNewDirX
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.ladybugUpdateInputRight
-
-	lsr playerInput				; get right input
-
-	bcc ladybugUpdateCheckGrid		; if right was requested
-
-	ldx #moveRight				; set direction right
-
-	lda ladybugUpdateGridY			; if ladybug y is on exact grid (right direction allowed) then
-	bne ladybugUpdateInputRightAlign
-
-	stx ladybugUpdateNewDirX		; set new x direction to right
-	beq ladybugUpdateCheckGrid		; go check for grid alignment
-
-.ladybugUpdateInputRightAlign
-
-	lda ladybugUpdateOldDir			; else use old direction to align ladybug with grid
-	sta ladybugUpdateNewDirY
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; check if ladybug is off or on grid
@@ -6662,7 +6345,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; spriteToAddr					convert spriteX + offset, spriteY + offset to tileMapAddr and drawTileAddr
+; spriteToMap					convert spriteX + offset, spriteY + offset to tileMapAddr
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	spriteToAddrX		sprite x position
 ;			spriteToAddrY		sprite y position
@@ -6673,14 +6356,9 @@ animateLadybugInstructions	= 6		; instructions animation index
 ;			X			preserved
 ;			Y			preserved
 ;-------------------------------------------------------------------------------------------------------------------------------
-
 spriteToAddrOffset	= 4			; correction factor for center of tile
 						; ( tiles are internally 8x8 pixels so offset of 4 puts it at the center)
-
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-
-
 .spriteToAddr
 
 	stx spriteToAddrSaveX			; preserve registers
@@ -6711,14 +6389,6 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 	lda tileMapRowHi, y
 	adc #0
 	sta tileMapAddr + 1
-
-	clc					; convert raw grid coordinates to screen address (drawMapTile)
-	lda screenColumnLo, x
-	adc screenRowLo, y
-;~ sta drawMapTileAddr
-	lda screenColumnHi, x
-	adc screenRowHi, y
-;~ sta drawMapTileAddr + 1
 
 	ldy spriteToAddrSaveY			; restore registers
 	ldx spriteToAddrSaveX
@@ -7122,7 +6792,7 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 
 .spriteImgTable
 
-	for n, 0, 8				; img index for base sprite of ladybug and 8 enemies
+	for n, 0, 9				; img index for base sprite of ladybug, 8 enemies and the angel
 	equb n * 4 + imgLadybugEnemies
 	next
 

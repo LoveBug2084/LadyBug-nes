@@ -103,10 +103,10 @@
 ; object positions
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	ladybugEntryX		= 0		; starting position
-	ladybugEntryY		= 24 * 8
+	ladybugEntryX		= 1 * 8		; ladybug walk on entry starting position
+	ladybugEntryY		= 21 * 8
 
-	ladybugStartX		= 11 * 8	; sprite coordinates for ladybug starting position
+	ladybugStartX		= 11 * 8	; ladybug in maze starting position
 	ladybugStartY		= 17 * 8
 
 	lowerDiamondX		= 20		; sprite coordinates for diamond available indicator
