@@ -26,8 +26,6 @@
 	lda #255				; then place it off screen
 	sta oamSprites + 0, x
 	sta oamSprites + 4, x
-	sta oamSprites + 8, x
-	sta oamSprites + 12, x
 	jmp testCodeNext
 
 .testCodeSprite
@@ -39,48 +37,34 @@
 	asl a
 	asl a
 
-	sta oamSprites + 1, x			; store tile, tile+1, tile+2, tile+3
+	sta oamSprites + 1, x			; store tile, tile+2
 	clc
-	adc #1
+	adc #2
 	sta oamSprites + 5, x
-	clc
-	adc #1
-	sta oamSprites + 9, x
-	clc
-	adc #1
-	sta oamSprites + 13, x
 
 	lda #0					; set attribute to 0
 	sta oamSprites + 2, x
 	sta oamSprites + 6, x
-	sta oamSprites + 10, x
-	sta oamSprites + 14, x
 
 	lda spritesX, y				; copy sprite x to oam
 	sec
 	sbc #<(xscroll + 4)
 	sta oamSprites + 3, x
-	sta oamSprites + 11, x
 	clc
 	adc #8
 	sta oamSprites + 7, x
-	sta oamSprites + 15, x
 
 	lda spritesY, y				; copy sprite y to oam
 	clc
 	adc #<(yscroll + 12 - 1)
 	sta oamSprites + 0, x
 	sta oamSprites + 4, x
-	clc
-	adc #8
-	sta oamSprites + 8, x
-	sta oamSprites + 12, x
 
 .testCodeNext
 
 	txa
 	clc
-	adc #16
+	adc #8
 	tax
 
 	iny
@@ -1034,7 +1018,7 @@ mpt = mazePaletteTotal
 
 
 
-	_ppuCtrlNmiDisabled = %00010000		; (7)disable nmi, (6)slave mode, (5)8x8 sprite mode, (4)background pattern table 1
+	_ppuCtrlNmiDisabled = %00110000		; (7)disable nmi, (6)slave mode, (5)8x16 sprite mode, (4)background pattern table 1
 						; (3)sprite pattern table 0, (2)vram address mode (+1), (10)base nametable ($2000)
 
 	_ppuCtrlNmiEnabled = _ppuCtrlNmiDisabled or %10000000
@@ -1081,8 +1065,6 @@ mpt = mazePaletteTotal
 .gameIntroScreen
 
 	jsr waitNmi				; wait vblank (rendering disabled)
-
-	jsr testSprites
 
 	jsr highScoreFirstPlaceUpdate		; copy first place high score from table to lower panel and display it
 

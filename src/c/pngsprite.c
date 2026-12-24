@@ -53,8 +53,8 @@ void process_chunk(unsigned int *rawBuffer, int width, int chunk_y, int counter,
 		{
 			int tileCoords[4][2] = {
 				{colPair * chr,         tileRowPair},
-				{(colPair + 1) * chr,   tileRowPair},
 				{colPair * chr,         tileRowPair + chr},
+				{(colPair + 1) * chr,   tileRowPair},
 				{(colPair + 1) * chr,   tileRowPair + chr}
 			};
 
