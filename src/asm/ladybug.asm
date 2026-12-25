@@ -424,6 +424,8 @@
 ; update ppu and screen contents during vlank period (only about 20 raster lines are available for this)
 ;-------------------------------------------------------------------------------------------------------------------------------
 
+	jsr eraseObject				; remove object from screen
+
 	jsr objectPalette			; update the object palette color
 
 	jsr skullColorUpdate			; update the skull palette color
@@ -998,7 +1000,15 @@
 
 .moveSpritesKillEnemy
 
-	jsr eraseObject				; erase object from map and screen
+	lda #mapTileBlank			; erase object from map
+	sta (tileMapAddr), y
+
+; todo - this could be an issue if ladybug wants to erase an object on the same frame
+
+	lda screenTileAddr + 0			; setup screen address for erase object
+	sta vblankObjectAddr + 0
+	lda screenTileAddr + 1
+	sta vblankObjectAddr + 1
 
 	lda #sfxSkull				; play skull sound
 	jsr playSound
@@ -4476,19 +4486,25 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; eraseObject					remove object from the map and from the screen
+; eraseObject					if required remove object from the screen
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .eraseObject
 
-	lda screenTileAddr + 1			; erase skull from screen
+	lda vblankObjectAddr + 1			; if required
+	bmi eraseObjectExit
+
+	sta ppuAddr				; set screen address for object location
+	lda vblankObjectAddr + 0
 	sta ppuAddr
-	lda screenTileAddr + 0
-	sta ppuAddr
-	lda #mapTileBlank
+
+	lda #mapTileBlank			; replace tile with blank
 	sta ppuData
 
-	sta (tileMapAddr), y			; erase object from map
+	lda #&ff				; clear flag
+	sta vblankObjectAddr + 1
+
+.eraseObjectExit
 
 	rts
 
@@ -4613,7 +4629,15 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .checkForObjectDot
 
-	jsr eraseObject				; erase object from map and screen
+	lda #mapTileBlank			; erase object from map
+	sta (tileMapAddr), y
+
+; todo - this could be an issue if ladybug wants to erase an object on the same frame
+
+	lda screenTileAddr + 0			; setup screen address for erase object
+	sta vblankObjectAddr + 0
+	lda screenTileAddr + 1
+	sta vblankObjectAddr + 1
 
 	dec levelEdibles			; dec edibles
 
@@ -4634,7 +4658,15 @@ animateLadybugInstructions	= 6		; instructions animation index
 	lda shield				; if we are vulnerable (skull shield = 0)
 	bne checkForObjectTileExit
 
-	jsr eraseObject				; erase object from map and screen
+	lda #mapTileBlank			; erase object from map
+	sta (tileMapAddr), y
+
+; todo - this could be an issue if ladybug wants to erase an object on the same frame
+
+	lda screenTileAddr + 0			; setup screen address for erase object
+	sta vblankObjectAddr + 0
+	lda screenTileAddr + 1
+	sta vblankObjectAddr + 1
 
 	jmp ladybugKill				; kill ladybug and exit
 
@@ -4646,7 +4678,15 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .checkForObjectHeart
 
-	jsr eraseObject				; erase object from map and screen
+	lda #mapTileBlank			; erase object from map
+	sta (tileMapAddr), y
+
+; todo - this could be an issue if ladybug wants to erase an object on the same frame
+
+	lda screenTileAddr + 0			; setup screen address for erase object
+	sta vblankObjectAddr + 0
+	lda screenTileAddr + 1
+	sta vblankObjectAddr + 1
 
 	dec levelEdibles			; dec edibles
 
@@ -4728,7 +4768,15 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	pha					; save letter on stack
 
-	jsr eraseObject				; erase object from map and screen
+	lda #mapTileBlank			; erase object from map
+	sta (tileMapAddr), y
+
+; todo - this could be an issue if ladybug wants to erase an object on the same frame
+
+	lda screenTileAddr + 0			; setup screen address for erase object
+	sta vblankObjectAddr + 0
+	lda screenTileAddr + 1
+	sta vblankObjectAddr + 1
 
 	dec levelEdibles			; dec edibles
 
