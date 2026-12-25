@@ -10,79 +10,11 @@
 	print "----------------------------------------------------"
 	print
 
-; test code - copy sprites
-
-.testCode
-
-	ldy #0					; sprites index
-	ldx #0					; oam index
-
-.testCodeLoop
-
-	lda spritesDir, y			; if sprite is blanked
-	and #spriteBlanking
-	beq testCodeSprite
-
-	lda #255				; then place it off screen
-	sta oamSprites + 0, x
-	sta oamSprites + 4, x
-	jmp testCodeNext
-
-.testCodeSprite
-
-	lda spritesDir, y			; sprite tile = ((spritesDir and &3) + spritesImg) * 4
-	and #%11
-	clc
-	adc spritesImg, y
-	asl a
-	asl a
-
-	sta oamSprites + 1, x			; store tile, tile+2
-	clc
-	adc #2
-	sta oamSprites + 5, x
-
-	lda #0					; set attribute to 0
-	sta oamSprites + 2, x
-	sta oamSprites + 6, x
-
-	lda spritesX, y				; copy sprite x to oam
-	sec
-	sbc #<(xscroll + 4)
-	sta oamSprites + 3, x
-	clc
-	adc #8
-	sta oamSprites + 7, x
-
-	lda spritesY, y				; copy sprite y to oam
-	clc
-	adc #<(yscroll + 12 - 1)
-	sta oamSprites + 0, x
-	sta oamSprites + 4, x
-
-.testCodeNext
-
-	txa
-	clc
-	adc #8
-	tax
-
-	iny
-	cpy #5
-	bne testCodeLoop
-
-	rts
-
-
-; test code end
-
-
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; nmi interrupt					handle vblank
 ;						bump counters
 ;-------------------------------------------------------------------------------------------------------------------------------
-; exit;			P			preserved
+; exit			P			preserved
 ;			A			preserved
 ;			X			preserved
 ;			Y			preserved
@@ -95,7 +27,7 @@
 
 	pha					; save register
 
-	lda ppuStatus
+	lda ppuStatus				; do we really need this ? check online
 
 	lda #_ppuMaskDisable			; disable rendering
 	sta ppuMask
@@ -126,801 +58,6 @@
 
 	pla					; restore A
 	rti					; return to main program
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; objectTimerUpdate				update object timer (25Hz)
-;						handle change object mode and palette color when needed
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			preserved
-;			Y			preserved
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.objectTimerUpdatePalette			; palette colors for letters and hearts
-
-	equb &21				; cyan-blue
-	equb &16				; red
-	equb &39				; light-yellow
-
-.objectTimerUpdateDuration			; duration of the colors for letters and hearts
-
-	equb objectModeBlueTime
-	equb objectModeRedTime
-	equb objectModeYellowTime
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; decrement timer and if = 0 then change object mode/object color and reset timer for new mode
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.objectTimerUpdate
-
-	lda vsyncCounter			; if vsync counter and 1 = 0 (25Hz)
-	and #1
-	bne objectTimerUpdateExit
-
-	dec objectModeTimer			; then objectModeTimer -= 1
-	bne objectTimerUpdateExit		; if objectModeTimer = 0
-
-	stx objectTimerUpdateSaveX		; save register
-
-	ldx objectMode				; get current objectMode
-
-	inx					; add 1
-	cpx #objectModeYellow + 1		; if objectMode > objectModeYellow then objectMode = objectModeblue
-	bne objectTimerUpdateColor
-	ldx #objectModeBlue
-
-.objectTimerUpdateColor
-
-	stx objectMode				; update new objectMode
-
-	lda #>(paletteAddr + 5)
-	sta ppuAddr
-	lda #<(paletteAddr + 5)
-	sta ppuAddr
-
-	lda objectTimerUpdatePalette, x		; update new object color palette
-	sta ppuData
-
-	lda objectTimerUpdateDuration, x	; set objectModeTimer for new mode duration
-	sta objectModeTimer
-
-	ldx objectTimerUpdateSaveX		; restore register
-
-.objectTimerUpdateExit
-
-	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; chooseLetters					choose 3 random letters, make sure there are no duplicates
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			preserved
-;			Y			preserved
-;			levelLetters + 0	random letter tile id
-;			levelLetters + 1	random letter tile id
-;			levelLetters + 2	random letter tile id
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.chooseLetters
-
-	jsr chooseLetterRandom			; pick 1st random letter
-	sta levelLetters + 0			; and store it in 1st
-
-.chooseLetters2nd
-
-	jsr chooseLetterRandom			; pick 2nd random letter
-
-	cmp levelLetters + 0			; if its the same as 1st then try again
-	beq chooseLetters2nd
-
-	sta levelLetters + 1			; else store it in 2nd
-
-.chooseLetters3rd
-
-	jsr chooseLetterRandom			; pick 3rd random letter
-
-	cmp levelLetters + 0			; if its the same as 1st then try again
-	beq chooseLetters3rd
-
-	cmp levelLetters + 1			; if its the same as 2nd then try again
-	beq chooseLetters3rd
-
-	sta levelLetters + 2			; else store it in 3rd
-
-	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; chooseLetterRandom				pick a random number (0-9) and return with one of the 10 letter tile id's in A
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			random letter tile id
-;			X			preserved
-;			Y			preserved
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.chooseLetterRandom
-
-	jsr random				; pick a random number 0-15
-	and #15
-	cmp #10					; if its >= 10 then pick another
-	bcs chooseLetterRandom
-			 			; (carry is clear here so no need for clc)
-	adc #objectTileIndex			; add object tile index for letters
-
-	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; enemyTimerUpdate				update the enemy timer, draw timer tile when needed
-;						handle setting of the enemy release and zero crossing flags
-;						also the enemy release warning sound
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed (call to drawTimerTile)
-;			Y			destroyed (call to drawTimerTile)
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.enemyTimerUpdate
-
-	lda pauseEnemy				; if enemy movement is paused then return
-	bne enemyTimerUpdateExit
-
-	dec enemyTimerSpeedCounter		; bump enemy timer speed counter
-	bne enemyTimerUpdateExit		; exit if not zero
-
-	lda enemyTimerSpeed			; reset the enemy timer speed counter
-	sta enemyTimerSpeedCounter
-
-	jsr drawTimerTile			; change enemy timer tile color
-
-	inc enemyTimer				; bump enemy timer position
-
-	lda enemyTimer				; if enemyTimer >= enemyTimerMax + 1
-	cmp #enemyTimerMax + 1
-	bcc enemyTimerUpdateSound
-
-	lda #0					; then reset enemy timer back to 0
-	sta enemyTimer
-
-	lda enemyReleaseEnable			; if enemy release is enabled
-	beq enemyTimerUpdateSound
-	sta enemyTimerZero			; then set enemyTimerZero flag
-
-.enemyTimerUpdateSound
-
-	jsr playSoundTimer			; play timer sound at selected volume
-
-	lda enemyTimer				; if enemyTimer = top left
-	cmp #enemyTimerTopLeft
-	bne enemyTimerUpdateExit
-
-	lda enemiesActive			; if all enemies are not yet active
-	cmp #spritesTotal - 1
-	beq enemyTimerUpdateExit
-
-	lda #sfxEnemyWarning			; then play enemy release warning and set enemy release flag
-	jsr playSound
-
-	lda #&ff
-	sta enemyReleaseEnable
-
-.enemyTimerUpdateExit
-
-	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; initTileMap					copy map maze tiles to tileMap, count the number of dots and store in levelEdibles
-;						place hearts in the map replacing dots
-;						place letters in the map replacing dots
-;						place skulls in map replacing dots
-;						skulls are not edible so decrease levelEdibles by the number of skulls (in placeTileMapSkulls)
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed
-;			Y			destroyed
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.initTileMapMazeTable
-
-	equw map1, map2, map3			; address locations of the three maze maps
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.initTileMap
-
-	lda #0					; initialize edibles to 0
-	sta levelEdibles
-
-	lda mazeMap				; get maze map number (0 to 5)
-	and #%0110				; remove bit 0 so that 0,1,2,3,4,5 becomes 0,0,2,2,4,4 (index into the 3 word maze list above)
-
-	tay					; set start address of maze data using masked map number as index
-	lda initTileMapMazeTable + 0, y
-	sta initTileMapRead + 0
-	lda initTileMapMazeTable + 1, y
-	sta initTileMapRead + 1
-
-	lda #<(tileMap + 24)			; set start address of tile map to row 1 column 1 (inside the timer tiles)
-	sta initTileMapWrite + 0
-	lda #>(tileMap + 24)
-	sta initTileMapWrite + 1
-
-	ldx #21 - 1				; 21 rows to copy
-
-.initTileMapRow
-
-	ldy #21 - 1				; 21 columns to copy
-
-.initTileMapColumn
-
-	lda (initTileMapRead), y		; copy tile from map data to tileMap
-	sta (initTileMapWrite), y
-
-	cmp #mapTileDot				; if its a dot
-	bne initTileMapContinue
-
-	inc levelEdibles			; then increment levelEdibles (count the dots)
-
-.initTileMapContinue
-
-	dey					; until all columns done
-	bpl initTileMapColumn
-
-	lda #21					; add 21 to map data address
-	clc
-	adc initTileMapRead + 0
-	sta initTileMapRead + 0
-	lda #0
-	adc initTileMapRead + 1
-	sta initTileMapRead + 1
-
-	lda #23					; add 23 to tileMap address
-	clc
-	adc initTileMapWrite + 0
-	sta initTileMapWrite + 0
-	lda #0
-	adc initTileMapWrite + 1
-	sta initTileMapWrite + 1
-
-	dex					; until all rows done
-	bpl initTileMapRow
-
-	ldx #attrMainGame			; choose attributes for game
-	jsr initAttributes
-
-	jsr placeTileMapHearts			; place 3 hearts at random positions in the tileMap (replacing dots)
-
-	jsr placeTileMapLetters			; place 3 random letters at random positions in the tileMap (replacing dots)
-
-	jmp placeTileMapSkulls			; place the correct number of skulls at random positions in the tileMap (replacing dots) and exit
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; tileMapPalette				setup the palette for the current mazeMap
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed
-;			Y			preserved
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-mazePaletteTotal = 6				; maze palette total = 4 (this really should be a multiple of 3 so it stays in sync with the maps
-mpt = mazePaletteTotal
-
-.mazePaletteTable				; palette 0	palette 1	palette 2	palette 3	palette 4	palette 5
-
-	equb &13, &00, &12, &13, &1b, &05	; dark-purple	grey		blue		dark-purple	dark-green	red
-	equb &25, &11, &15, &1b, &13, &0c	; pink		cyan-blue	red		green		purple		dark-cyan
-	equb &20, &27, &28, &21, &28, &21	; white		orange		orange		cyan-blue	orange		cyan-blue
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.tileMapPalette
-
-	lda #>(paletteAddr + 1)			; set PPU address to background palette 0:1
-	sta ppuAddr
-	lda #<(paletteAddr + 1)
-	sta ppuAddr
-
- 	ldx mazePalette				; x = mazeMapPalette
-
-	lda mazePaletteTable + 0, x		; 0:1 = dot color
-	sta ppuData
-
-	lda mazePaletteTable + mpt, x		; 0:2 = wall color
-	sta ppuData
-
-	lda mazePaletteTable + 2 * mpt, x	; 0:3 = turnstile color
-	sta ppuData
-
-	lda ppuData				; 1:0 skip
-	lda ppuData				; 1:1 skip
-
-	lda mazePaletteTable + mpt, x		; 1:2 = wall color
-	sta ppuData
-
-	lda mazePaletteTable + 2 * mpt, x	; 1:3 = turnstile color
-	sta ppuData
-
-	lda ppuData				; 2:0 skip
-	lda ppuData				; 2:1 skip
-
-	lda mazePaletteTable + mpt, x		; 2:2 = wall color
-	sta ppuData
-
-	lda mazePaletteTable + 2 * mpt, x	; 2:3 = turnstile color
-	sta ppuData
-
-	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; initAttributes				fill the attribute table with selected color set
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	X			index to attribute table
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed
-;			Y			destroyed
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.initAttributesTable
-
-; todo	fill these tables with the correct attributes once the actual game functions are written !
-;	currently attrMainGame is correct
-
-	attrMainGame = 0 * 8
-	equb %11110000, %00000000, %00000000, %00000000, %00000000, %00000000, %00000000, %00001111
-
-	attrMainMenu = 1 * 8
-	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
-
-	attrHighScoreTable = 2 * 8
-	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
-
-	attrIntro = 3 * 8
-	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
-
-	attrBonus = 4 * 8
-	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
-
-	attrGameOver = 5 * 8
-	equb %11110000, %11111111, %11111111, %11111111, %11111111, %11111111, %11111111, %00001111
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.initAttributes
-
-	lda #>attributeAddr			; set ppu address to attribute
-	sta ppuAddr
-	lda #<attributeAddr
-	sta ppuAddr
-
-	ldy #8					; 8 rows to fill
-
-.initAttributesRow
-
-	lda initAttributesTable, x		; fill 8 columns
-	sta ppuData
-	sta ppuData
-	sta ppuData
-	sta ppuData
-	sta ppuData
-	sta ppuData
-	sta ppuData
-	sta ppuData
-
-	inx					; advance to next attribute in table
-
-	dey					; bump row count and loop back until all 8 rows complete
-	bne initAttributesRow
-
-	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; initTimerTiles				fill the outer edges of tileMap with timer tiles and initialize enemyTimer to 0
-;						clear enemy release flag and timer crossed zero flag
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed
-;			Y			destroyed
-;-------------------------------------------------------------------------------------------------------------------------------
-; workspace		tileMapAddr		destroyed
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.initTimerTiles
-
-	lda #mapTileTimerTopLeft + wallSolid	; store top left timer tile in tileMap
-	sta tileMap
-
-	lda #mapTileTimerTopRight + wallSolid	; store top right timer tile in tileMap
-	sta tileMap + 22
-
-	lda #mapTileTimerBottomLeft + wallSolid	; bottom left timer tile in tileMap
-	sta tileMap + 22 * 23
-
-	lda #mapTileTimerBottomRight + wallSolid; bottom right timer tile in tilemap
-	sta tileMap + 22 * 23 + 22
-
-	ldx #21					; 21 columns
-
-.initTimerTilesHorizontal			; repeat
-
-	lda #mapTileTimerTop + wallSolid	; store top timer tile in top row of tileMap
-	sta tileMap, x
-
-	lda #mapTileTimerBottom + wallSolid	; store bottom timer tile in bottom row of timeMap
-	sta tileMap + 22 * 23, x
-
-	dex					; next column
-	bne initTimerTilesHorizontal		; until all columns 21-1 are done
-
-	lda #lo(tileMap + 1 * 23)		; start at column 1 row 1 in tileMap
-	sta tileMapAddr
-	lda #hi(tileMap + 1 * 23)
-	sta tileMapAddr + 1
-
-	ldx #21					; 21 rows
-
-.initTimerTilesVertical				; repeat
-
-	lda #mapTileTimerLeft + wallSolid	; store left timer tile in column 0 of tileMap
-	ldy #0
-	sta (tileMapAddr), y
-
-	lda #mapTileTimerRight + wallSolid	; store right timer tile in column 22 of tileMap
-	ldy #22
-	sta (tileMapAddr), y
-
-	clc					; move to next row
-	lda #23
-	adc tileMapAddr
-	sta tileMapAddr
-	bcc initTimerTilesNextRow
-	inc tileMapAddr + 1
-
-.initTimerTilesNextRow
-
-	dex					; until rows 1-21 done
-	bne initTimerTilesVertical
-
-	lda #0
-	sta enemyTimer				; set enemy timer position to 0
-	sta enemyReleaseEnable			; clear enemy release enable
-	sta enemyTimerZero			; clear enemy timer crossed zero flag
-
-	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; tileMapfindDot				find a random tileMap location that contains a dot and isnt near a turnstile
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exits			A			destroyed
-;			X			preserved
-;			Y			destroyed
-;			tileMapAddr		contains the tileMap address of the dot location
-;			tileMapAttr		contains the attribute address of the dot location
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.tileMapFindDotLo				; tileMap row low byte addresses
-
-	for y,0,5
-	equb <(tileMap + y * 4 * 23)
-	next
-
-.tileMapFindDotHi				; tileMap row high byte address
-
-	for y,0,5
-	equb >(tileMap + y * 4 * 23)
-	next
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.tileMapFindDot
-
-	jsr random				; get random value 0-7 for the vertical position
-	and #7
-
-	cmp #6					; if its >= 6 then try again
-	bcs tileMapFindDot
-
-	tay
-
-	lda tileMapFindDotLo, y			; convert to tileMap row address
-	sta tileMapAddr
-	lda tileMapFindDotHi, y
-	sta tileMapAddr + 1
-
-	tya					; convert to attribute row address
-
-	asl a
-	asl a
-	asl a
-
-	clc
-	adc #<(attributeAddr + 8)
-	sta tileMapAttr + 0
-	lda #>(attributeAddr + 8)
-	sta tileMapAttr + 1
-
-.tileMapFindDotX
-
-	jsr random				; get random value 0-7 for the horozintal position
-	and #%00000111
-
-	cmp #6					; if its >= 6 then try again
-	bcs tileMapFindDotX
-
-	tay					; save value
-
-	asl a					; multiply by 4
-	asl a
-
-	adc tileMapAddr				; add to tileMapAddr so that it points to the top left of the 3x3 tile square to investigate
-	sta tileMapAddr
-	bcc tileMapFindDotCheck
-	inc tileMapAddr + 1
-
-.tileMapFindDotCheck
-
-	tya					; add horizontal offset to tileMapAttr address
-	clc
-	adc tileMapAttr
-	sta tileMapAttr
-	lda #0
-	adc tileMapAttr + 1
-	sta tileMapAttr + 1
-
-	ldy #24					; if center tile does not contain a dot then pick another location
-	lda (tileMapAddr), y
-	cmp #mapTileDot
-	bne tileMapFindDot
-
-	ldy #1					; if above center tile contains turnstile then pick another location
-	lda (tileMapAddr), y
-	and #wallSolid
-	eor #wallTurnstile
-	beq tileMapFindDot
-
-	ldy #47					; if below center tile contains turnstile then pick another location
-	lda (tileMapAddr), y
-	and #wallSolid
-	eor #wallTurnstile
-	beq tileMapFindDot
-
-	ldy #23					; if left of center tile contains turnstile then pick another location
-	lda (tileMapAddr), y
-	and #wallSolid
-	eor #wallTurnstile
-	beq tileMapFindDot
-
-	ldy #25					; if right of center tile contains turnstile then pick another location
-	lda (tileMapAddr), y
-	and #wallSolid
-	eor #wallTurnstile
-	beq tileMapFindDot
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	clc					; location found so adjust address to center tile that contained the dot
-	lda #24
-	adc tileMapAddr
-	sta tileMapAddr
-	bcc tileMapFindDotExit
-	inc tileMapAddr + 1
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.tileMapFindDotExit
-
-	rts					; return
-
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; placeAttribute				write the color attribute for the heart/letter/skull
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.placeAttribute
-
-	pha					; save the new attribute
-
-	lda tileMapAttr + 1			; set the attribute address
-	sta ppuAddr
-	lda tileMapAttr
-	sta ppuAddr
-
-	lda ppuData				; dummy read stale ppuData
-
-	lda ppuData				; get the current old attribute and save it
-	sta placeAttributeSave
-
-	lda tileMapAttr + 1			; set the attribute address
-	sta ppuAddr
-	lda tileMapAttr
-	sta ppuAddr
-
-	pla					; get the saved new attribute
-	ora placeAttributeSave			; combine with the saved old attribute
-	sta ppuData				; store the updated attribute
-
-	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; placeTileMapHearts				place 3 hearts at random locations in the map
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed
-;			Y			destroyed
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.placeTileMapHearts
-
-	ldx #3					; 3 hearts
-
-.placeTileMapHeartsLoop				; repeat
-
-	jsr tileMapFindDot			; pick a random tileMap location containing a dot that isnt near a turnstile
-
-	lda #mapTileHeart			; replace the dot with a heart
-	ldy #0
-	sta (tileMapAddr), y
-
-	lda #heartAttr				; set the attribute color for the heart
-	jsr placeAttribute
-
-	dex					; until all hearts placed
-	bne placeTileMapHeartsLoop
-
-.placeTileMapHeartsExit
-
-	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; placeTileMapLetters				place 3 letters at random locations in the map
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed
-;			Y			destroyed
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.placeTileMapLetters
-
-	ldx #3					; 3 letters
-
-.placeTileMapLettersLoop			; repeat
-
-	jsr tileMapFindDot			; pick a random tileMap location containing a dot that isnt near a turnstile
-
-	lda levelLetters - 1, x			; replace dot with a letter from the levelLetters table
-	ldy #0					; use levelLetters - 1 address because x index is 3,2,1 not 2,1,0
-	sta (tileMapAddr), y
-
-	lda #letterAttr				; set the attribute color for the letter
-	jsr placeAttribute
-
-	dex					; until all letters placed
-	bne placeTileMapLettersLoop
-
-.placeTileMapLettersExit
-
-	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; placeTileMapSkulls				place the correct number of skulls for the current level
-;						at random locations in the map
-;						also for each skull placed decrement the edible objects count because we are
-;						replacing an edible dot with an inedible skull
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed
-;			Y			destroyed
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.placeTileMapSkulls
-
-	ldx levelSkulls				; get number of skulls for level
-
-.placeTileMapSkullsLoop				; repeat
-
-	jsr tileMapFindDot			; pick a random tileMap location containing a dot that isnt near a turnstile
-
-	lda #mapTileSkull			; replace dot with a skull
-	ldy #0
-	sta (tileMapAddr), y
-
-	lda #skullAttr				; set the attribute color for the skull
-	jsr placeAttribute
-
-	dec levelEdibles			; decrement number of edible objects
-
-	dex					; until all skulls placed
-	bne placeTileMapSkullsLoop
-
-.placeTileMapSkullsExit
-
-	rts					; return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; initSprites					set all sprites as blanked and not moving
-;						set all sprites as erased
-;						set no active enemies
-;						disable ladybug movement animation
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed
-;			Y			preserved
-;-------------------------------------------------------------------------------------------------------------------------------
-
-
-.initSprites
-
-	ldx #spritesTotal - 1			; total number of sprites to initialize
-
-.initSpritesLoop				; repeat
-
-	lda #spriteBlanking + moveStop		; sprite blanked and not moving
-	sta spritesDir, x
-
-	lda #&ff				; sprite marked as already erased
-	sta spritesErased, x
-
-	dex
-	bpl initSpritesLoop			; until all sprites initialized
-
-	lda #0					; no active enemies yet
-	sta enemiesActive
-
-	sta animateLadybugActive		; disable ladybug movement animation
-
-	rts					; return
 
 
 
@@ -1064,7 +201,7 @@ mpt = mazePaletteTotal
 
 .gameIntroScreen
 
-	jsr waitNmi				; wait vblank (rendering disabled)
+	jsr waitNmi				; wait vblank and disable rendering
 
 	jsr highScoreFirstPlaceUpdate		; copy first place high score from table to lower panel and display it
 
@@ -1097,7 +234,7 @@ mpt = mazePaletteTotal
 
 ; test code end
 
-	jsr waitNmi				; wait vblank (rendering disabled)
+	jsr waitNmi				; wait vblank and disable rendering
 
 	jsr initGameLevel			; setup game level 1 for normal game or random for demo game
 
@@ -1119,7 +256,7 @@ mpt = mazePaletteTotal
 
 .gameLevelStart
 
-	jsr waitNmi				; wait vblank (rendering disabled)
+	jsr waitNmi				; wait vblank and disable rendering
 
 	jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
 
@@ -1136,17 +273,13 @@ mpt = mazePaletteTotal
 	ldx #objectModeRed			; red object mode
 	jsr objectTimerUpdateColor
 
-	lda levelEdibles			; if there are no edible objects (bad maze design)
-	bne gameLevelContinue
-	jmp gameOver				; then end the game
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; continue current level			for start of level and to continue level after ladybug dies
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .gameLevelContinue
 
-	jsr waitNmi				; wait vblank (rendering disabled)
+	jsr waitNmi				; wait vblank and disable rendering
 
 	jsr drawLowerInfoLives			; update the lives value on screen
 
@@ -1208,11 +341,30 @@ mpt = mazePaletteTotal
 	lda #<(yscroll)
 	sta ppuScroll
 
-	jsr waitNmi				; wait for nmi vblank interrupt
+	jsr waitNmi				; wait vblank and disable rendering
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; update ppu and screen contents during vlank period (only about 20 raster lines are available for this)
 ;-------------------------------------------------------------------------------------------------------------------------------
+
+; test code
+
+	;~ lda #>(screenAddr + 64)
+	;~ sta ppuAddr
+	;~ lda #<(screenAddr + 64)
+	;~ sta ppuAddr
+
+	;~ lda screenTileAddr + 1
+	;~ jsr drawHex
+	;~ lda screenTileAddr + 0
+	;~ jsr drawHex
+
+	;~ lda tileMapAddr + 1
+	;~ jsr drawHex
+	;~ lda tileMapAddr + 0
+	;~ jsr drawHex
+
+; test code end
 
 	jsr skullColorUpdate			; update the skull palette color
 
@@ -1220,8 +372,17 @@ mpt = mazePaletteTotal
 
 	jsr enemyTimerUpdate			; update the enemy timer and draw the new timer tile when needed
 
+	jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
+
 	lda #_ppuMaskEnable			; enable rendering
 	sta ppuMask
+
+	jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
+	bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed
+
+	jsr ladybugUpdate		; update ladybug direction, handle turnstile and object detection
+
+	jsr moveSprites			; move all sprites, handle enemy collision with skulls and ladybug
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; now process game logic
@@ -1234,8 +395,6 @@ mpt = mazePaletteTotal
 
 ; test code - disable this for now because it will pause the enemies and the timer
 
-	jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
-
 ; test code end
 
 	;~ jsr checkBonus				; check if special, extra or diamond bonus screens are required
@@ -1243,9 +402,6 @@ mpt = mazePaletteTotal
 
 ;jsr checkLevelEnd			; check if current level has ended
 ;bcs gameLevelStart			; if level has ended then start new level (level was advanced by checkLevelEnd)
-
-	jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
-	bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed
 
 ;~ jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
 
@@ -1258,15 +414,7 @@ mpt = mazePaletteTotal
 ;~ jsr checkPauseGame			; if game is paused then skip sprite movement and timer stuff
 ;~ bcs gameLoopWaitIntLower
 
-	jsr ladybugUpdate		; update ladybug direction, handle turnstile and object detection
-
-	jsr moveSprites			; move all sprites, handle enemy collision with skulls and ladybug
-
-; test code - update sprite data
-
-	jsr testCode
-
-; test code end
+	jsr spritesUpdate		; copy sprite data to oam memory
 
 ;~ jsr processSound			; process sound effects and music
 
@@ -1373,6 +521,8 @@ mpt = mazePaletteTotal
 
 .gameOver
 
+	jsr waitNmi				; wait vblank and disable rendering
+
 	lda demoMode				; if game was a demo then just jump to game intro (dont show game over screen or check high score)
 	bne gameOverExit
 
@@ -1391,9 +541,10 @@ mpt = mazePaletteTotal
 
 .gameOverLoop					; repeat
 
-	jsr waitNmi				; wait for nmi vblank interrupt
+	jsr waitNmi				; wait vblank and disable rendering
 
-	jsr bonusColorUpdate			; update the bonus letters palette colors
+	lda #_ppuMaskEnable			; enable rendering
+	sta ppuMask
 
 	lda pauseCounter			; until pause time expires
 	bne gameOverLoop
@@ -1834,13 +985,7 @@ mpt = mazePaletteTotal
 
 .moveSpritesKillEnemy
 
-	lda #mapTileBlank			; erase skull from map
-	sta (tileMapAddr), y
-
-	jsr offsetDrawMapTileAddr		; adjust mapTileAddress to be location underneath sprite center
-
-	lda #mapTileBlankObj			; and erase skull from screen
-;	jsr drawMapTile
+	jsr eraseObject				; erase object from map and screen
 
 	lda #sfxSkull				; play skull sound
 	jsr playSound
@@ -2542,7 +1687,7 @@ mpt = mazePaletteTotal
 ; wait for timer1 interrupt and process functions
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr waitNmi				; wait for nmi vblank interrupt
+	jsr waitNmi				; wait vblank and disable rendering
 
 	jsr instructionsLadybugAnimation	; do the ladybug walking animation
 
@@ -2554,7 +1699,7 @@ mpt = mazePaletteTotal
 ; wait for vsync interrupt and process functions
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr waitNmi				; wait for nmi vblank interrupt
+	jsr waitNmi				; wait vblank and disable rendering
 
 	jsr processSound			; process sound effects and music
 
@@ -2731,16 +1876,6 @@ mpt = mazePaletteTotal
 ; exit			A			destroyed
 ;			X			destroyed
 ;			Y			destroyed
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.enemySpeedTable
-
-	include "asm/enemySpeedTable.asm"
-
-.enemySkillTable
-
-	include "asm/enemySkillTable.asm"
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .initLevelSettings
@@ -3066,7 +2201,7 @@ mpt = mazePaletteTotal
 ; wait for vsync interrupt and process functions
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr waitNmi				; wait for nmi vblank interrupt
+	jsr waitNmi				; wait vblank and disable rendering
 
 	jsr processSound			; process sound effects and music
 
@@ -4079,7 +3214,7 @@ mpt = mazePaletteTotal
 
 	jsr moveSprites				; move ladybug
 
-	jsr waitNmi				; wait for nmi vblank interrupt
+	jsr waitNmi				; wait vblank and disable rendering
 
 	jsr processSound			; process sound effects and music
 
@@ -4262,10 +3397,10 @@ mpt = mazePaletteTotal
 	sta (highScorePtr), y
 
 	clc					; print blue '-'
-	lda screenColumnLo, y
+	;~ lda screenColumnLo, y
 	adc #lo(screenAddr + 2 + 8 + 11 * chrRow + 6 * chrColumn)
 ;	sta drawChrAddr
-	lda screenColumnHi, y
+	;~ lda screenColumnHi, y
 	adc #Hi(screenAddr + 2 + 8 + 11 * chrRow + 6 * chrColumn)
 ;	sta drawChrAddr + 1
 	lda #pixelsBlue
@@ -4292,10 +3427,10 @@ mpt = mazePaletteTotal
 	sta (highScorePtr), y			; store character in string
 
 	clc					; calculate screen position from text cursor position
-	lda screenColumnLo, y
+	;~ lda screenColumnLo, y
 	adc #lo(screenAddr + 2 + 8 + 11 * chrRow + 6 * chrColumn)
 ;	sta drawChrAddr
-	lda screenColumnHi, y
+	;~ lda screenColumnHi, y
 	adc #Hi(screenAddr + 2 + 8 + 11 * chrRow + 6 * chrColumn)
 ;	sta drawChrAddr + 1
 
@@ -4431,10 +3566,10 @@ mpt = mazePaletteTotal
 	adc #3					; (carry is clear here, no need for clc)
 	tax
 	lda screenRowLo, y
-	adc screenColumnLo, x			; (carry is clear here, no need for clc)
+	;~ adc screenColumnLo, x			; (carry is clear here, no need for clc)
 ;~ sta drawMapTileAddr
 	lda screenRowHi, y
-	adc screenColumnHi, x
+	;~ adc screenColumnHi, x
 ;~ sta drawMapTileAddr + 1
 
 	lda nameRegCursor			; copy new cursor to old
@@ -4653,88 +3788,6 @@ mpt = mazePaletteTotal
 
 	sec					; bonus given so signal end the current level (set carry) and return
 	rts
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; spriteToScreen				convert x y coordinates to screen address
-;						adjust sprite image number for 1 pixel shifted alternate image if x = odd
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	drawSpriteX		sprite x coordinate
-;			drawSpriteY		sprite y coordinate
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			preserved
-;			Y			preserved
-;			drawSpriteScreenAddr	screen address to the nearest row
-;			drawSpriteX		adjusted for offset
-;			drawSpriteY		adjusted for offset
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.spriteToScreen
-
-	stx spriteToScreenSaveX			; save registers
-	sty spriteToScreenSaveY
-
-	lda #0					; zero top bits of offset
-	sta drawSpriteScreenAddr + 1
-
-	lda drawSpriteX				; get X position
-
-	sec					; x offset correction to place sprite center at center of tileMap location
-	sbc #4 - ((16 - ((spriteTileWidth * 4) / 3)) / 2)
-
-	sta drawSpriteX
-
-	asl a					; offset = X position * 2 (x position is scaled down to screen pixels 3/4 or 0.75)
-	rol drawSpriteScreenAddr + 1
-
-	clc					; offset = offset + X position (offset = X position * 3)
-	adc drawSpriteX
-	sta drawSpriteScreenAddr
-	bcc spriteToScreenCheckOdd
-	inc drawSpriteScreenAddr + 1
-
-.spriteToScreenCheckOdd
-
-	and #&04				; if the final screen pixel offset is an odd number
-	beq spriteToScreenTruncateX
-
-	clc					; then we need to draw the alternate sprite thats shifted 1 pixel to the right (spriteID + 3)
-	lda drawSpriteImg
-	adc #3
-	sta drawSpriteImg
-
-.spriteToScreenTruncateX
-
-	lda drawSpriteScreenAddr		; truncate offset to nearest multiple of 8 bytes (column)
-	and #&f8
-	sta drawSpriteScreenAddr
-
-	lda drawSpriteY				; get Y coodinate
-
-	sec					; y offset correction to place sprite center at center of tileMap location
-	sbc #4 - ((16 - spriteTileHeight) / 2)
-	sta drawSpriteY
-
-	lsr a					; divide by 8 to get row index
-	lsr a
-	lsr a
-
-	tay					; get screen row address from table and add to previously calculated X offset
-	clc
-	lda drawSpriteScreenAddr
-	adc screenRowLo, y
-	sta drawSpriteScreenAddr
-
-	lda drawSpriteScreenAddr + 1
-	adc screenRowHi, y
-	sta drawSpriteScreenAddr + 1		; drawSpriteScreenAddr = screen address for the nearest row
-
-	ldy spriteToScreenSaveY			; restore registers
-	ldx spriteToScreenSaveX
-
-	rts					; and return
 
 
 
@@ -5041,6 +4094,7 @@ mpt = mazePaletteTotal
 
 
 
+;-------------------------------------------------------------------------------------------------------------------------------
 ; ladybug animation tables
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -5400,6 +4454,26 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
+; eraseObject					remove object from the map and from the screen
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.eraseObject
+
+	lda #mapTileBlank			; erase object from map
+	sta (tileMapAddr), y
+
+	lda screenTileAddr + 1			; erase skull from screen
+	sta ppuAddr
+	lda screenTileAddr + 0
+	sta ppuAddr
+	lda #255
+	sta ppuData
+
+	rts
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
 ; checkForObject				check if ladybug is over the bonus vegetable/diamond
 ;						also read tile under ladybug and handle any objects found (dots, hearts, letters, skulls)
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -5488,8 +4562,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .checkForObjectTile				; we got here so ladybug is not in the center box so we
 
-	jsr offsetDrawMapTileAddr		; adjust drawMapTileAddress to be location underneath ladybug center
-
 	ldy #24					; read tile at ladybug location
 	lda (tileMapAddr), y
 
@@ -5520,8 +4592,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .checkForObjectDot
 
-	lda #mapTileBlank			; replace dot with blank tile (no need to erase dot from screen as ladybug erase will do that)
-	sta (tileMapAddr), y
+	jsr eraseObject				; erase object from map and screen
 
 	dec levelEdibles			; dec edibles
 
@@ -5539,15 +4610,10 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .checkForObjectSkull
 
-
 	lda shield				; if we are vulnerable (skull shield = 0)
 	bne checkForObjectTileExit
 
-	lda #mapTileBlank			; replace skull with blank tile
-	sta (tileMapAddr), y
-
-	lda #mapTileBlankObj			; erase skull from screen
-;	jsr drawMapTile
+	jsr eraseObject				; erase object from map and screen
 
 	jmp ladybugKill				; kill ladybug and exit
 
@@ -5559,8 +4625,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .checkForObjectHeart
 
-	lda #mapTileBlank			; replace heart with blank tile
-	sta (tileMapAddr), y
+	jsr eraseObject				; erase object from map and screen
 
 	dec levelEdibles			; dec edibles
 
@@ -5633,9 +4698,9 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; letter tile				replace letter in map with blank tile
-;					levelEdibles--
-;					update bonus bits
+; letter tile					replace letter in map with blank tile
+;						levelEdibles--
+;						update bonus bits
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .checkForObjectLetter
@@ -5804,11 +4869,13 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	jsr drawLowerInfoDiamond		; remove diamond from lower playfield
 
-	lda #centerBoxX				; erase center box (remove vegetable or diamond)
-	sta drawSpriteX
-	lda #centerBoxY
-	sta drawSpriteY
-	jsr eraseBlock
+; todo
+
+	;~ lda #centerBoxX				; erase center box (remove vegetable or diamond)
+	;~ sta drawSpriteX
+	;~ lda #centerBoxY
+	;~ sta drawSpriteY
+	;~ jsr eraseBlock
 
 	lda #&ff				; enable death animation
 	sta ladybugDeathEnable
@@ -6308,69 +5375,87 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; offsetDrawMapTileAddr				offset drawMapTileAddr to 1 character and 1 row to be under center of sprite
-;-------------------------------------------------------------------------------------------------------------------------------
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;~ ; offsetDrawMapTileAddr				offset drawMapTileAddr to 1 character and 1 row to be under center of sprite
+;~ ;-------------------------------------------------------------------------------------------------------------------------------
 
-.offsetDrawMapTileAddr
+;~ .offsetDrawMapTileAddr
 
-	lda #lo(chrRow + chrColumn)		; offset drawMapTileAddr to be under sprite
-	clc
+	;~ clc
+	;~ lda drawMapTileAddr
+	;~ adc #1 + 1 * chrRow
+	;~ sta drawMapTileAddr
+
+
+
+	;~ lda #lo(chrRow + chrColumn)		; offset drawMapTileAddr to be under sprite
+	;~ clc
 ;~ adc drawMapTileAddr
 ;~ sta drawMapTileAddr
-	lda #hi(chrRow + chrColumn)
+	;~ lda #hi(chrRow + chrColumn)
 ;~ adc drawMapTileAddr + 1
 ;~ sta drawMapTileAddr + 1
 
-	rts					; return
+	;~ rts					; return
 
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; spriteToMap					convert spriteX + offset, spriteY + offset to tileMapAddr
+; spriteToAddr					convert spriteX + offset, spriteY + offset to tileMapAddr and screenTileAddr
+;						tileMapAddr points to 1 tile left and above of the sprite for easy (),y indexing
+;						screenTileAddr points to exactly the center of the sprite
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	spriteToAddrX		sprite x position
 ;			spriteToAddrY		sprite y position
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; exit			tileMapAddr		tile map address for top left corner of sprite
-;			drawTileAddr		screen tile address for top left corner of sprite
+;			screenTileAddr		screen tile address for top left corner of sprite
 ;			A			destroyed
 ;			X			preserved
 ;			Y			preserved
 ;-------------------------------------------------------------------------------------------------------------------------------
-spriteToAddrOffset	= 4			; correction factor for center of tile
+spriteOffset = 4				; correction factor for center of tile
 						; ( tiles are internally 8x8 pixels so offset of 4 puts it at the center)
 ;-------------------------------------------------------------------------------------------------------------------------------
+
 .spriteToAddr
 
 	stx spriteToAddrSaveX			; preserve registers
 	sty spriteToAddrSaveY
 
-	lda spriteToAddrY			; Y = ((spriteToAddrY + spriteToAddrOffset) / 8) - 1
+	lda spriteToAddrY			; y = (spriteAddrY + spriteOffset) / 8
 	clc
-	adc #spriteToAddrOffset
+	adc #spriteOffset
 	lsr a
 	lsr a
 	lsr a
 	tay
-	dey
 
-	lda spriteToAddrX			; A, X = ((spriteToAddrX + spriteToAddrOffset) / 8) - 1
+	lda spriteToAddrX			; x = (spriteAddrX + spriteOffset) / 8
 	clc
-	adc #spriteToAddrOffset
+	adc #spriteOffset
 	lsr a
 	lsr a
 	lsr a
 	tax
+
 	dex
+	clc					; tileMapAddr = x - 1 + tileMapRow(y - 1)
+	adc tileMapRowLo - 1, y
+	sta tileMapAddr + 0
+	lda #0
+	adc tileMapRowHi - 1, y
+	sta tileMapAddr + 1
+
+	inx
 	txa
 
-	clc					; convert raw grid coordinates to background buffer (tileMap) address
-	adc tileMapRowLo, y
-	sta tileMapAddr
-	lda tileMapRowHi, y
-	adc #0
-	sta tileMapAddr + 1
+	clc					; screenTileAddr = x + screenRow(y + 4)
+	adc screenRowLo + 4, y
+	sta screenTileAddr + 0
+	lda #0
+	adc screenRowHi + 4, y
+	sta screenTileAddr + 1
 
 	ldy spriteToAddrSaveY			; restore registers
 	ldx spriteToAddrSaveX
@@ -6562,119 +5647,25 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; font ascii
+; tileMap row address
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.fontBin
-	skip 0					; show this address in listing
+.tileMapRowLo					; tileMap row low byte addresses
 
-;	incbin "img/font.bin"			; main font 6x6 pixels (1 bit per pixel)
-
-.fontBinEnd
-	skip 0					; show this address in listing
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; small font used for vegetable bonus
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.miniFontBin
-	skip 0					; show this address in listing
-
-;	incbin "img/fontBonus.bin"		; 4x8 pixels (4 bits per pixel)
-
-.miniFontBinEnd
-	skip 0					; show this address in listing
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; mapTile data					maze tiles used in map
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.mapTileBin
-	skip 0					; show this address in listing
-
-;	incbin "img/tiles.bin"			; maze map tiles 6x8 pixels (4 bits per pixel)
-
-.mapTileBinEnd
-	skip 0					; show this address in listing
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; objectTile data				object tiles used in map
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.objectTileBin
-	skip 0					; show this address in listing
-
-;	incbin "img/objects.bin"		; maze object tiles hearts, letters, skulls 8x8 pixels (4 bits per pixel)
-
-.objectTileBinEnd
-	skip 0					; show this address in listing
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; extra tile data				extra tiles used on screen only (logo, flowers etc, not stored in background map)
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.extraTileBin
-	skip 0					; show this address in listing
-
-;	incbin "img/extra.bin"			; extra tiles 6x8 pixels (4 bits per pixel)
-
-.extraTileBinEnd
-	skip 0					; show this address in listing
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; tables to tiles
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.mapTileAddrLo					; generate mapTiles address
-	for n, mapTileBin, mapTileBinEnd -1, mapTileBytes
-	equb lo(n)
+	for y,0,22
+	equb <(tileMap + y * 23)
 	next
 
-.mapTileAddrHi					; generate mapTiles address
-	for n, mapTileBin, mapTileBinEnd -1, mapTileBytes
-	equb hi(n)
-	next
+.tileMapRowHi					; tileMap row high byte address
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.objectTileAddrLo				; generate objectTiles address
-
-	for n, objectTileBin, objectTileBinEnd -1, objectTileBytes
-	equb lo(n)
-	next
-
-.objectTileAddrHi				; generate objectTiles address
-
-	for n, objectTileBin, objectTileBinEnd -1, objectTileBytes
-	equb hi(n)
-	next
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.extraTileAddrLo				; generate extraTiles address
-	for n, extraTileBin, extraTileBinEnd -1, mapTileBytes
-	equb lo(n)
-	next
-
-.extraTileAddrHi				; generate extraTiles address
-	for n, extraTileBin, extraTileBinEnd -1, mapTileBytes
-	equb hi(n)
+	for y,0,22
+	equb >(tileMap + y * 23)
 	next
 
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; screen rows and columns
+; screen row address
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .screenRowLo
@@ -6691,22 +5682,6 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 	equb >(screenAddr + n * chrRow)
 	next
 
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.screenColumnLo
-
-	for n, 0, 22				; generate column offset low byte lookup table
-	equb lo(n * chrColumn)
-	next
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.screenColumnHi
-
-	for n, 0, 22				; generate column offset high byte lookup table
-	equb hi(n * chrColumn)
-	next
-
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -6715,55 +5690,37 @@ spriteToAddrOffset	= 4			; correction factor for center of tile
 
 .timerXYTable
 
-	for x,11,22				; enemy timer tile x,y positions clockwise from top middle
+	for x,11,22				; top center (zero) going right to top right
 	equb x
 	equb 0
 	next
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	for y,1,22
+	for y,1,22				; now go down to the bottom right
 	equb 22
 	equb y
 	next
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	for x,21,0,-1
+	for x,21,0,-1				; now go left to the bottom left
 	equb x
 	equb 22
 	next
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	for y,21,0,-1
+	for y,21,0,-1				; now go up to top left
 	equb 0
 	equb y
 	next
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	for x,1,10
+	for x,1,10				; now go right to 1 before the top center (zero)
 	equb x
 	equb 0
-	next
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; tileMap row address table
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.tileMapRowLo					; tileMap row low byte addresses
-
-	for y,0,22
-	equb lo(tileMap + y * 23)
-	next
-
-.tileMapRowHi					; tileMap row high byte address
-
-	for y,0,22
-	equb hi(tileMap + y * 23)
 	next
 
 

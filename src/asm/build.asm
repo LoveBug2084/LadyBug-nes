@@ -21,6 +21,7 @@
 	include "asm/inesHeader.asm"		; ines header
 	include "asm/support.asm"		; various support functions and macros
 	include "asm/ladybug.asm"		; game code
+	include "asm/enemySettings.asm"		; enemy skill and speed tables
 	include	"asm/demo.asm"			; demo game code
 	include "asm/draw.asm"			; graphic functions
 	include "asm/sound.asm"			; sound/music functions
@@ -28,7 +29,6 @@
 	include "asm/initMemory.asm"		; first run (cold boot) initialize memory to sensible values
 	include "asm/initScreen.asm"		; initialize palette, hide all sprites, clear the name tables
 	
-	include "asm/todo.asm"			; these functions are yet to be written
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 

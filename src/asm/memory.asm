@@ -64,7 +64,6 @@
 .vsyncCounter		skip 1			; 50Hz vsync counter (increments every vsync)
 .pauseCounter		skip 1			; 25Hz pause counter (decrements every 2 vsyncs)
 .idleCounter		skip 1			; 6.25Hz idle counter (decrements every 8 vsyncs)
-.screenHalf		skip 1			; &00 = upper scanlines 0 to 155, &ff = lower scanlines 156 to 311
 
 .quitCounter		skip 1			; quit counter (times how long select + start  is pressed)
 
@@ -191,22 +190,17 @@
 .spritesEraseY		skip spritesTotal
 .spritesEraseDir	skip spritesTotal
 
+.screenTileAddr		skip 2			; screen address calculated from sprite x,y
+
 .drawSpriteImg		skip 1			; drawSprite image
 .drawSpriteX		skip 1			; drawSprite X position
 .drawSpriteY		skip 1			; drawSprite Y position
-
-.drawSpriteScreenAddr	skip 2			; screen address calculated from sprite x and y position
 
 .drawSpriteSaveX	skip 1			; preserve register
 .drawSpriteSaveY	skip 1			; preserve register
 
 .spriteToScreenSaveX	skip 1			; preserve register
 .spriteToScreenSaveY	skip 1			; preserve register
-
-.eraseSpriteSaveX	skip 1			; preserve register
-.eraseSpriteSaveY	skip 1			; preserve register
-
-.eraseBlockBytes	skip 1			; byte count for full block erase
 
 .redrawSpritesCount	skip 1			; counter for sprite list length
 
