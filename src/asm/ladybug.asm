@@ -4640,9 +4640,9 @@ animateLadybugInstructions	= 6		; instructions animation index
 	lda objectMode				; if object mode is blue then update the multiplier
 	bne checkForObjectScore
 
-	jsr drawUpperInfoBonus			; update playfield upper to show the multiplier changes
-
 	inc scoreMultiplier			; inc the score multiplier
+
+	jsr drawUpperInfoBonus			; update playfield upper to show the multiplier changes
 
 ; continue down to add heart value to score
 
@@ -4688,8 +4688,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	lda #objectTime				; pause ladybug
 	sta pauseLadybug
 
-	cmp pauseEnemy				; only set enemy pause time if its currently less than object pause time
-	bcc checkForObjectExit			; to prevent a vegetable pause time being overwriiten with the shorter object pause time
+	clc					; add pause to enemy pause (enemies might already be paused from a vegetable bonus)
+	adc pauseEnemy
 	sta pauseEnemy
 
 .checkForObjectExit

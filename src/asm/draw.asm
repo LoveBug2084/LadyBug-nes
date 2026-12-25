@@ -615,15 +615,6 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	rol a
 	sta bonusBitsCopy + 1
 
-; test code - create random bits in bonus
-
-	jsr random
-	sta bonusBitsCopy
-	jsr random
-	sta bonusBitsCopy + 1
-
-; test code end
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; draw the SPECIAL tiles
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -650,12 +641,6 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .drawUpperInfoBonusMultiplier
-
-; test code set multiplier to random value 0 - 3
-	jsr random
-	and #3
-	sta scoreMultiplier
-; test code end
 
 	jsr drawString				; set screen address multiplier
 	bw screenAddr + 15 + 3 * chrRow
