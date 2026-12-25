@@ -281,7 +281,7 @@
 
 	jsr waitNmi				; wait vblank and disable rendering
 
-	jsr drawLowerInfoLives			; update the lives value on screen
+	jsr drawLowerLives			; update the lives value on screen
 
 	jsr initSprites				; disable all sprites and mark all erased
 
@@ -2433,7 +2433,7 @@
 	lda settingsLives			; lives = optionLadybugLives (update the game lives value from the new settingsLives value)
 	sta lives
 
-	jsr drawLowerInfoLives			; draw the updated lives value in the lower playfield
+	jsr drawLowerLives			; draw the updated lives value in the lower playfield
 
 	clc					; return false
 	rts
@@ -3438,7 +3438,7 @@
 	adc #Hi(screenAddr + 2 + 8 + 11 * chrRow + 6 * chrColumn)
 ;	sta drawChrAddr + 1
 	lda #pixelsBlue
-	sta drawChrColor
+;	sta drawChrColor
 	lda #'-'
 ;	jsr drawChr
 
@@ -3469,7 +3469,7 @@
 ;	sta drawChrAddr + 1
 
 	lda #pixelsWhite			; draw character in white
-	sta drawChrColor
+;	sta drawChrColor
 	lda (highScorePtr), y
 ;	jsr drawChr
 

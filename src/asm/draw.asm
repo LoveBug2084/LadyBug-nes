@@ -570,35 +570,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawLowerInfo
 
-	lda #<(24 * 8 + yscroll + 8 - 1)	; y position a ladybug sprite at the bottom left
-	sta oamSprites + &f8
-	sta oamSprites + &fc
-
-	lda #12					; index
-	sta oamSprites + &f9
-	lda #14
-	sta oamSprites + &fd
-
-	lda #0					; attributes
-	sta oamSprites + &fa
-	sta oamSprites + &fe
-
-	lda #<(0 - xscroll)			; x position
-	sta oamSprites + &fb
-	lda #<(8 - xscroll)
-	sta oamSprites + &ff
-
-	lda lives				; if lives = 1 then use then hide the sprite (no more in reserve)
-	cmp #1
-	beq drawLowerInfoContinue
-
-	lda #&ff
-	sta oamSprites + &f8
-	sta oamSprites + &fc
-
-.drawLowerInfoContinue
-
-	jsr drawLowerInfoLives			; disable leading zero blanking and draw 2 digit lives value
+	jsr drawLowerLives			; draw the lower ladybug, disable leading zero blanking and draw 2 digit lives value
 
 	jsr drawLowerInfoShields		; draw the current shields
 
@@ -677,7 +649,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawLowerInfoLives				; draw lives value
+; drawLowerLives				; draw lives value
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -686,7 +658,35 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;			Y			preserved
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawLowerInfoLives
+.drawLowerLives
+
+	lda #<(24 * 8 + yscroll + 8 - 1)	; y position a ladybug sprite at the bottom left
+	sta oamSprites + &f8
+	sta oamSprites + &fc
+
+	lda #12					; index
+	sta oamSprites + &f9
+	lda #14
+	sta oamSprites + &fd
+
+	lda #0					; attributes
+	sta oamSprites + &fa
+	sta oamSprites + &fe
+
+	lda #<(0 - xscroll)			; x position
+	sta oamSprites + &fb
+	lda #<(8 - xscroll)
+	sta oamSprites + &ff
+
+	lda lives				; if lives < 2 then use then hide the sprite (no more in reserve)
+	cmp #2
+	bcs drawLowerLivesContinue
+
+	lda #&ff
+	sta oamSprites + &f8
+	sta oamSprites + &fc
+
+.drawLowerLivesContinue
 
 	lda #>(screenAddr + 2 + 27 * chrRow)	; position just to the right of the ladybug in the lower info pane;
 	sta ppuAddr

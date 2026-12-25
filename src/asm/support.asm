@@ -928,9 +928,6 @@ mpt = mazePaletteTotal
 	lda #spriteBlanking + moveStop		; sprite blanked and not moving
 	sta spritesDir, x
 
-	lda #&ff				; sprite marked as already erased
-	sta spritesErased, x
-
 	dex
 	bpl initSpritesLoop			; until all sprites initialized
 

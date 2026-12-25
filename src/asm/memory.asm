@@ -53,15 +53,9 @@
 .zpInitializeEnd	skip 0
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.testCodeSaveX		skip 1			; test code save register
-
 .highScore		skip 3			; highest score last digit always 0 and not stored
 .lives			skip 1			; number of lives
 
-.redrawSpritesImgDir	equb 0			; up	image offset
-			equb 255		; down	special marker for draw vflipped
-			equb 3			; left	image offset
-			equb 9			; right	image offset
 .demoDir		equb 0			; contains chosen direction 0-3
 
 
@@ -137,11 +131,6 @@
 
 .checkForObjectSaveX	skip 1			; preserve register
 
-.drawUpperInfoSaveX
-			skip 1			; preserve register
-.drawUpperInfoSaveY
-			skip 1			; preserve register
-
 .drawTileMapRead
 			skip 2			; map address to read from
 
@@ -153,13 +142,6 @@
 .drawTextSaveX		skip 1			; preserve register
 .drawTextSaveY		skip 1			; preserve register
 .drawTextAddr		skip 2			; pointer to text
-
-.drawChrFontData	skip 1			; chr bits from font table
-.drawChrColor		skip 1			; chr color bit mask
-.drawChrSaveX		skip 1			; preserve register
-.drawChrSaveY		skip 1			; preserve register
-
-.drawByteCount		skip 1			; byte transfer counter used in sprite and tile functions
 
 .drawTurnstileAddr	skip 2			; drawTurnstile screen address
 .drawTurnstileDir	skip 1			; drawTurnstile direction (vertical or horizontal)
@@ -189,31 +171,9 @@
 .spritesY		skip spritesTotal
 .spritesDir		skip spritesTotal
 
-.spritesErased		skip spritesTotal	; sprite erased flag, position and direction for erasing
-.spritesEraseX		skip spritesTotal
-.spritesEraseY		skip spritesTotal
-.spritesEraseDir	skip spritesTotal
-
 .screenTileAddr		skip 2			; screen address calculated from sprite x,y
 
-.drawSpriteImg		skip 1			; drawSprite image
-.drawSpriteX		skip 1			; drawSprite X position
-.drawSpriteY		skip 1			; drawSprite Y position
-
-.drawSpriteSaveX	skip 1			; preserve register
-.drawSpriteSaveY	skip 1			; preserve register
-
-.spriteToScreenSaveX	skip 1			; preserve register
-.spriteToScreenSaveY	skip 1			; preserve register
-
-.redrawSpritesCount	skip 1			; counter for sprite list length
-
-.redrawSpritesMax	skip 1			; counter for maximum number of sprites processed in 1 frame
-
 .objectTimerUpdateSaveX	skip 1			; preserve register
-
-.drawMapTileSaveA	skip 1			; preserve register
-.drawMapTileSaveY	skip 1			; preserve register
 
 soundChannels		= 6			; number of concurrent sound effects during game play
 .soundAddrPtr		skip soundChannels * 2	; address pointers to sound effect data
@@ -235,8 +195,6 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 .mainMenuCursor		skip 1			; main menu cursor position
 .mainMenuCursorOld	skip 1			; main menu previous cursor position
 
-.keyboardScanSaveX	skip 1			; preserve register
-
 .drawScoreTableZero	skip 1			; leading zero blanking flag for drawing score table
 
 .initTileMapRead
@@ -246,8 +204,6 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 			skip 2			; map data destination address
 
 .playerInput		skip 1			; player input bits (see constants.asm)
-.joystickInput		skip 1			; joystick input bits (see constants.asm)
-.joystickAnalogueSave	skip 1			; preserve analogue joystick value
 
 .ladybugUpdateOldDir	skip 1			; copy of ladybug direction
 
