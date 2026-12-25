@@ -333,6 +333,9 @@
 	lda #<paletteAddr
 	sta ppuAddr
 
+	lda #_ppuMaskEnable			; enable rendering
+	sta ppuMask
+
 	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
 	sta ppuCtrl
 
@@ -346,6 +349,8 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; update ppu and screen contents during vlank period (only about 20 raster lines are available for this)
 ;-------------------------------------------------------------------------------------------------------------------------------
+
+	jsr drawTimerTile			; change enemy timer tile color
 
 ; test code
 
@@ -376,8 +381,8 @@
 
 	jsr drawScore				; update player score
 
-	lda #_ppuMaskEnable			; enable rendering
-	sta ppuMask
+	;~ lda #_ppuMaskEnable			; enable rendering
+	;~ sta ppuMask
 
 	jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
 	bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed

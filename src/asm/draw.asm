@@ -34,6 +34,13 @@
 
 .drawTimerTile
 
+	bit vblankDrawTimer			; if tile needs to be updated
+	bmi drawTimerTileUpdate
+
+	rts
+	
+.drawTimerTileUpdate
+
 	lda enemyTimer				; get current timer position * 2
 	asl a
 	tay
@@ -66,6 +73,9 @@
 	eor #%00000001
 
 	sta ppuData				; write the tile back to the screen
+
+	lda #disable				; disable the draw flag
+	sta drawTimerTileUpdate
 
 	rts
 

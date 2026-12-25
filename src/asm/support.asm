@@ -86,7 +86,13 @@ endmacro
 	adc #2
 	sta oamSprites + 5, x
 
-	lda #0					; set attribute to 0
+	lda #1					; set attribute to 3 (no real sprite palletes yet)
+	cpx #0
+	bne spritesUpdatePalette
+	lda #0
+
+.spritesUpdatePalette
+
 	sta oamSprites + 2, x
 	sta oamSprites + 6, x
 
@@ -276,7 +282,8 @@ endmacro
 	lda enemyTimerSpeed			; reset the enemy timer speed counter
 	sta enemyTimerSpeedCounter
 
-	jsr drawTimerTile			; change enemy timer tile color
+	lda #enable				; enable a tile redraw next vblank
+	sta vblankDrawTimer
 
 	inc enemyTimer				; bump enemy timer position
 
