@@ -190,7 +190,7 @@
 
 	jsr initScreen				; init color palette,hide sprites,clear pattern table,fill attribute table with 0
 
-	jsr drawUpperInfo			; display the upper playfield bonus letters and multipliers
+	jsr drawUpperInfoFrame			; display the upper playfield bonus letters and multipliers
 
 	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
 	sta ppuCtrl
@@ -240,7 +240,7 @@
 
 	jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
 
-	jsr drawUpperInfoBonus			; update the upper bonus top panel
+	jsr drawUpperInfoNow			; update the upper bonus top panel
 
 	jsr drawLowerInfo			; draw playfield lower section (info panel)
 
@@ -260,7 +260,7 @@
 
 	jsr initLevelSettings			; setup skulls, letters, enemy settings etc for current level
 
-	jsr drawUpperInfoBonus			; update the upper bonus top panel (multipliers are cleared for new round)
+	jsr drawUpperInfoNow			; update the upper bonus top panel (multipliers are cleared for new round)
 
 	jsr drawLowerInfo			; draw playfield lower section (info panel)
 
@@ -423,6 +423,8 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; update ppu and screen contents during vlank period (only about 20 raster lines are available for this)
 ;-------------------------------------------------------------------------------------------------------------------------------
+
+	jsr drawUpperInfo			; update upper info (if required)
 
 	jsr eraseObject				; remove object from screen
 
@@ -2733,7 +2735,7 @@
 
 .mainMenuDrawLogoTileNow
 
-	jsr drawExtraTile
+;	jsr drawExtraTile
 
 	inc mainMenuDrawLogoX + 1		; inc logo tile address
 	bne mainMenuDrawLogoNext
@@ -3487,11 +3489,11 @@
 .nameRegCursorErase
 
 	lda #extraTileBlank			; erase the cursor box
-	jsr drawExtraTile
+;	jsr drawExtraTile
 	lda #extraTileBlank
-	jsr drawExtraTile
+;	jsr drawExtraTile
 	lda #extraTileBlank
-	jsr drawExtraTile
+;	jsr drawExtraTile
 
 	clc
 ;~ lda drawMapTileAddr
@@ -3502,7 +3504,7 @@
 ;~ sta drawMapTileAddr + 1
 
 	lda #extraTileBlank
-	jsr drawExtraTile
+;	jsr drawExtraTile
 
 	clc
 ;~ lda drawMapTileAddr
@@ -3513,7 +3515,7 @@
 ;~ sta drawMapTileAddr + 1
 
 	lda #extraTileBlank
-	jsr drawExtraTile
+;	jsr drawExtraTile
 
 	clc
 ;~ lda drawMapTileAddr
@@ -3524,12 +3526,12 @@
 ;~ sta drawMapTileAddr + 1
 
 	lda #extraTileBlank
-	jsr drawExtraTile
+;	jsr drawExtraTile
 	lda #extraTileBlank
-	jsr drawExtraTile
+;	jsr drawExtraTile
 	lda #extraTileBlank
-	jmp drawExtraTile
-
+;	jmp drawExtraTile
+	rts
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -3539,11 +3541,11 @@
 .nameRegCursorDraw
 
 	lda #registrationTL			; draw the box
-	jsr drawExtraTile
+;	jsr drawExtraTile
 	lda #registrationTH
-	jsr drawExtraTile
+;	jsr drawExtraTile
 	lda #registrationTR
-	jsr drawExtraTile
+;	jsr drawExtraTile
 
 	clc
 ;~ lda drawMapTileAddr
@@ -3554,7 +3556,7 @@
 ;~ sta drawMapTileAddr + 1
 
 	lda #registrationVL
-	jsr drawExtraTile
+;	jsr drawExtraTile
 
 	clc
 ;~ lda drawMapTileAddr
@@ -3565,7 +3567,7 @@
 ;~ sta drawMapTileAddr + 1
 
 	lda #registrationVR
-	jsr drawExtraTile
+;	jsr drawExtraTile
 
 	clc
 ;~ lda drawMapTileAddr
@@ -3576,12 +3578,13 @@
 ;~ sta drawMapTileAddr + 1
 
 	lda #registrationBL
-	jsr drawExtraTile
+;	jsr drawExtraTile
 	lda #registrationBH
-	jsr drawExtraTile
+;	jsr drawExtraTile
 	lda #registrationBR
-	jmp drawExtraTile
-
+;	jmp drawExtraTile
+	rts
+	
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .nameRegCursorAddr
@@ -4697,7 +4700,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	inc scoreMultiplier			; inc the score multiplier
 
-	jsr drawUpperInfoBonus			; update playfield upper to show the multiplier changes
+	lda #0					; indicate that the upper info panel needs updating
+	sta vblankUpperInfo 
 
 ; continue down to add heart value to score
 
@@ -4828,7 +4832,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .checkForObjectLetterUpdate
 
-	jsr drawUpperInfoBonus			; update upper bonus display
+	lda #0					; indicate that the upper info panel needs updating
+	sta vblankUpperInfo 
 
 	jmp checkForObjectScore			; add the object score and return
 

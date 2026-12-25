@@ -38,7 +38,7 @@
 	bpl drawTimerTileUpdate
 
 	rts
-	
+
 .drawTimerTileUpdate
 
 	asl a					; y = timer * 2
@@ -364,200 +364,7 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawExtraTile					draw tile to screen, move to next tile position
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	A			tile img to be drawn
-;			drawMapTileAddr		current screen location for tile
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			preserved
-;			X			preserved
-;			Y			preserved
-;			drawMapTileAddr		points to next tile position on screen
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.drawExtraTile
-
-; todo
-
-	rts
-
-;~ sta drawMapTileSaveA			; preserve registers
-;~ sty drawMapTileSaveY
-
-;~ tay					; convert tile img number to extra tile address
-;~ lda extraTileAddrLo, y
-;~ sta drawMapTileRead + 1
-;~ lda extraTileAddrHi, y
-;~ sta drawMapTileRead + 2
-
-;~ lda #mapTileBytes - 1			; regular 6 pixel map tile
-;~ sta drawMapTileTransfer + 1
-
-;~ bne drawMapTileTransfer			; draw the extra tile
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; drawMapTile4Pixel				draw only 4 pixels wide tile skipping the last 2 pixel columns to screen, move to next tile position
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	A			tile img to be drawn
-;			drawMapTileAddr		current screen location for tile
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			preserved
-;			Y			preserved
-;			drawMapTileAddr		points to next tile position on screen
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.drawMapTile4Pixel
-
-; todo
-
-	rts
-
-;~ sta drawMapTileSaveA			; preserve registers
-;~ sty drawMapTileSaveY
-
-;~ and #%00111111				; remove wall flags bits 7,6
-
-;~ .drawMapTileCalcAddr4pixel
-
-;~ tay					; convert to mapTile index to address
-;~ lda mapTileAddrLo, y
-;~ sta drawMapTileRead + 1
-;~ lda mapTileAddrHi, y
-;~ sta drawMapTileRead + 2
-
-;~ lda #(mapTileBytes - 1) - 8		; 4 pixel wide map tile (regular tile size - 8 bytes)
-;~ sta drawMapTileTransfer + 1
-
-;~ jmp drawMapTileTransfer
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; drawMapTile					draw map tile to screen, move to next tile position
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	A			tile img to be drawn (bits 7,6 not used)
-;			drawMapTileAddr		current screen location for tile
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			preserved
-;			Y			preserved
-;			drawMapTileAddr		points to next tile position on screen
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.drawMapTile
-
-; todo
-
-	rts
-
-;~ sta drawMapTileSaveA			; preserve registers
-;~ sty drawMapTileSaveY
-
-;~ and #%00111111				; remove wall flag bits 7,6
-
-;~ .drawMapTileCalcAddr
-
-;~ cmp #objectTileIndex			; if its an object tile then use drawObjectTile instead
-;~ bcs drawObjectTile
-
-;~ tay					; convert to mapTile index to address
-;~ lda mapTileAddrLo, y
-;~ sta drawMapTileRead + 1
-;~ lda mapTileAddrHi, y
-;~ sta drawMapTileRead + 2
-
-;~ lda #mapTileBytes - 1			; regular 6 pixel map tile
-;~ sta drawMapTileTransfer + 1
-
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-;~ ; transfer map tile data to screen
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-
-;~ .drawMapTileTransfer
-
-;~ ;	ldy #dummy8				; bytes to transfer (previously setup)
-
-;~ .drawMapTileRead				; repeat
-
-;~ ;	lda dummy16, y				; read byte from tile (address previously setup)
-
-;~ .drawMapTileWrite
-
-;~ ;	sta dummy16, y				; write byte to screen (address previously setup)
-
-;~ .drawMapTileContinue
-
-;~ dey					; until all bytes copied
-;~ bpl drawMapTileRead
-
-;~ .drawMapTileNext
-
-;~ clc					; add tile bytes to screen address for next tile
-;~ lda drawMapTileTransfer + 1
-;~ adc #1
-;~ adc drawMapTileWrite + 1
-;~ sta drawMapTileWrite + 1
-;~ bcc drawMapTileExit
-;~ inc drawMapTileWrite + 2
-
-;~ .drawMapTileExit
-
-;~ ldy drawMapTileSaveY			; restore registers
-;~ lda drawMapTileSaveA
-
-;~ rts					; return
-
-;~ drawMapTileAddr = drawMapTileWrite + 1
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; drawObjectTile				draw 8 pixel wide object tile to screen, move to next tile position
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	A			tile img to be drawn
-;			drawObjectTileAddr	current screen location for tile
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			preserved
-;			Y			destroyed
-;			drawObjectTileAddr	points to next tile position on screen
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.drawObjectTile
-
-; todo
-
-	rts
-
-;~ sec					; subtract starting index so that tile is indexed from 0
-;~ sbc #objectTileIndex
-
-;~ tay					; convert to objectTile index to address
-;~ lda objectTileAddrLo, y
-;~ sta drawMapTileRead + 1
-;~ lda objectTileAddrHi, y
-;~ sta drawMapTileRead + 2
-
-;~ sec					; offset drawMapTileAddress -1 column because object tiles are 8 pixels wide
-;~ lda drawMapTileAddr
-;~ sbc #8
-;~ sta drawMapTileAddr
-;~ lda drawMapTileAddr + 1
-;~ sbc #0
-;~ sta drawMapTileAddr + 1
-
-;~ lda #objectTileBytes - 1		; number of bytes to transfer from tile to screen
-;~ sta drawMapTileTransfer + 1
-
-;~ bne drawMapTileTransfer			; go draw the tile (bne used as branch always)
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; drawUpperInfo				draws the boxes that surround the special, extra and multiplier
+; drawUpperInfoFrame				draws the boxes that surround the special, extra and multiplier
 ;						followed by the actual bonus bit tiles
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
@@ -572,7 +379,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawUpperInfo
+.drawUpperInfoFrame
 
 	jsr drawString				; set screen address for top boxes
 	bw screenAddr + 2 * chrRow
@@ -596,26 +403,26 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	equb mapTileBonusCP
 	equb end
 
-; contine to drawUpperInfoBonus
+; contine to drawUpperInfo
 
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawUpperInfoBonus			draws the bonus letters and multipliers in the correct colors from bonusBits flags
+; drawUpperInfo					draws the bonus letters from bonusBits flags and the multiplier
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; exit			A			destroyed
-;			X			preserved
-;			Y			preserved
+;			X			destroyed
+;			Y			destroyed
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; workspace		bonusBitsCopy		copy of bonus bits while processing letter colors
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawUpperInfoBonus
+.drawUpperInfo
 
-	stx drawUpperInfoBonusSaveX		; preserve registers
-	sty drawUpperInfoBonusSaveY
+	lda vblankUpperInfo			; if required redraw the upper info
+	bmi drawUpperInfoExit
 
 	lda bonusBits + 0			; copy bonus bits (shifting everything left one bit to drop the unused bit 15)
 	asl a
@@ -649,7 +456,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ; draw the Multiplier tiles
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawUpperInfoBonusMultiplier
+.drawUpperInfoMultiplier
 
 	jsr drawString				; set screen address multiplier
 	bw screenAddr + 15 + 3 * chrRow
@@ -657,34 +464,49 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	ldy #0					; check the multiplier starting at 0 and ending at 3
 
-.drawUpperInfoBonusMultiplierLoop
+.drawUpperInfoMultiplierLoop
 
 	tya					; get multiplier value (0-3)
 	clc
 	adc #mapTileMH1				; if this is the current multiplier then display multiplier number highlighted
 	cpy scoreMultiplier
-	beq drawUpperInfoBonusMultiplierTile
+	beq drawUpperInfoMultiplierTile
 	tya					; else display it in cyan
 	clc
 	adc #mapTileMC1
 
-.drawUpperInfoBonusMultiplierTile
+.drawUpperInfoMultiplierTile
 
 	sta ppuData
 
 	lda ppuData				; advance screen position 1 character
 
-.drawUpperInfoBonusMultiplierNext
+.drawUpperInfoMultiplierNext
 
 	iny					; next digit
 
 	cpy #4					; until all 4 done
-	bne drawUpperInfoBonusMultiplierLoop
+	bne drawUpperInfoMultiplierLoop
 
-	ldy drawUpperInfoBonusSaveY		; restore registers
-	ldx drawUpperInfoBonusSaveX		; preserve registers
+	lda #&ff				; redraw done
+	sta vblankUpperInfo
+
+.drawUpperInfoExit
 
 	rts
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; drawUpperInfoNow				; enable drawing and draw
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.drawUpperInfoNow
+
+	lda #0
+	sta vblankUpperInfo
+	
+	beq drawUpperInfo
 
 
 
@@ -748,7 +570,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawLowerInfo
 
-	lda #<(27 * 8 - yscroll - 1)		; y position a ladybug sprite at the bottom left
+	lda #<(24 * 8 + yscroll + 8 - 1)	; y position a ladybug sprite at the bottom left
 	sta oamSprites + &f8
 	sta oamSprites + &fc
 
@@ -765,6 +587,16 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	sta oamSprites + &fb
 	lda #<(8 - xscroll)
 	sta oamSprites + &ff
+
+	lda lives				; if lives = 1 then use then hide the sprite (no more in reserve)
+	cmp #1
+	beq drawLowerInfoContinue
+
+	lda #&ff
+	sta oamSprites + &f8
+	sta oamSprites + &fc
+
+.drawLowerInfoContinue
 
 	jsr drawLowerInfoLives			; disable leading zero blanking and draw 2 digit lives value
 
@@ -903,7 +735,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	lda #chrSpace				; shield empty so draw 2 spaces
 	sta ppuData
 	sta ppuData
-	
+
 	rts					; return
 
 
@@ -2552,8 +2384,8 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;~ sta drawMapTileAddr + 1
 
 ;todo	lda #mapTileTurnstileD			; draw down tile
-	jmp drawMapTile				; and exit
-
+;	jmp drawMapTile				; and exit
+	rts
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .drawTurnstileHorizontal
@@ -2595,8 +2427,8 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;~ sta drawMapTileAddr + 1
 
 	lda #mapTileBlank			; draw blank tile
-	jmp drawMapTile				; and exit
-
+;	jmp drawMapTile				; and exit
+	rts
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------

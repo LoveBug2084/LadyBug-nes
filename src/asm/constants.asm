@@ -103,8 +103,8 @@
 ; object positions
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	ladybugEntryX		= 1 * 8		; ladybug walk on entry starting position
-	ladybugEntryY		= 21 * 8
+	ladybugEntryX		= 0 * 8	+ 4	; ladybug walk on entry starting position
+	ladybugEntryY		= 23 * 8 + 4
 
 	ladybugStartX		= 11 * 8	; ladybug in maze starting position
 	ladybugStartY		= 17 * 8
