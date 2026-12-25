@@ -21,7 +21,8 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .warmBoot		equw magicNumber	; flag for detecting cold or warm boot
-.vblankDrawTimer	equb disable		; enemy timer draw flag when timer needs an update
+.vblankDrawTimer	equb &ff		; enemy timer draw flag when timer needs an update
+.vblankObjectPalette	equb &ff		; object palette update flag
 .level			equb 1			; game level initialize here for main menu first run
 .centerScore		equb 0, 1		; center score 100 * 10
 .centerScoreDraw	equb 10			; center score (draw) 10xx

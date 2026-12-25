@@ -322,78 +322,22 @@
 
 ;*******************************************************************************************************************************
 ;
-; game loop					main game logic
+; game loop					game logic
+;						wait nmi (disable rendering)
+;						ppu graphics update
+;						ppu control update
+;						ppu scroll update
+;						enable rendering
 ;
 ;*******************************************************************************************************************************
 
 .gameLoop
 
-	lda #>paletteAddr			; prevent palette corruption
-	sta ppuAddr
-	lda #<paletteAddr
-	sta ppuAddr
-
-	lda #_ppuMaskEnable			; enable rendering
-	sta ppuMask
-
-	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
-	sta ppuCtrl
-
-	lda #<(xscroll)				; set x,y scroll offsets to center the screen
-	sta ppuScroll
-	lda #<(yscroll)
-	sta ppuScroll
-
-	jsr waitNmi				; wait vblank and disable rendering
-
 ;-------------------------------------------------------------------------------------------------------------------------------
-; update ppu and screen contents during vlank period (only about 20 raster lines are available for this)
+; process game logic
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr drawTimerTile			; change enemy timer tile color
-
-; test code
-
-	;~ lda #>(screenAddr + 64)
-	;~ sta ppuAddr
-	;~ lda #<(screenAddr + 64)
-	;~ sta ppuAddr
-
-	;~ lda screenTileAddr + 1
-	;~ jsr drawHex
-	;~ lda screenTileAddr + 0
-	;~ jsr drawHex
-
-	;~ lda tileMapAddr + 1
-	;~ jsr drawHex
-	;~ lda tileMapAddr + 0
-	;~ jsr drawHex
-
-; test code end
-
-	jsr skullColorUpdate			; update the skull palette color
-
-	jsr objectTimerUpdate			; update object timer, object mode and palette
-
-	jsr enemyTimerUpdate			; update the enemy timer and draw the new timer tile when needed
-
-	jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
-
-	jsr drawScore				; update player score
-
-	;~ lda #_ppuMaskEnable			; enable rendering
-	;~ sta ppuMask
-
-	jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
-	bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed
-
-	jsr ladybugUpdate			; update ladybug direction, handle turnstile and object detection
-
-	jsr moveSprites				; move all sprites, handle enemy collision with skulls and ladybug
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; now process game logic
-;-------------------------------------------------------------------------------------------------------------------------------
+	jsr enemyTimerUpdate			; update the enemy timer
 
 	jsr animationFrameUpdate		; update the sprite animation frame number
 
@@ -459,9 +403,75 @@
 
 ; test code end
 
-	jmp gameLoop				; loop back to game main loop
+	jsr objectTimerUpdate			; update object timer, object mode and palette
 
+	jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
 
+	jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
+	bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed
+
+	jsr ladybugUpdate			; update ladybug direction, handle turnstile and object detection
+
+	jsr moveSprites				; move all sprites, handle enemy collision with skulls and ladybug
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; wait for nmi (disable rendering)
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	jsr waitNmi				; wait vblank and disable rendering
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; update ppu and screen contents during vlank period (only about 20 raster lines are available for this)
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	jsr objectPalette			; update the object palette color
+
+	jsr skullColorUpdate			; update the skull palette color
+
+	jsr drawTimerTile			; change enemy timer tile color
+
+	jsr drawScore				; update player score
+
+	lda #>paletteAddr			; prevent palette corruption
+	sta ppuAddr
+	lda #<paletteAddr
+	sta ppuAddr
+
+	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
+	sta ppuCtrl
+
+	lda #<(xscroll)				; set x,y scroll offsets to center the screen
+	sta ppuScroll
+	lda #<(yscroll)
+	sta ppuScroll
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; enable rendering and back to main loop
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	lda #_ppuMaskEnable			; enable rendering
+	sta ppuMask
+
+	jmp gameLoop
+
+; test code
+
+	;~ lda #>(screenAddr + 64)
+	;~ sta ppuAddr
+	;~ lda #<(screenAddr + 64)
+	;~ sta ppuAddr
+
+	;~ lda screenTileAddr + 1
+	;~ jsr drawHex
+	;~ lda screenTileAddr + 0
+	;~ jsr drawHex
+
+	;~ lda tileMapAddr + 1
+	;~ jsr drawHex
+	;~ lda tileMapAddr + 0
+	;~ jsr drawHex
+
+; test code end
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; checkQuit					if quit (select+start) not pressed then reset quit counter and return false

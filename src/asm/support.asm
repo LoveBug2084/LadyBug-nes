@@ -174,13 +174,7 @@ endmacro
 
 	stx objectMode				; update new objectMode
 
-	lda #>(paletteAddr + 5)
-	sta ppuAddr
-	lda #<(paletteAddr + 5)
-	sta ppuAddr
-
-	lda objectTimerUpdatePalette, x		; update new object color palette
-	sta ppuData
+	stx vblankObjectPalette			; update object palette
 
 	lda objectTimerUpdateDuration, x	; set objectModeTimer for new mode duration
 	sta objectModeTimer
@@ -190,6 +184,34 @@ endmacro
 .objectTimerUpdateExit
 
 	rts					; return
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; objectTimerUpdatePalette			set object palette to mode and clear flag
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.objectPalette
+
+	ldx vblankObjectPalette			; check if palette needs to be updated
+	bpl objectPaletteUpdate
+
+	rts
+	
+.objectPaletteUpdate
+
+	lda #>(paletteAddr + 5)			; set palette address for the object color
+	sta ppuAddr
+	lda #<(paletteAddr + 5)
+	sta ppuAddr
+
+	lda objectTimerUpdatePalette, x		; update new object color palette
+	sta ppuData
+
+	lda #&ff				; clear the update flag
+	sta vblankObjectPalette
+
+	rts
 
 
 
@@ -282,7 +304,7 @@ endmacro
 	lda enemyTimerSpeed			; reset the enemy timer speed counter
 	sta enemyTimerSpeedCounter
 
-	lda #enable				; enable a tile redraw next vblank
+	lda enemyTimer				; enable a tile redraw next vblank
 	sta vblankDrawTimer
 
 	inc enemyTimer				; bump enemy timer position
