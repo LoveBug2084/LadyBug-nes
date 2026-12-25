@@ -200,51 +200,14 @@
 	mapTileTurnstileV	= 30		; turnstile vertical
 	mapTileTurnstileH	= 31		; turnstile horizontal
 
-
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; main text and special characters
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	chrSpace		= &00		; space
+	chrSpace		= 0		; space
 
-	chr0			= &20		; digits
-	chr1			= &21
-	chr2			= &22
-	chr3			= &23
-	chr4			= &24
-	chr5			= &25
-	chr6			= &26
-	chr7			= &27
-	chr8			= &28
-	chr9			= &29
-
-	chrA			= &2a		; letters
-	chrB			= &2b
-	chrC			= &2d
-	chrD			= &2d
-	chrE			= &2e
-	chrF			= &2f
-	chrG			= &30
-	chrH			= &31
-	chrI			= &32
-	chrJ			= &33
-	chrK			= &34
-	chrL			= &35
-	chrM			= &36
-	chrN			= &37
-	chrO			= &38
-	chrP			= &39
-	chrQ			= &3a
-	chrR			= &3b
-	chrS			= &3c
-	chrT			= &3d
-	chrU			= &3e
-	chrV			= &3f
-	chrW			= &40
-	chrX			= &41
-	chrY			= &42
-	chrZ			= &43
+	chr0			= 32		; digits
+	chrA			= 42		; letters
 
 	chrCopyright		= &44		; copyright
 	chrPoint		= &45		; .

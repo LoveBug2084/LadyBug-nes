@@ -374,15 +374,17 @@
 
 	jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
 
+	jsr drawScore				; update player score
+
 	lda #_ppuMaskEnable			; enable rendering
 	sta ppuMask
 
 	jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
 	bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed
 
-	jsr ladybugUpdate		; update ladybug direction, handle turnstile and object detection
+	jsr ladybugUpdate			; update ladybug direction, handle turnstile and object detection
 
-	jsr moveSprites			; move all sprites, handle enemy collision with skulls and ladybug
+	jsr moveSprites				; move all sprites, handle enemy collision with skulls and ladybug
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; now process game logic
@@ -392,10 +394,6 @@
 
 	ldx spritesImgFrame			; send the animation frame number to the chr bank select
 	jsr selectBank
-
-; test code - disable this for now because it will pause the enemies and the timer
-
-; test code end
 
 	;~ jsr checkBonus				; check if special, extra or diamond bonus screens are required
 	;~ bcs gameLevelStart			; if bonus was awarded then start a new level (level was advanced by checkBonus)
@@ -1758,6 +1756,13 @@
 	lda ladybugDeathEnable			; if ladybug death animation enabled
 	beq ladybugDeathAnimationReturnFalse
 
+; test code skip broken death animation
+
+	jmp testDeathExit
+
+; test code end
+
+
 	lda pauseLadybug			; if ladybug pause timer >= flash time
 	cmp #256 - ladybugDeathFlashTime
 	bcc ladybugDeathAnimationDrawAngel
@@ -1784,6 +1789,8 @@
 	lda soundTimers + 0			; if music not playing
 	bne ladybugDeathAnimationReturnFalse
 
+.testDeathExit
+
 	lda #&ff				; enable level entry animation
 	sta ladybugEntryEnable
 
@@ -1799,7 +1806,7 @@
 
 .ladybugDeathAnimationDrawAngel
 
-; test code death animation skip
+; test code death animation skip, this is totally broken
 
 	jmp ladybugDeathAnimationCheckMusic
 
@@ -4459,15 +4466,14 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .eraseObject
 
-	lda #mapTileBlank			; erase object from map
-	sta (tileMapAddr), y
-
 	lda screenTileAddr + 1			; erase skull from screen
 	sta ppuAddr
 	lda screenTileAddr + 0
 	sta ppuAddr
-	lda #255
+	lda #mapTileBlank
 	sta ppuData
+
+	sta (tileMapAddr), y			; erase object from map
 
 	rts
 
@@ -4707,8 +4713,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	pha					; save letter on stack
 
-	lda #mapTileBlank			; replace letter with blank tile
-	sta (tileMapAddr), y
+	jsr eraseObject				; erase object from map and screen
 
 	dec levelEdibles			; dec edibles
 
@@ -5227,6 +5232,10 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .ladybugUpdateTurnstile
 
+; test code skip this function
+	jmp ladybugUpdateExit
+; test code end
+
 	lda ladybugUpdateSave			; if saved tile is not a turnstile then return
 	and #wallSolid
 	cmp #wallTurnstile
@@ -5236,7 +5245,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	ldy #0
 
-;todo	cmp #mapTileTurnstileU + wallTurnstile	; if up tile found then y = 0 (up)
+;todo	cmp #mapTileTurnstileV + wallTurnstile	; if up tile found then y = 0 (up)
 	beq ladybugUpdateTurnstilePush
 
 	iny
@@ -5437,9 +5446,10 @@ spriteOffset = 4				; correction factor for center of tile
 	lsr a
 	lsr a
 	lsr a
+	sec
+	sbc #1
 	tax
 
-	dex
 	clc					; tileMapAddr = x - 1 + tileMapRow(y - 1)
 	adc tileMapRowLo - 1, y
 	sta tileMapAddr + 0
@@ -5449,7 +5459,6 @@ spriteOffset = 4				; correction factor for center of tile
 
 	inx
 	txa
-
 	clc					; screenTileAddr = x + screenRow(y + 4)
 	adc screenRowLo + 4, y
 	sta screenTileAddr + 0
