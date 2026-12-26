@@ -4135,8 +4135,10 @@
 
 .animateLadybugEntryTable
 
-	equb (ladybugStartX - ladybugEntryX) - 1, moveRight
-	equb (ladybugEntryY - ladybugStartY) - 1, moveUp
+	equb (1 * 8 - ladybugEntryX) - 1, moveRight
+	equb (ladybugEntryY - 21 * 8) -1, moveUp
+	equb 79, moveRight
+	equb 31, moveUp
 	equb 1, moveUp + moveStop
 	equb 0
 
