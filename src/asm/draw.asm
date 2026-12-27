@@ -1607,6 +1607,8 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 ; todo
 
+	rts
+
 	lda #levelIntroTime			; set display time
 	sta pauseCounter
 
