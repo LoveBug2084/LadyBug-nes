@@ -14,8 +14,8 @@ free          &BE - &FF , 66 bytes
 ----------------------------------------------------
 rom
 ----------------------------------------------------
-used          &C000 - &E835 , 10294 bytes
-free          &E836 - &FFF9 , 6084 bytes
+used          &C000 - &E861 , 10338 bytes
+free          &E862 - &FFF9 , 6040 bytes
 ----------------------------------------------------
 
 
@@ -505,7 +505,7 @@ free          &E836 - &FFF9 , 6084 bytes
      C0FA   F0 02      BEQ &C0FE
      C0FC   85 4D      STA &4D
 .enemyTimerUpdateSound
-     C0FE   20 E0 E0   JSR &E0E0
+     C0FE   20 0C E1   JSR &E10C
      C101   A5 4C      LDA &4C
      C103   C9 4E      CMP #&4E
      C105   D0 0F      BNE &C116
@@ -513,7 +513,7 @@ free          &E836 - &FFF9 , 6084 bytes
      C109   C9 04      CMP #&04
      C10B   F0 09      BEQ &C116
      C10D   A9 07      LDA #&07
-     C10F   20 E6 E0   JSR &E0E6
+     C10F   20 12 E1   JSR &E112
      C112   A9 FF      LDA #&FF
      C114   85 49      STA &49
 .enemyTimerUpdateExit
@@ -996,9 +996,9 @@ free          &E836 - &FFF9 , 6084 bytes
      C41E   D8         CLD
      C41F   A2 FF      LDX #&FF
      C421   9A         TXS
-     C422   20 AE E7   JSR &E7AE
-     C425   20 F5 E7   JSR &E7F5
-     C428   20 FF DD   JSR &DDFF
+     C422   20 DA E7   JSR &E7DA
+     C425   20 21 E8   JSR &E821
+     C428   20 FE DD   JSR &DDFE
      C42B   A9 B0      LDA #&B0
      C42D   8D 00 20   STA &2000
 .gameIntroScreen
@@ -1010,28 +1010,28 @@ free          &E836 - &FFF9 , 6084 bytes
      C43A   20 89 C3   JSR &C389
      C43D   20 C8 C3   JSR &C3C8
      C440   20 02 CA   JSR &CA02
-     C443   20 80 DE   JSR &DE80
-     C446   20 B4 DE   JSR &DEB4
+     C443   20 7F DE   JSR &DE7F
+     C446   20 B3 DE   JSR &DEB3
 .gameLevelStart
      C449   20 89 C3   JSR &C389
      C44C   20 02 CA   JSR &CA02
-     C44F   20 80 DE   JSR &DE80
-     C452   20 B4 DE   JSR &DEB4
-     C455   20 B9 DF   JSR &DFB9
+     C44F   20 7F DE   JSR &DE7F
+     C452   20 B3 DE   JSR &DEB3
+     C455   20 E5 DF   JSR &DFE5
      C458   20 1D C1   JSR &C11D
      C45B   20 86 C1   JSR &C186
      C45E   A2 01      LDX #&01
      C460   20 8E C0   JSR &C08E
 .gameLevelContinue
      C463   20 89 C3   JSR &C389
-     C466   20 02 DF   JSR &DF02
+     C466   20 2E DF   JSR &DF2E
      C469   20 60 C3   JSR &C360
      C46C   A5 20      LDA &20
      C46E   D0 03      BNE &C473
      C470   4C 0E C5   JMP &C50E
 .gameLevelContinueDrawMiddle
      C473   20 25 C2   JSR &C225
-     C476   20 6A DF   JSR &DF6A
+     C476   20 96 DF   JSR &DF96
      C479   20 56 D0   JSR &D056
      C47C   20 A8 D0   JSR &D0A8
      C47F   A9 00      LDA #&00
@@ -1060,12 +1060,12 @@ free          &E836 - &FFF9 , 6084 bytes
      C4B4   20 67 D3   JSR &D367
      C4B7   20 04 C6   JSR &C604
      C4BA   20 89 C3   JSR &C389
-     C4BD   20 39 DE   JSR &DE39
+     C4BD   20 38 DE   JSR &DE38
      C4C0   20 EB D1   JSR &D1EB
      C4C3   20 9A C0   JSR &C09A
      C4C6   20 FD CF   JSR &CFFD
      C4C9   20 59 DD   JSR &DD59
-     C4CC   20 C3 DD   JSR &DDC3
+     C4CC   20 C2 DD   JSR &DDC2
      C4CF   A9 3F      LDA #&3F
      C4D1   8D 06 20   STA &2006
      C4D4   A9 00      LDA #&00
@@ -1094,9 +1094,9 @@ free          &E836 - &FFF9 , 6084 bytes
      C500   C6 25      DEC &25
      C502   D0 F6      BNE &C4FA
 .checkQuitReturnTrue
-     C504   20 C5 E0   JSR &E0C5
+     C504   20 F1 E0   JSR &E0F1
      C507   A9 09      LDA #&09
-     C509   20 E6 E0   JSR &E0E6
+     C509   20 12 E1   JSR &E112
      C50C   38         SEC
      C50D   60         RTS
 .gameOver
@@ -1106,7 +1106,7 @@ free          &E836 - &FFF9 , 6084 bytes
      C515   A9 5A      LDA #&5A
      C517   85 23      STA &23
      C519   20 89 C5   JSR &C589
-     C51C   20 DD DF   JSR &DFDD
+     C51C   20 09 E0   JSR &E009
 Macro bw:
      C51F   21
      C520   A7
@@ -1160,15 +1160,15 @@ End macro bw
 .checkHighScoreRegister
      C57B   20 F7 CC   JSR &CCF7
      C57E   A9 0D      LDA #&0D
-     C580   20 E6 E0   JSR &E0E6
+     C580   20 12 E1   JSR &E112
      C583   20 41 D5   JSR &D541
-     C586   4C B8 DF   JMP &DFB8
+     C586   4C E4 DF   JMP &DFE4
 .initMiddle
      C589   20 60 C3   JSR &C360
      C58C   20 DA D1   JSR &D1DA
      C58F   20 25 C2   JSR &C225
      C592   20 F9 C1   JSR &C1F9
-     C595   4C 6A DF   JMP &DF6A
+     C595   4C 96 DF   JMP &DF96
 .ladybugEntryAnimation
      C598   A5 2A      LDA &2A
      C59A   F0 28      BEQ &C5C4
@@ -1179,7 +1179,7 @@ End macro bw
      C5A4   C9 BC      CMP #&BC
      C5A6   D0 09      BNE &C5B1
      C5A8   A9 0A      LDA #&0A
-     C5AA   20 E6 E0   JSR &E0E6
+     C5AA   20 12 E1   JSR &E112
      C5AD   A9 48      LDA #&48
      C5AF   85 44      STA &44
 .ladybugEntryAnimationNext
@@ -1209,7 +1209,7 @@ End macro bw
      C5DB   A9 FF      LDA #&FF
      C5DD   85 39      STA &39
      C5DF   A9 01      LDA #&01
-     C5E1   20 E6 E0   JSR &E0E6
+     C5E1   20 12 E1   JSR &E112
 .checkLevelEndFalse
      C5E4   18         CLC
      C5E5   60         RTS
@@ -1329,7 +1329,7 @@ End macro bw
      C697   A5 88      LDA &88
      C699   85 05      STA &05
      C69B   A9 09      LDA #&09
-     C69D   20 E6 E0   JSR &E0E6
+     C69D   20 12 E1   JSR &E112
      C6A0   C6 4B      DEC &4B
      C6A2   A9 08      LDA #&08
      C6A4   95 82      STA &82,X
@@ -1600,7 +1600,7 @@ End macro bw
      C851   5A
 .instructionsLettersEnd
 .instructions
-     C852   20 C5 E0   JSR &E0C5
+     C852   20 F1 E0   JSR &E0F1
      C855   A5 11      LDA &11
      C857   F0 02      BEQ &C85B
      C859   38         SEC
@@ -1609,8 +1609,8 @@ End macro bw
      C85B   20 89 C5   JSR &C589
      C85E   A9 F6      LDA #&F6
      C860   A9 02      LDA #&02
-     C862   20 B5 DF   JSR &DFB5
-     C865   20 DD DF   JSR &DFDD
+     C862   20 E1 DF   JSR &DFE1
+     C865   20 09 E0   JSR &E009
 Macro bw:
      C868   21
      C869   02
@@ -1626,7 +1626,7 @@ End macro bw
      C880   A9 08      LDA #&08
      C882   CA         DEX
      C883   D0 F9      BNE &C87E
-     C885   20 DD DF   JSR &DFDD
+     C885   20 09 E0   JSR &E009
 Macro bw:
      C888   21
      C889   82
@@ -1645,7 +1645,7 @@ End macro bw
      C8A7   E8         INX
      C8A8   E0 0F      CPX #&0F
      C8AA   D0 F4      BNE &C8A0
-     C8AC   20 DD DF   JSR &DFDD
+     C8AC   20 09 E0   JSR &E009
 Macro bw:
      C8AF   21
      C8B0   AA
@@ -1653,14 +1653,14 @@ End macro bw
      C8B1   02
      C8B2   2C 38 35 ...
      C8C3   FF
-     C8C4   20 DD DF   JSR &DFDD
+     C8C4   20 09 E0   JSR &E009
 Macro bw:
      C8C7   21
      C8C8   FA
 End macro bw
      C8C9   30 2A 3B ...
      C8D6   FF
-     C8D7   20 DD DF   JSR &DFDD
+     C8D7   20 09 E0   JSR &E009
 Macro bw:
      C8DA   22
      C8DB   5A
@@ -1668,7 +1668,7 @@ End macro bw
      C8DC   05
      C8DD   3B 2E 3D ...
      C8EA   FF
-     C8EB   20 DD DF   JSR &DFDD
+     C8EB   20 09 E0   JSR &E009
 Macro bw:
      C8EE   22
      C8EF   62
@@ -1676,7 +1676,7 @@ End macro bw
      C8F0   03
      C8F1   36 38 3F ...
      C900   FF
-     C901   20 DD DF   JSR &DFDD
+     C901   20 09 E0   JSR &E009
 Macro bw:
      C904   22
      C905   6A
@@ -1684,13 +1684,13 @@ End macro bw
      C906   01
      C907   31 38 35 ...
      C918   FF
-     C919   20 DD DF   JSR &DFDD
+     C919   20 09 E0   JSR &E009
 Macro bw:
      C91C   22
      C91D   EA
 End macro bw
      C91E   A9 08      LDA #&08
-     C920   20 E6 E0   JSR &E0E6
+     C920   20 12 E1   JSR &E112
      C923   A9 A5      LDA #&A5
      C925   85 24      STA &24
 .instructionsRelease
@@ -1709,13 +1709,13 @@ End macro bw
      C93F   F0 02      BEQ &C943
      C941   D0 E4      BNE &C927
 .instructionsReturnFalse
-     C943   20 C5 E0   JSR &E0C5
+     C943   20 F1 E0   JSR &E0F1
      C946   A9 09      LDA #&09
-     C948   20 E6 E0   JSR &E0E6
+     C948   20 12 E1   JSR &E112
      C94B   18         CLC
      C94C   60         RTS
 .instructionsReturnTrue
-     C94D   20 C5 E0   JSR &E0C5
+     C94D   20 F1 E0   JSR &E0F1
      C950   38         SEC
      C951   60         RTS
 .instructionsFunctions
@@ -1724,11 +1724,11 @@ End macro bw
      C958   20 AA D1   JSR &D1AA
      C95B   20 04 C6   JSR &C604
      C95E   20 89 C3   JSR &C389
-     C961   20 82 E0   JSR &E082
+     C961   20 AE E0   JSR &E0AE
      C964   20 31 C8   JSR &C831
      C967   20 FD CF   JSR &CFFD
      C96A   20 D2 D1   JSR &D1D2
-     C96D   20 C3 DD   JSR &DDC3
+     C96D   20 C2 DD   JSR &DDC2
      C970   20 79 C3   JSR &C379
      C973   20 90 C3   JSR &C390
      C976   A5 AF      LDA &AF
@@ -1906,8 +1906,8 @@ End macro bw
 .mainMenu
      CA81   A9 00      LDA #&00
      CA83   85 11      STA &11
-     CA85   20 F1 DE   JSR &DEF1
-     CA88   20 B7 DF   JSR &DFB7
+     CA85   20 F3 DE   JSR &DEF3
+     CA88   20 E3 DF   JSR &DFE3
      CA8B   A9 00      LDA #&00
      CA8D   85 3F      STA &3F
      CA8F   85 43      STA &43
@@ -1949,11 +1949,11 @@ End macro bw
      CAC8   20 AA D1   JSR &D1AA
      CACB   20 04 C6   JSR &C604
      CACE   20 89 C3   JSR &C389
-     CAD1   20 82 E0   JSR &E082
+     CAD1   20 AE E0   JSR &E0AE
      CAD4   20 31 C8   JSR &C831
      CAD7   20 FD CF   JSR &CFFD
      CADA   20 D2 D1   JSR &D1D2
-     CADD   20 C3 DD   JSR &DDC3
+     CADD   20 C2 DD   JSR &DDC2
      CAE0   20 79 C3   JSR &C379
      CAE3   20 90 C3   JSR &C390
      CAE6   A5 A8      LDA &A8
@@ -1962,7 +1962,7 @@ End macro bw
      CAEC   A5 22      LDA &22
      CAEE   29 07      AND #&07
      CAF0   D0 03      BNE &CAF5
-     CAF2   20 E0 E0   JSR &E0E0
+     CAF2   20 0C E1   JSR &E10C
 .mainMenuFunctionsExit
      CAF5   A5 AF      LDA &AF
      CAF7   29 DF      AND #&DF
@@ -1995,7 +1995,7 @@ End macro bw
 .mainMenuProcessUpExit
      CB21   85 A8      STA &A8
      CB23   A9 06      LDA #&06
-     CB25   20 E6 E0   JSR &E0E6
+     CB25   20 12 E1   JSR &E112
      CB28   18         CLC
      CB29   60         RTS
 .mainMenuProcessDown
@@ -2016,7 +2016,7 @@ End macro bw
 .mainMenuProcessDownExit
      CB43   85 A8      STA &A8
      CB45   A9 06      LDA #&06
-     CB47   20 E6 E0   JSR &E0E6
+     CB47   20 12 E1   JSR &E112
      CB4A   18         CLC
      CB4B   60         RTS
 .mainMenuProcessStart
@@ -2035,14 +2035,14 @@ End macro bw
 .mainMenuProcessStartExit
      CB66   20 10 CC   JSR &CC10
      CB69   A9 05      LDA #&05
-     CB6B   20 E6 E0   JSR &E0E6
+     CB6B   20 12 E1   JSR &E112
      CB6E   A5 A8      LDA &A8
 .mainMenuProcessStartLadybugLives
      CB70   C9 03      CMP #&03
      CB72   D0 09      BNE &CB7D
      CB74   A5 15      LDA &15
      CB76   85 20      STA &20
-     CB78   20 02 DF   JSR &DF02
+     CB78   20 2E DF   JSR &DF2E
      CB7B   18         CLC
      CB7C   60         RTS
 .mainMenuProcessStartEnemySpeed
@@ -2062,11 +2062,11 @@ End macro bw
      CB8F   38         SEC
      CB90   60         RTS
 .mainMenuHighScores
-     CB91   20 C5 E0   JSR &E0C5
+     CB91   20 F1 E0   JSR &E0F1
      CB94   A9 05      LDA #&05
-     CB96   20 E6 E0   JSR &E0E6
-     CB99   20 B8 DF   JSR &DFB8
-     CB9C   20 B7 DF   JSR &DFB7
+     CB96   20 12 E1   JSR &E112
+     CB99   20 E4 DF   JSR &DFE4
+     CB9C   20 E3 DF   JSR &DFE3
      CB9F   18         CLC
      CBA0   60         RTS
 .mainMenuProcessKeyboard
@@ -2166,7 +2166,7 @@ End macro bw
      CC15   85 5B      STA &5B
      CC17   A9 CC      LDA #&CC
      CC19   85 5C      STA &5C
-     CC1B   4C 0D E0   JMP &E00D
+     CC1B   4C 39 E0   JMP &E039
 .mainMenuDrawEnemySettingNormal
      CC1E   C9 01      CMP #&01
      CC20   D0 0B      BNE &CC2D
@@ -2174,7 +2174,7 @@ End macro bw
      CC24   85 5B      STA &5B
      CC26   A9 CC      LDA #&CC
      CC28   85 5C      STA &5C
-     CC2A   4C 0D E0   JMP &E00D
+     CC2A   4C 39 E0   JMP &E039
 .mainMenuDrawEnemySettingHard
      CC2D   C9 02      CMP #&02
      CC2F   D0 0B      BNE &CC3C
@@ -2182,13 +2182,13 @@ End macro bw
      CC33   85 5B      STA &5B
      CC35   A9 CC      LDA #&CC
      CC37   85 5C      STA &5C
-     CC39   4C 0D E0   JMP &E00D
+     CC39   4C 39 E0   JMP &E039
 .mainMenuDrawEnemySettingMax
      CC3C   A9 56      LDA #&56
      CC3E   85 5B      STA &5B
      CC40   A9 CC      LDA #&CC
      CC42   85 5C      STA &5C
-     CC44   4C 0D E0   JMP &E00D
+     CC44   4C 39 E0   JMP &E039
 .enemyEasy
      CC47   2E 2A 3C ...
      CC4B   FF
@@ -2258,7 +2258,7 @@ End macro bw
 .checkPauseGameActivate
      CCAD   A9 FF      LDA #&FF
      CCAF   85 42      STA &42
-     CCB1   20 DD DF   JSR &DFDD
+     CCB1   20 09 E0   JSR &E009
      CCB4   AA 23
      CCB6   08
      CCB7   00 00 39 ...
@@ -2277,7 +2277,7 @@ End macro bw
      CCCE   F0 F2      BEQ &CCC2
      CCD0   A9 00      LDA #&00
      CCD2   85 42      STA &42
-     CCD4   20 DC DE   JSR &DEDC
+     CCD4   20 DE DE   JSR &DEDE
      CCD7   18         CLC
      CCD8   60         RTS
 .nameRegText
@@ -2294,38 +2294,38 @@ End macro bw
      CD04   85 3F      STA &3F
      CD06   85 4B      STA &4B
      CD08   A9 04      LDA #&04
-     CD0A   20 B5 DF   JSR &DFB5
+     CD0A   20 E1 DF   JSR &DFE1
      CD0D   A0 03      LDY #&03
-     CD0F   20 DC DF   JSR &DFDC
-     CD12   20 DD DF   JSR &DFDD
+     CD0F   20 08 E0   JSR &E008
+     CD12   20 09 E0   JSR &E009
      CD15   3A 21
      CD17   05
      CD18   3B 2E 30 ...
      CD25   FF
-     CD26   20 DD DF   JSR &DFDD
+     CD26   20 09 E0   JSR &E009
      CD29   62 21
      CD2B   03
      CD2C   31 32 30 ...
      CD3B   FF
-     CD3C   20 DD DF   JSR &DFDD
+     CD3C   20 09 E0   JSR &E009
      CD3F   FA 21
      CD41   04
      CD42   2D 2D 2D ...
      CD4C   FF
-     CD4D   20 DD DF   JSR &DFDD
+     CD4D   20 09 E0   JSR &E009
      CD50   22 22
      CD52   02
      CD53   2A 00 2B ...
      CD62   FF
-     CD63   20 DD DF   JSR &DFDD
+     CD63   20 09 E0   JSR &E009
      CD66   62 22
      CD68   32 00 33 ...
      CD77   FF
-     CD78   20 DD DF   JSR &DFDD
+     CD78   20 09 E0   JSR &E009
      CD7B   A2 22
      CD7D   3A 00 3B ...
      CD8C   FF
-     CD8D   20 DD DF   JSR &DFDD
+     CD8D   20 09 E0   JSR &E009
      CD90   E2 22
      CD92   A0 00      LDY #&00
      CD94   A5 18      LDA &18
@@ -2354,7 +2354,7 @@ End macro bw
      CDBC   20 82 D1   JSR &D182
      CDBF   20 81 CE   JSR &CE81
      CDC2   A9 0C      LDA #&0C
-     CDC4   20 E6 E0   JSR &E0E6
+     CDC4   20 12 E1   JSR &E112
 .nameRegWaitRelease
      CDC7   20 DD CD   JSR &CDDD
      CDCA   B0 0E      BCS &CDDA
@@ -2366,12 +2366,12 @@ End macro bw
      CDD5   20 1C CE   JSR &CE1C
      CDD8   90 ED      BCC &CDC7
 .nameRegExit
-     CDDA   4C C5 E0   JMP &E0C5
+     CDDA   4C F1 E0   JMP &E0F1
 .nameRegFunctions
      CDDD   20 AA D1   JSR &D1AA
      CDE0   20 04 C6   JSR &C604
      CDE3   20 89 C3   JSR &C389
-     CDE6   20 82 E0   JSR &E082
+     CDE6   20 AE E0   JSR &E0AE
      CDE9   20 31 C8   JSR &C831
      CDEC   20 DC C0   JSR &C0DC
      CDEF   20 FD CF   JSR &CFFD
@@ -2414,7 +2414,7 @@ End macro bw
      CE28   46 AF      LSR &AF
      CE2A   90 10      BCC &CE3C
      CE2C   A9 06      LDA #&06
-     CE2E   20 E6 E0   JSR &E0E6
+     CE2E   20 12 E1   JSR &E112
      CE31   38         SEC
      CE32   A5 A5      LDA &A5
      CE34   E9 01      SBC #&01
@@ -2425,7 +2425,7 @@ End macro bw
      CE3C   46 AF      LSR &AF
      CE3E   90 12      BCC &CE52
      CE40   A9 06      LDA #&06
-     CE42   20 E6 E0   JSR &E0E6
+     CE42   20 12 E1   JSR &E112
      CE45   18         CLC
      CE46   A5 A5      LDA &A5
      CE48   69 08      ADC #&08
@@ -2437,7 +2437,7 @@ End macro bw
      CE52   46 AF      LSR &AF
      CE54   90 10      BCC &CE66
      CE56   A9 06      LDA #&06
-     CE58   20 E6 E0   JSR &E0E6
+     CE58   20 12 E1   JSR &E112
      CE5B   38         SEC
      CE5C   A5 A5      LDA &A5
      CE5E   E9 08      SBC #&08
@@ -2448,7 +2448,7 @@ End macro bw
      CE66   46 AF      LSR &AF
      CE68   90 12      BCC &CE7C
      CE6A   A9 06      LDA #&06
-     CE6C   20 E6 E0   JSR &E0E6
+     CE6C   20 12 E1   JSR &E112
      CE6F   18         CLC
      CE70   A5 A5      LDA &A5
      CE72   69 01      ADC #&01
@@ -2480,7 +2480,7 @@ End macro bw
      CEA1   A9 30      LDA #&30
      CEA3   A9 2D      LDA #&2D
      CEA5   A9 08      LDA #&08
-     CEA7   20 E6 E0   JSR &E0E6
+     CEA7   20 12 E1   JSR &E112
      CEAA   4C 7C CE   JMP &CE7C
 .nameRegProcessChr
      CEAD   A4 A7      LDY &A7
@@ -2496,7 +2496,7 @@ End macro bw
      CEC1   B1 28      LDA (&28),Y
      CEC3   E6 A7      INC &A7
      CEC5   A9 05      LDA #&05
-     CEC7   20 E6 E0   JSR &E0E6
+     CEC7   20 12 E1   JSR &E112
      CECA   4C 7C CE   JMP &CE7C
 .nameRegCursorErase
      CECD   A9 0A      LDA #&0A
@@ -2574,7 +2574,7 @@ End macro bw
      CF49   A9 FF      LDA #&FF
      CF4B   85 31      STA &31
      CF4D   A9 0D      LDA #&0D
-     CF4F   20 E6 E0   JSR &E0E6
+     CF4F   20 12 E1   JSR &E112
      CF52   4C 76 CF   JMP &CF76
 .checkBonusExtra
      CF55   A5 32      LDA &32
@@ -2592,7 +2592,7 @@ End macro bw
      CF6D   A9 FF      LDA #&FF
      CF6F   85 32      STA &32
      CF71   A9 0D      LDA #&0D
-     CF73   20 E6 E0   JSR &E0E6
+     CF73   20 12 E1   JSR &E112
 .checkBonusExit
      CF76   18         CLC
      CF77   60         RTS
@@ -2604,21 +2604,21 @@ End macro bw
      CF80   A5 43      LDA &43
      CF82   05 44      ORA &44
      CF84   D0 F0      BNE &CF76
-     CF86   20 C5 E0   JSR &E0C5
-     CF89   20 DB DF   JSR &DFDB
+     CF86   20 F1 E0   JSR &E0F1
+     CF89   20 07 E0   JSR &E007
      CF8C   20 B9 C7   JSR &C7B9
      CF8F   20 AF C7   JSR &C7AF
      CF92   A9 00      LDA #&00
      CF94   85 2F      STA &2F
      CF96   A9 00      LDA #&00
-     CF98   20 E6 E0   JSR &E0E6
+     CF98   20 12 E1   JSR &E112
      CF9B   38         SEC
      CF9C   60         RTS
 .checkBonusSpecialActive
      CF9D   A5 43      LDA &43
      CF9F   05 44      ORA &44
      CFA1   D0 D3      BNE &CF76
-     CFA3   20 DB DF   JSR &DFDB
+     CFA3   20 07 E0   JSR &E007
      CFA6   20 B4 C7   JSR &C7B4
      CFA9   F8         SED
      CFAA   18         CLC
@@ -2633,7 +2633,7 @@ End macro bw
      CFB8   05 0D      ORA &0D
      CFBA   85 0D      STA &0D
      CFBC   A9 00      LDA #&00
-     CFBE   20 E6 E0   JSR &E0E6
+     CFBE   20 12 E1   JSR &E112
      CFC1   20 B9 C7   JSR &C7B9
      CFC4   38         SEC
      CFC5   60         RTS
@@ -2641,7 +2641,7 @@ End macro bw
      CFC6   A5 43      LDA &43
      CFC8   05 44      ORA &44
      CFCA   D0 AA      BNE &CF76
-     CFCC   20 DB DF   JSR &DFDB
+     CFCC   20 07 E0   JSR &E007
      CFCF   F8         SED
      CFD0   18         CLC
      CFD1   A9 02      LDA #&02
@@ -2655,7 +2655,7 @@ End macro bw
      CFDE   05 0C      ORA &0C
      CFE0   85 0C      STA &0C
      CFE2   A9 00      LDA #&00
-     CFE4   20 E6 E0   JSR &E0E6
+     CFE4   20 12 E1   JSR &E112
      CFE7   20 B9 C7   JSR &C7B9
      CFEA   38         SEC
      CFEB   60         RTS
@@ -3094,7 +3094,7 @@ End macro bw
      D228   85 43      STA &43
      D22A   85 44      STA &44
      D22C   A9 0D      LDA #&0D
-     D22E   4C E6 E0   JMP &E0E6
+     D22E   4C 12 E1   JMP &E112
 .checkForObjectCenterScore
      D231   A9 FF      LDA #&FF
      D233   85 35      STA &35
@@ -3106,7 +3106,7 @@ End macro bw
      D23F   A9 C3      LDA #&C3
      D241   85 44      STA &44
      D243   A9 0C      LDA #&0C
-     D245   20 E6 E0   JSR &E0E6
+     D245   20 12 E1   JSR &E112
      D248   4C A5 C7   JMP &C7A5
 .checkForObjectTile
      D24B   A0 18      LDY #&18
@@ -3132,7 +3132,7 @@ End macro bw
      D26E   85 05      STA &05
      D270   C6 3A      DEC &3A
      D272   A9 06      LDA #&06
-     D274   20 E6 E0   JSR &E0E6
+     D274   20 12 E1   JSR &E112
      D277   A9 01      LDA #&01
      D279   4C 68 C7   JMP &C768
 .checkForObjectSkull
@@ -3169,7 +3169,7 @@ End macro bw
      D2B7   F0 07      BEQ &D2C0
      D2B9   A9 00      LDA #&00
      D2BB   85 2F      STA &2F
-     D2BD   20 98 DD   JSR &DD98
+     D2BD   20 04 DF   JSR &DF04
 .checkForObjectScoreDisplay
      D2C0   20 27 D3   JSR &D327
      D2C3   A5 82      LDA &82
@@ -3182,7 +3182,7 @@ End macro bw
      D2D0   85 44      STA &44
 .checkForObjectExit
      D2D2   A9 08      LDA #&08
-     D2D4   20 E6 E0   JSR &E0E6
+     D2D4   20 12 E1   JSR &E112
      D2D7   A6 53      LDX &53
      D2D9   60         RTS
 .checkForObjectLetter
@@ -3267,7 +3267,7 @@ End macro bw
      D34D   85 49      STA &49
      D34F   85 34      STA &34
      D351   85 2F      STA &2F
-     D353   20 98 DD   JSR &DD98
+     D353   20 04 DF   JSR &DF04
      D356   A9 FF      LDA #&FF
      D358   85 2B      STA &2B
      D35A   C6 20      DEC &20
@@ -3275,7 +3275,7 @@ End macro bw
      D35E   85 43      STA &43
      D360   85 44      STA &44
      D362   A9 0B      LDA #&0B
-     D364   4C E6 E0   JMP &E0E6
+     D364   4C 12 E1   JMP &E112
 .ladybugUpdate
      D367   A5 43      LDA &43
      D369   D0 04      BNE &D36F
@@ -3491,7 +3491,7 @@ End macro bw
      D4D5   85 5F      STA &5F
 .ladybugUpdateTurnstileExit
      D4D7   A9 05      LDA #&05
-     D4D9   4C E6 E0   JMP &E0E6
+     D4D9   4C 12 E1   JMP &E112
 .ladybugUpdateTurnstileX
      D4DC   00
      D4DD   00
@@ -3576,7 +3576,7 @@ End macro bw
      D549   85 1E      STA &1E
      D54B   AD 02 03   LDA &0302
      D54E   85 1F      STA &1F
-     D550   4C B4 DE   JMP &DEB4
+     D550   4C B3 DE   JMP &DEB3
 .readKey
      D553   60         RTS
 .vegetableCucumber
@@ -4160,500 +4160,519 @@ End macro bw
      DD96   60         RTS
 .drawCenterScore
      DD97   60         RTS
-.drawLowerInfoDiamond
-     DD98   60         RTS
 .drawObjectScore
-     DD99   60         RTS
+     DD98   60         RTS
 .drawMapTileSpace
-     DD9A   60         RTS
+     DD99   60         RTS
 .drawDec
-     DD9B   48         PHA
-     DD9C   A9 FF      LDA #&FF
-     DD9E   85 BD      STA &BD
-     DDA0   38         SEC
-     DDA1   68         PLA
+     DD9A   48         PHA
+     DD9B   A9 FF      LDA #&FF
+     DD9D   85 BD      STA &BD
+     DD9F   38         SEC
+     DDA0   68         PLA
 .drawDecLoop
-     DDA2   E6 BD      INC &BD
-     DDA4   E9 0A      SBC #&0A
-     DDA6   B0 FA      BCS &DDA2
-     DDA8   69 0A      ADC #&0A
-     DDAA   48         PHA
-     DDAB   A5 BD      LDA &BD
-     DDAD   20 B1 DD   JSR &DDB1
-     DDB0   68         PLA
+     DDA1   E6 BD      INC &BD
+     DDA3   E9 0A      SBC #&0A
+     DDA5   B0 FA      BCS &DDA1
+     DDA7   69 0A      ADC #&0A
+     DDA9   48         PHA
+     DDAA   A5 BD      LDA &BD
+     DDAC   20 B0 DD   JSR &DDB0
+     DDAF   68         PLA
 .drawDigit
-     DDB1   F0 02      BEQ &DDB5
-     DDB3   C6 0E      DEC &0E
+     DDB0   F0 02      BEQ &DDB4
+     DDB2   C6 0E      DEC &0E
 .drawDigitCheckBlanking
-     DDB5   24 0E      BIT &0E
-     DDB7   30 04      BMI &DDBD
-     DDB9   A9 00      LDA #&00
-     DDBB   F0 02      BEQ &DDBF
+     DDB4   24 0E      BIT &0E
+     DDB6   30 04      BMI &DDBC
+     DDB8   A9 00      LDA #&00
+     DDBA   F0 02      BEQ &DDBE
 .drawDigitNext
-     DDBD   09 20      ORA #&20
+     DDBC   09 20      ORA #&20
 .drawDigitPrint
-     DDBF   8D 07 20   STA &2007
-     DDC2   60         RTS
+     DDBE   8D 07 20   STA &2007
+     DDC1   60         RTS
 .drawScore
-     DDC3   A9 18      LDA #&18
-     DDC5   85 13      STA &13
-     DDC7   A9 23      LDA #&23
-     DDC9   8D 06 20   STA &2006
-     DDCC   A9 70      LDA #&70
-     DDCE   8D 06 20   STA &2006
+     DDC2   A9 18      LDA #&18
+     DDC4   85 13      STA &13
+     DDC6   A9 23      LDA #&23
+     DDC8   8D 06 20   STA &2006
+     DDCB   A9 70      LDA #&70
+     DDCD   8D 06 20   STA &2006
 .drawScoreDigits
-     DDD1   A9 00      LDA #&00
-     DDD3   85 0E      STA &0E
-     DDD5   A0 02      LDY #&02
-     DDD7   B1 13      LDA (&13),Y
-     DDD9   20 9B DD   JSR &DD9B
-     DDDC   88         DEY
-     DDDD   B1 13      LDA (&13),Y
-     DDDF   20 9B DD   JSR &DD9B
-     DDE2   88         DEY
-     DDE3   B1 13      LDA (&13),Y
-     DDE5   20 9B DD   JSR &DD9B
-     DDE8   A9 20      LDA #&20
-     DDEA   8D 07 20   STA &2007
-     DDED   60         RTS
+     DDD0   A9 00      LDA #&00
+     DDD2   85 0E      STA &0E
+     DDD4   A0 02      LDY #&02
+     DDD6   B1 13      LDA (&13),Y
+     DDD8   20 9A DD   JSR &DD9A
+     DDDB   88         DEY
+     DDDC   B1 13      LDA (&13),Y
+     DDDE   20 9A DD   JSR &DD9A
+     DDE1   88         DEY
+     DDE2   B1 13      LDA (&13),Y
+     DDE4   20 9A DD   JSR &DD9A
+     DDE7   A9 20      LDA #&20
+     DDE9   8D 07 20   STA &2007
+     DDEC   60         RTS
 .drawHighScore
-     DDEE   A9 1D      LDA #&1D
-     DDF0   85 13      STA &13
-     DDF2   A9 23      LDA #&23
-     DDF4   8D 06 20   STA &2006
-     DDF7   A9 90      LDA #&90
-     DDF9   8D 06 20   STA &2006
-     DDFC   4C D1 DD   JMP &DDD1
+     DDED   A9 1D      LDA #&1D
+     DDEF   85 13      STA &13
+     DDF1   A9 23      LDA #&23
+     DDF3   8D 06 20   STA &2006
+     DDF6   A9 90      LDA #&90
+     DDF8   8D 06 20   STA &2006
+     DDFB   4C D0 DD   JMP &DDD0
 .drawUpperInfoFrame
-     DDFF   20 DD DF   JSR &DFDD
+     DDFE   20 09 E0   JSR &E009
 Macro bw:
-     DE02   20
-     DE03   40
+     DE01   20
+     DE02   40
 End macro bw
-     DE04   6D
+     DE03   6D
+     DE04   6E
      DE05   6E
      DE06   6E
      DE07   6E
      DE08   6E
      DE09   6E
      DE0A   6E
-     DE0B   6E
-     DE0C   6F
+     DE0B   6F
+     DE0C   70
      DE0D   70
      DE0E   70
      DE0F   70
      DE10   70
-     DE11   70
-     DE12   71
+     DE11   71
+     DE12   72
      DE13   72
      DE14   72
      DE15   72
      DE16   72
      DE17   72
      DE18   72
-     DE19   72
-     DE1A   73
-     DE1B   FF
-     DE1C   20 DD DF   JSR &DFDD
+     DE19   73
+     DE1A   FF
+     DE1B   20 09 E0   JSR &E009
 Macro bw:
-     DE1F   20
-     DE20   60
+     DE1E   20
+     DE1F   60
 End macro bw
-     DE21   74
-     DE22   00 00 00 ...
-     DE29   75
-     DE2A   00 00 00 ...
-     DE2F   76
-     DE30   00 
-     DE31   64
-     DE32   00 
-     DE33   64
-     DE34   00 
-     DE35   64
-     DE36   00 
-     DE37   77
-     DE38   FF
+     DE20   74
+     DE21   00 00 00 ...
+     DE28   75
+     DE29   00 00 00 ...
+     DE2E   76
+     DE2F   00 
+     DE30   64
+     DE31   00 
+     DE32   64
+     DE33   00 
+     DE34   64
+     DE35   00 
+     DE36   77
+     DE37   FF
 .drawUpperInfo
-     DE39   A5 06      LDA &06
-     DE3B   30 42      BMI &DE7F
-     DE3D   A5 0C      LDA &0C
-     DE3F   0A         ASL A
-     DE40   85 2D      STA &2D
-     DE42   A5 0D      LDA &0D
-     DE44   2A         ROL A
-     DE45   85 2E      STA &2E
-     DE47   20 DD DF   JSR &DFDD
+     DE38   A5 06      LDA &06
+     DE3A   30 42      BMI &DE7E
+     DE3C   A5 0C      LDA &0C
+     DE3E   0A         ASL A
+     DE3F   85 2D      STA &2D
+     DE41   A5 0D      LDA &0D
+     DE43   2A         ROL A
+     DE44   85 2E      STA &2E
+     DE46   20 09 E0   JSR &E009
 Macro bw:
-     DE4A   20
-     DE4B   61
+     DE49   20
+     DE4A   61
 End macro bw
-     DE4C   FF
-     DE4D   A2 00      LDX #&00
-     DE4F   A0 07      LDY #&07
-     DE51   20 86 DE   JSR &DE86
-     DE54   AD 07 20   LDA &2007
-     DE57   A0 05      LDY #&05
-     DE59   20 86 DE   JSR &DE86
+     DE4B   FF
+     DE4C   A2 00      LDX #&00
+     DE4E   A0 07      LDY #&07
+     DE50   20 85 DE   JSR &DE85
+     DE53   AD 07 20   LDA &2007
+     DE56   A0 05      LDY #&05
+     DE58   20 85 DE   JSR &DE85
 .drawUpperInfoMultiplier
-     DE5C   20 DD DF   JSR &DFDD
+     DE5B   20 09 E0   JSR &E009
 Macro bw:
-     DE5F   20
-     DE60   6F
+     DE5E   20
+     DE5F   6F
 End macro bw
-     DE61   FF
-     DE62   A0 00      LDY #&00
+     DE60   FF
+     DE61   A0 00      LDY #&00
 .drawUpperInfoMultiplierLoop
-     DE64   98         TYA
-     DE65   18         CLC
-     DE66   69 69      ADC #&69
-     DE68   C4 33      CPY &33
-     DE6A   F0 04      BEQ &DE70
-     DE6C   98         TYA
-     DE6D   18         CLC
-     DE6E   69 65      ADC #&65
+     DE63   98         TYA
+     DE64   18         CLC
+     DE65   69 69      ADC #&69
+     DE67   C4 33      CPY &33
+     DE69   F0 04      BEQ &DE6F
+     DE6B   98         TYA
+     DE6C   18         CLC
+     DE6D   69 65      ADC #&65
 .drawUpperInfoMultiplierTile
-     DE70   8D 07 20   STA &2007
-     DE73   AD 07 20   LDA &2007
+     DE6F   8D 07 20   STA &2007
+     DE72   AD 07 20   LDA &2007
 .drawUpperInfoMultiplierNext
-     DE76   C8         INY
-     DE77   C0 04      CPY #&04
-     DE79   D0 E9      BNE &DE64
-     DE7B   A9 FF      LDA #&FF
-     DE7D   85 06      STA &06
+     DE75   C8         INY
+     DE76   C0 04      CPY #&04
+     DE78   D0 E9      BNE &DE63
+     DE7A   A9 FF      LDA #&FF
+     DE7C   85 06      STA &06
 .drawUpperInfoExit
-     DE7F   60         RTS
+     DE7E   60         RTS
 .drawUpperInfoNow
-     DE80   A9 00      LDA #&00
-     DE82   85 06      STA &06
-     DE84   F0 B3      BEQ &DE39
+     DE7F   A9 00      LDA #&00
+     DE81   85 06      STA &06
+     DE83   F0 B3      BEQ &DE38
 .drawUpperInfoText
-     DE86   BD 9C DE   LDA &DE9C,X
-     DE89   24 2E      BIT &2E
-     DE8B   30 03      BMI &DE90
-     DE8D   BD A8 DE   LDA &DEA8,X
+     DE85   BD 9B DE   LDA &DE9B,X
+     DE88   24 2E      BIT &2E
+     DE8A   30 03      BMI &DE8F
+     DE8C   BD A7 DE   LDA &DEA7,X
 .drawUpperInfoTextChr
-     DE90   8D 07 20   STA &2007
-     DE93   06 2D      ASL &2D
-     DE95   26 2E      ROL &2E
-     DE97   E8         INX
-     DE98   88         DEY
-     DE99   D0 EB      BNE &DE86
-     DE9B   60         RTS
+     DE8F   8D 07 20   STA &2007
+     DE92   06 2D      ASL &2D
+     DE94   26 2E      ROL &2E
+     DE96   E8         INX
+     DE97   88         DEY
+     DE98   D0 EB      BNE &DE85
+     DE9A   60         RTS
 .upperBonusText1
-     DE9C   53
-     DE9D   54
-     DE9E   55
-     DE9F   56
-     DEA0   57
-     DEA1   58
-     DEA2   59
-     DEA3   5A
-     DEA4   5B
-     DEA5   5C
-     DEA6   5D
-     DEA7   5E
+     DE9B   53
+     DE9C   54
+     DE9D   55
+     DE9E   56
+     DE9F   57
+     DEA0   58
+     DEA1   59
+     DEA2   5A
+     DEA3   5B
+     DEA4   5C
+     DEA5   5D
+     DEA6   5E
 .upperBonusText0
-     DEA8   49
-     DEA9   4A
-     DEAA   4B
-     DEAB   4C
-     DEAC   4D
-     DEAD   4E
-     DEAE   4F
-     DEAF   5F
-     DEB0   60
-     DEB1   61
-     DEB2   62
-     DEB3   63
+     DEA7   49
+     DEA8   4A
+     DEA9   4B
+     DEAA   4C
+     DEAB   4D
+     DEAC   4E
+     DEAD   4F
+     DEAE   5F
+     DEAF   60
+     DEB0   61
+     DEB1   62
+     DEB2   63
 .drawLowerInfo
-     DEB4   20 02 DF   JSR &DF02
-     DEB7   20 47 DF   JSR &DF47
-     DEBA   20 DD DF   JSR &DFDD
+     DEB3   20 2E DF   JSR &DF2E
+     DEB6   20 73 DF   JSR &DF73
+     DEB9   20 04 DF   JSR &DF04
+     DEBC   20 09 E0   JSR &E009
 Macro bw:
-     DEBD   23
-     DEBE   66
+     DEBF   23
+     DEC0   66
 End macro bw
-     DEBF   FF
-     DEC0   A5 0A      LDA &0A
-     DEC2   20 9B DD   JSR &DD9B
-     DEC5   A9 00      LDA #&00
-     DEC7   20 9B DD   JSR &DD9B
-     DECA   20 DD DF   JSR &DFDD
+     DEC1   FF
+     DEC2   A5 0A      LDA &0A
+     DEC4   20 9A DD   JSR &DD9A
+     DEC7   A9 00      LDA #&00
+     DEC9   20 9A DD   JSR &DD9A
+     DECC   20 09 E0   JSR &E009
 Macro bw:
-     DECD   23
-     DECE   6C
+     DECF   23
+     DED0   6C
 End macro bw
-     DECF   35 FF 
-     DED1   A5 07      LDA &07
-     DED3   20 9B DD   JSR &DD9B
-     DED6   20 C3 DD   JSR &DDC3
-     DED9   20 EE DD   JSR &DDEE
+     DED1   35 FF 
+     DED3   A5 07      LDA &07
+     DED5   20 9A DD   JSR &DD9A
+     DED8   20 C2 DD   JSR &DDC2
+     DEDB   20 ED DD   JSR &DDED
 .drawDemoModeOrName
-     DEDC   A5 11      LDA &11
-     DEDE   F0 11      BEQ &DEF1
-     DEE0   20 DD DF   JSR &DFDD
+     DEDE   A5 11      LDA &11
+     DEE0   F0 11      BEQ &DEF3
+     DEE2   20 09 E0   JSR &E009
 Macro bw:
-     DEE3   23
-     DEE4   86
+     DEE5   23
+     DEE6   86
 End macro bw
-     DEE5   00 30 2A ...
-     DEF0   60         RTS
+     DEE7   00 30 2A ...
+     DEF2   60         RTS
 .drawHighScoreName
-     DEF1   20 DD DF   JSR &DFDD
+     DEF3   20 09 E0   JSR &E009
 Macro bw:
-     DEF4   23
-     DEF5   86
+     DEF6   23
+     DEF7   86
 End macro bw
-     DEF6   FF
-     DEF7   A9 03      LDA #&03
-     DEF9   85 5B      STA &5B
-     DEFB   A9 03      LDA #&03
-     DEFD   85 5C      STA &5C
-     DEFF   4C 0D E0   JMP &E00D
+     DEF8   FF
+     DEF9   A9 03      LDA #&03
+     DEFB   85 5B      STA &5B
+     DEFD   A9 03      LDA #&03
+     DEFF   85 5C      STA &5C
+     DF01   4C 39 E0   JMP &E039
+.drawLowerBonusItem
+     DF04   A9 CF      LDA #&CF
+     DF06   8D F0 02   STA &02F0
+     DF09   8D F4 02   STA &02F4
+     DF0C   A5 0B      LDA &0B
+     DF0E   18         CLC
+     DF0F   69 28      ADC #&28
+     DF11   0A         ASL A
+     DF12   0A         ASL A
+     DF13   8D F1 02   STA &02F1
+     DF16   69 02      ADC #&02
+     DF18   8D F5 02   STA &02F5
+     DF1B   A9 02      LDA #&02
+     DF1D   8D F2 02   STA &02F2
+     DF20   8D F6 02   STA &02F6
+     DF23   A9 44      LDA #&44
+     DF25   8D F3 02   STA &02F3
+     DF28   A9 4C      LDA #&4C
+     DF2A   8D F7 02   STA &02F7
+     DF2D   60         RTS
 .drawLowerLives
-     DF02   A9 CF      LDA #&CF
-     DF04   8D F8 02   STA &02F8
-     DF07   8D FC 02   STA &02FC
-     DF0A   A9 0C      LDA #&0C
-     DF0C   8D F9 02   STA &02F9
-     DF0F   A9 0E      LDA #&0E
-     DF11   8D FD 02   STA &02FD
-     DF14   A9 00      LDA #&00
-     DF16   8D FA 02   STA &02FA
-     DF19   8D FE 02   STA &02FE
-     DF1C   A9 24      LDA #&24
-     DF1E   8D FB 02   STA &02FB
-     DF21   A9 2C      LDA #&2C
-     DF23   8D FF 02   STA &02FF
-     DF26   A5 20      LDA &20
-     DF28   C9 02      CMP #&02
-     DF2A   B0 08      BCS &DF34
-     DF2C   A9 FF      LDA #&FF
-     DF2E   8D F8 02   STA &02F8
-     DF31   8D FC 02   STA &02FC
+     DF2E   A9 CF      LDA #&CF
+     DF30   8D F8 02   STA &02F8
+     DF33   8D FC 02   STA &02FC
+     DF36   A9 0C      LDA #&0C
+     DF38   8D F9 02   STA &02F9
+     DF3B   A9 0E      LDA #&0E
+     DF3D   8D FD 02   STA &02FD
+     DF40   A9 00      LDA #&00
+     DF42   8D FA 02   STA &02FA
+     DF45   8D FE 02   STA &02FE
+     DF48   A9 24      LDA #&24
+     DF4A   8D FB 02   STA &02FB
+     DF4D   A9 2C      LDA #&2C
+     DF4F   8D FF 02   STA &02FF
+     DF52   A5 20      LDA &20
+     DF54   C9 02      CMP #&02
+     DF56   B0 08      BCS &DF60
+     DF58   A9 FF      LDA #&FF
+     DF5A   8D F8 02   STA &02F8
+     DF5D   8D FC 02   STA &02FC
 .drawLowerLivesContinue
-     DF34   A9 23      LDA #&23
-     DF36   8D 06 20   STA &2006
-     DF39   A9 62      LDA #&62
-     DF3B   8D 06 20   STA &2006
-     DF3E   A9 FF      LDA #&FF
-     DF40   85 0E      STA &0E
-     DF42   A5 20      LDA &20
-     DF44   4C 9B DD   JMP &DD9B
+     DF60   A9 23      LDA #&23
+     DF62   8D 06 20   STA &2006
+     DF65   A9 62      LDA #&62
+     DF67   8D 06 20   STA &2006
+     DF6A   A9 FF      LDA #&FF
+     DF6C   85 0E      STA &0E
+     DF6E   A5 20      LDA &20
+     DF70   4C 9A DD   JMP &DD9A
 .drawLowerInfoShields
-     DF47   A9 23      LDA #&23
-     DF49   8D 06 20   STA &2006
-     DF4C   A9 82      LDA #&82
-     DF4E   8D 06 20   STA &2006
-     DF51   A5 3F      LDA &3F
-     DF53   F0 0C      BEQ &DF61
-     DF55   18         CLC
-     DF56   69 20      ADC #&20
-     DF58   8D 07 20   STA &2007
-     DF5B   A9 48      LDA #&48
-     DF5D   8D 07 20   STA &2007
-     DF60   60         RTS
+     DF73   A9 23      LDA #&23
+     DF75   8D 06 20   STA &2006
+     DF78   A9 82      LDA #&82
+     DF7A   8D 06 20   STA &2006
+     DF7D   A5 3F      LDA &3F
+     DF7F   F0 0C      BEQ &DF8D
+     DF81   18         CLC
+     DF82   69 20      ADC #&20
+     DF84   8D 07 20   STA &2007
+     DF87   A9 48      LDA #&48
+     DF89   8D 07 20   STA &2007
+     DF8C   60         RTS
 .drawLowerInfoShieldsEmpty
-     DF61   A9 00      LDA #&00
-     DF63   8D 07 20   STA &2007
-     DF66   8D 07 20   STA &2007
-     DF69   60         RTS
+     DF8D   A9 00      LDA #&00
+     DF8F   8D 07 20   STA &2007
+     DF92   8D 07 20   STA &2007
+     DF95   60         RTS
 .drawTileMap
-     DF6A   A9 60      LDA #&60
-     DF6C   85 54      STA &54
-     DF6E   A9 03      LDA #&03
-     DF70   85 55      STA &55
-     DF72   A9 80      LDA #&80
-     DF74   85 56      STA &56
-     DF76   A9 20      LDA #&20
-     DF78   85 57      STA &57
-     DF7A   A2 17      LDX #&17
+     DF96   A9 60      LDA #&60
+     DF98   85 54      STA &54
+     DF9A   A9 03      LDA #&03
+     DF9C   85 55      STA &55
+     DF9E   A9 80      LDA #&80
+     DFA0   85 56      STA &56
+     DFA2   A9 20      LDA #&20
+     DFA4   85 57      STA &57
+     DFA6   A2 17      LDX #&17
 .drawTileMapRowLoop
-     DF7C   A5 57      LDA &57
-     DF7E   8D 06 20   STA &2006
-     DF81   A5 56      LDA &56
-     DF83   8D 06 20   STA &2006
-     DF86   A0 00      LDY #&00
+     DFA8   A5 57      LDA &57
+     DFAA   8D 06 20   STA &2006
+     DFAD   A5 56      LDA &56
+     DFAF   8D 06 20   STA &2006
+     DFB2   A0 00      LDY #&00
 .drawTileMapColumnLoop
-     DF88   B1 54      LDA (&54),Y
-     DF8A   10 02      BPL &DF8E
-     DF8C   29 3F      AND #&3F
+     DFB4   B1 54      LDA (&54),Y
+     DFB6   10 02      BPL &DFBA
+     DFB8   29 3F      AND #&3F
 .drawTileMapColumnTile
-     DF8E   8D 07 20   STA &2007
-     DF91   C8         INY
-     DF92   C0 17      CPY #&17
-     DF94   D0 F2      BNE &DF88
-     DF96   98         TYA
-     DF97   18         CLC
-     DF98   65 54      ADC &54
-     DF9A   85 54      STA &54
-     DF9C   90 02      BCC &DFA0
-     DF9E   E6 55      INC &55
+     DFBA   8D 07 20   STA &2007
+     DFBD   C8         INY
+     DFBE   C0 17      CPY #&17
+     DFC0   D0 F2      BNE &DFB4
+     DFC2   98         TYA
+     DFC3   18         CLC
+     DFC4   65 54      ADC &54
+     DFC6   85 54      STA &54
+     DFC8   90 02      BCC &DFCC
+     DFCA   E6 55      INC &55
 .drawTileMapNext
-     DFA0   A9 20      LDA #&20
-     DFA2   18         CLC
-     DFA3   65 56      ADC &56
-     DFA5   85 56      STA &56
-     DFA7   90 02      BCC &DFAB
-     DFA9   E6 57      INC &57
+     DFCC   A9 20      LDA #&20
+     DFCE   18         CLC
+     DFCF   65 56      ADC &56
+     DFD1   85 56      STA &56
+     DFD3   90 02      BCC &DFD7
+     DFD5   E6 57      INC &57
 .drawTileMapNextRow
-     DFAB   CA         DEX
-     DFAC   D0 CE      BNE &DF7C
-     DFAE   60         RTS
-.drawBonusItemCenter
-     DFAF   60         RTS
-.drawSprite10x10
-     DFB0   60         RTS
-.drawSprite
-     DFB1   60         RTS
-.drawDecMini
-     DFB2   60         RTS
-.drawChrMini
-     DFB3   60         RTS
-.drawMapTileAddrAdvance
-     DFB4   60         RTS
-.drawFlowers
-     DFB5   60         RTS
-.drawRandomFlower
-     DFB6   60         RTS
-.mainMenuDraw
-     DFB7   60         RTS
-.drawScoreTable
-     DFB8   60         RTS
-.drawLevelIntro
-     DFB9   60         RTS
-.drawBonusGraphicsList
-     DFBA   B8 20
-     DFBC   C8 20
-     DFBE   08 21
-     DFC0   38 21
-     DFC2   80 21
-     DFC4   B0 21
-     DFC6   30 22
-     DFC8   80 22
-     DFCA   58 21
-     DFCC   A8 21
-     DFCE   28 22
-     DFD0   58 22
-     DFD2   A0 22
-     DFD4   D0 22
-     DFD6   10 23
-     DFD8   20 23
-.drawBonusGraphics
+     DFD7   CA         DEX
+     DFD8   D0 CE      BNE &DFA8
      DFDA   60         RTS
-.drawBonusScreen
+.drawBonusItemCenter
      DFDB   60         RTS
-.drawCongratulations
+.drawSprite10x10
      DFDC   60         RTS
+.drawSprite
+     DFDD   60         RTS
+.drawDecMini
+     DFDE   60         RTS
+.drawChrMini
+     DFDF   60         RTS
+.drawMapTileAddrAdvance
+     DFE0   60         RTS
+.drawFlowers
+     DFE1   60         RTS
+.drawRandomFlower
+     DFE2   60         RTS
+.mainMenuDraw
+     DFE3   60         RTS
+.drawScoreTable
+     DFE4   60         RTS
+.drawLevelIntro
+     DFE5   60         RTS
+.drawBonusGraphicsList
+     DFE6   B8 20
+     DFE8   C8 20
+     DFEA   08 21
+     DFEC   38 21
+     DFEE   80 21
+     DFF0   B0 21
+     DFF2   30 22
+     DFF4   80 22
+     DFF6   58 21
+     DFF8   A8 21
+     DFFA   28 22
+     DFFC   58 22
+     DFFE   A0 22
+     E000   D0 22
+     E002   10 23
+     E004   20 23
+.drawBonusGraphics
+     E006   60         RTS
+.drawBonusScreen
+     E007   60         RTS
+.drawCongratulations
+     E008   60         RTS
 .drawString
-     DFDD   84 58      STY &58
-     DFDF   68         PLA
-     DFE0   18         CLC
-     DFE1   69 01      ADC #&01
-     DFE3   85 5B      STA &5B
-     DFE5   68         PLA
-     DFE6   69 00      ADC #&00
-     DFE8   85 5C      STA &5C
-     DFEA   A0 00      LDY #&00
-     DFEC   B1 5B      LDA (&5B),Y
-     DFEE   8D 06 20   STA &2006
-     DFF1   C8         INY
-     DFF2   B1 5B      LDA (&5B),Y
-     DFF4   8D 06 20   STA &2006
-     DFF7   98         TYA
-     DFF8   38         SEC
-     DFF9   65 5B      ADC &5B
-     DFFB   85 5B      STA &5B
-     DFFD   90 02      BCC &E001
-     DFFF   E6 5C      INC &5C
+     E009   84 58      STY &58
+     E00B   68         PLA
+     E00C   18         CLC
+     E00D   69 01      ADC #&01
+     E00F   85 5B      STA &5B
+     E011   68         PLA
+     E012   69 00      ADC #&00
+     E014   85 5C      STA &5C
+     E016   A0 00      LDY #&00
+     E018   B1 5B      LDA (&5B),Y
+     E01A   8D 06 20   STA &2006
+     E01D   C8         INY
+     E01E   B1 5B      LDA (&5B),Y
+     E020   8D 06 20   STA &2006
+     E023   98         TYA
+     E024   38         SEC
+     E025   65 5B      ADC &5B
+     E027   85 5B      STA &5B
+     E029   90 02      BCC &E02D
+     E02B   E6 5C      INC &5C
 .drawStringText
-     E001   20 0D E0   JSR &E00D
-     E004   A4 58      LDY &58
-     E006   A5 5C      LDA &5C
-     E008   48         PHA
-     E009   A5 5B      LDA &5B
-     E00B   48         PHA
-     E00C   60         RTS
+     E02D   20 39 E0   JSR &E039
+     E030   A4 58      LDY &58
+     E032   A5 5C      LDA &5C
+     E034   48         PHA
+     E035   A5 5B      LDA &5B
+     E037   48         PHA
+     E038   60         RTS
 .drawText
-     E00D   86 59      STX &59
-     E00F   84 5A      STY &5A
-     E011   A0 00      LDY #&00
+     E039   86 59      STX &59
+     E03B   84 5A      STY &5A
+     E03D   A0 00      LDY #&00
 .drawTextLoop
-     E013   B1 5B      LDA (&5B),Y
-     E015   C9 FF      CMP #&FF
-     E017   F0 06      BEQ &E01F
-     E019   8D 07 20   STA &2007
-     E01C   C8         INY
-     E01D   D0 F4      BNE &E013
+     E03F   B1 5B      LDA (&5B),Y
+     E041   C9 FF      CMP #&FF
+     E043   F0 06      BEQ &E04B
+     E045   8D 07 20   STA &2007
+     E048   C8         INY
+     E049   D0 F4      BNE &E03F
 .drawTextAdjustAddr
-     E01F   98         TYA
-     E020   18         CLC
-     E021   65 5B      ADC &5B
-     E023   85 5B      STA &5B
-     E025   90 02      BCC &E029
-     E027   E6 5C      INC &5C
+     E04B   98         TYA
+     E04C   18         CLC
+     E04D   65 5B      ADC &5B
+     E04F   85 5B      STA &5B
+     E051   90 02      BCC &E055
+     E053   E6 5C      INC &5C
 .drawTextExit
-     E029   A6 59      LDX &59
-     E02B   A4 5A      LDY &5A
-     E02D   60         RTS
+     E055   A6 59      LDX &59
+     E057   A4 5A      LDY &5A
+     E059   60         RTS
 .drawTextChrColor
-     E02E   00
-     E02F   03
-     E030   0C
-     E031   0F
-     E032   30
-     E033   33
-     E034   3C
-     E035   3F
-     E036   C0
-     E037   C3
-     E038   CC
-     E039   CF
-     E03A   F0
-     E03B   F3
-     E03C   FC
-     E03D   FF
+     E05A   00
+     E05B   03
+     E05C   0C
+     E05D   0F
+     E05E   30
+     E05F   33
+     E060   3C
+     E061   3F
+     E062   C0
+     E063   C3
+     E064   CC
+     E065   CF
+     E066   F0
+     E067   F3
+     E068   FC
+     E069   FF
 .drawTurnstile
-     E03E   A5 5E      LDA &5E
-     E040   10 01      BPL &E043
-     E042   60         RTS
+     E06A   A5 5E      LDA &5E
+     E06C   10 01      BPL &E06F
+     E06E   60         RTS
 .drawTurnstileCheckDir
-     E043   A5 5D      LDA &5D
-     E045   A9 FF      LDA #&FF
-     E047   85 5E      STA &5E
-     E049   A2 00      LDX #&00
-     E04B   20 4D C7   JSR &C74D
-     E04E   20 4D C7   JSR &C74D
-     E051   A5 5F      LDA &5F
-     E053   D0 16      BNE &E06B
+     E06F   A5 5D      LDA &5D
+     E071   A9 FF      LDA #&FF
+     E073   85 5E      STA &5E
+     E075   A2 00      LDX #&00
+     E077   20 4D C7   JSR &C74D
+     E07A   20 4D C7   JSR &C74D
+     E07D   A5 5F      LDA &5F
+     E07F   D0 16      BNE &E097
 .drawTurnstileVertical
-     E055   18         CLC
-     E056   69 18      ADC #&18
-     E058   69 00      ADC #&00
-     E05A   18         CLC
-     E05B   69 F0      ADC #&F0
-     E05D   69 FF      ADC #&FF
-     E05F   A9 00      LDA #&00
-     E061   A9 1C      LDA #&1C
-     E063   A9 00      LDA #&00
-     E065   18         CLC
-     E066   69 F0      ADC #&F0
-     E068   69 FF      ADC #&FF
-     E06A   60         RTS
+     E081   18         CLC
+     E082   69 18      ADC #&18
+     E084   69 00      ADC #&00
+     E086   18         CLC
+     E087   69 F0      ADC #&F0
+     E089   69 FF      ADC #&FF
+     E08B   A9 00      LDA #&00
+     E08D   A9 1C      LDA #&1C
+     E08F   A9 00      LDA #&00
+     E091   18         CLC
+     E092   69 F0      ADC #&F0
+     E094   69 FF      ADC #&FF
+     E096   60         RTS
 .drawTurnstileHorizontal
-     E06B   18         CLC
-     E06C   69 18      ADC #&18
-     E06E   69 00      ADC #&00
-     E070   A9 00      LDA #&00
-     E072   18         CLC
-     E073   69 F0      ADC #&F0
-     E075   69 FF      ADC #&FF
-     E077   A9 1D      LDA #&1D
-     E079   18         CLC
-     E07A   69 F0      ADC #&F0
-     E07C   69 FF      ADC #&FF
-     E07E   A9 00      LDA #&00
-     E080   60         RTS
+     E097   18         CLC
+     E098   69 18      ADC #&18
+     E09A   69 00      ADC #&00
+     E09C   A9 00      LDA #&00
+     E09E   18         CLC
+     E09F   69 F0      ADC #&F0
+     E0A1   69 FF      ADC #&FF
+     E0A3   A9 1D      LDA #&1D
+     E0A5   18         CLC
+     E0A6   69 F0      ADC #&F0
+     E0A8   69 FF      ADC #&FF
+     E0AA   A9 00      LDA #&00
+     E0AC   60         RTS
 
 
 
@@ -4662,135 +4681,135 @@ End macro bw
 ----------------------------------------------------
 
 .psgWrite
-     E081   60         RTS
+     E0AD   60         RTS
 .processSound
-     E082   A0 05      LDY #&05
-     E084   A2 0A      LDX #&0A
+     E0AE   A0 05      LDY #&05
+     E0B0   A2 0A      LDX #&0A
 .processSoundLoop
-     E086   B9 96 00   LDA &0096,Y
-     E089   F0 34      BEQ &E0BF
-     E08B   38         SEC
-     E08C   E9 01      SBC #&01
-     E08E   99 96 00   STA &0096,Y
-     E091   D0 2C      BNE &E0BF
+     E0B2   B9 96 00   LDA &0096,Y
+     E0B5   F0 34      BEQ &E0EB
+     E0B7   38         SEC
+     E0B8   E9 01      SBC #&01
+     E0BA   99 96 00   STA &0096,Y
+     E0BD   D0 2C      BNE &E0EB
 .processSoundGetData
-     E093   A1 8A      LDA (&8A,X)
-     E095   29 C0      AND #&C0
-     E097   C9 40      CMP #&40
-     E099   F0 17      BEQ &E0B2
-     E09B   F0 0D      BEQ &E0AA
-     E09D   C9 02      CMP #&02
-     E09F   F0 04      BEQ &E0A5
-     E0A1   A5 11      LDA &11
-     E0A3   D0 05      BNE &E0AA
+     E0BF   A1 8A      LDA (&8A,X)
+     E0C1   29 C0      AND #&C0
+     E0C3   C9 40      CMP #&40
+     E0C5   F0 17      BEQ &E0DE
+     E0C7   F0 0D      BEQ &E0D6
+     E0C9   C9 02      CMP #&02
+     E0CB   F0 04      BEQ &E0D1
+     E0CD   A5 11      LDA &11
+     E0CF   D0 05      BNE &E0D6
 .processSoundWritePsg
-     E0A5   A1 8A      LDA (&8A,X)
-     E0A7   20 81 E0   JSR &E081
+     E0D1   A1 8A      LDA (&8A,X)
+     E0D3   20 AD E0   JSR &E0AD
 .processSoundNextByte
-     E0AA   F6 8A      INC &8A,X
-     E0AC   D0 E5      BNE &E093
-     E0AE   F6 8B      INC &8B,X
-     E0B0   D0 E1      BNE &E093
+     E0D6   F6 8A      INC &8A,X
+     E0D8   D0 E5      BNE &E0BF
+     E0DA   F6 8B      INC &8B,X
+     E0DC   D0 E1      BNE &E0BF
 .processSoundGetTimer
-     E0B2   A1 8A      LDA (&8A,X)
-     E0B4   29 3F      AND #&3F
-     E0B6   99 96 00   STA &0096,Y
-     E0B9   F6 8A      INC &8A,X
-     E0BB   D0 02      BNE &E0BF
-     E0BD   F6 8B      INC &8B,X
+     E0DE   A1 8A      LDA (&8A,X)
+     E0E0   29 3F      AND #&3F
+     E0E2   99 96 00   STA &0096,Y
+     E0E5   F6 8A      INC &8A,X
+     E0E7   D0 02      BNE &E0EB
+     E0E9   F6 8B      INC &8B,X
 .processSoundNext
-     E0BF   CA         DEX
-     E0C0   CA         DEX
-     E0C1   88         DEY
-     E0C2   10 C2      BPL &E086
+     E0EB   CA         DEX
+     E0EC   CA         DEX
+     E0ED   88         DEY
+     E0EE   10 C2      BPL &E0B2
 .processSoundExit
-     E0C4   60         RTS
+     E0F0   60         RTS
 .playSoundSilence
-     E0C5   A9 00      LDA #&00
-     E0C7   85 96      STA &96
-     E0C9   85 97      STA &97
-     E0CB   85 98      STA &98
-     E0CD   85 99      STA &99
-     E0CF   85 9A      STA &9A
-     E0D1   85 9B      STA &9B
-     E0D3   A9 9F      LDA #&9F
+     E0F1   A9 00      LDA #&00
+     E0F3   85 96      STA &96
+     E0F5   85 97      STA &97
+     E0F7   85 98      STA &98
+     E0F9   85 99      STA &99
+     E0FB   85 9A      STA &9A
+     E0FD   85 9B      STA &9B
+     E0FF   A9 9F      LDA #&9F
 .playSoundSilenceLoop
-     E0D5   48         PHA
-     E0D6   20 81 E0   JSR &E081
-     E0D9   68         PLA
-     E0DA   18         CLC
-     E0DB   69 20      ADC #&20
-     E0DD   30 F6      BMI &E0D5
-     E0DF   60         RTS
+     E101   48         PHA
+     E102   20 AD E0   JSR &E0AD
+     E105   68         PLA
+     E106   18         CLC
+     E107   69 20      ADC #&20
+     E109   30 F6      BMI &E101
+     E10B   60         RTS
 .playSoundTimer
-     E0E0   D0 01      BNE &E0E3
-     E0E2   60         RTS
+     E10C   D0 01      BNE &E10F
+     E10E   60         RTS
 .playSoundTimerVolume
-     E0E3   18         CLC
-     E0E4   69 01      ADC #&01
+     E10F   18         CLC
+     E110   69 01      ADC #&01
 .playSound
-     E0E6   85 9E      STA &9E
-     E0E8   86 9F      STX &9F
-     E0EA   84 A0      STY &A0
-     E0EC   0A         ASL A
-     E0ED   A8         TAY
-     E0EE   B9 54 E1   LDA &E154,Y
-     E0F1   85 9C      STA &9C
-     E0F3   B9 55 E1   LDA &E155,Y
-     E0F6   85 9D      STA &9D
-     E0F8   A0 00      LDY #&00
-     E0FA   B1 9C      LDA (&9C),Y
-     E0FC   A8         TAY
-     E0FD   0A         ASL A
-     E0FE   AA         TAX
-     E0FF   C0 00      CPY #&00
-     E101   D0 06      BNE &E109
-     E103   20 C5 E0   JSR &E0C5
-     E106   4C 35 E1   JMP &E135
+     E112   85 9E      STA &9E
+     E114   86 9F      STX &9F
+     E116   84 A0      STY &A0
+     E118   0A         ASL A
+     E119   A8         TAY
+     E11A   B9 80 E1   LDA &E180,Y
+     E11D   85 9C      STA &9C
+     E11F   B9 81 E1   LDA &E181,Y
+     E122   85 9D      STA &9D
+     E124   A0 00      LDY #&00
+     E126   B1 9C      LDA (&9C),Y
+     E128   A8         TAY
+     E129   0A         ASL A
+     E12A   AA         TAX
+     E12B   C0 00      CPY #&00
+     E12D   D0 06      BNE &E135
+     E12F   20 F1 E0   JSR &E0F1
+     E132   4C 61 E1   JMP &E161
 .playSoundLowPriority
-     E109   A5 96      LDA &96
-     E10B   F0 08      BEQ &E115
-     E10D   A5 9E      LDA &9E
-     E10F   C9 06      CMP #&06
-     E111   F0 22      BEQ &E135
-     E113   D0 32      BNE &E147
+     E135   A5 96      LDA &96
+     E137   F0 08      BEQ &E141
+     E139   A5 9E      LDA &9E
+     E13B   C9 06      CMP #&06
+     E13D   F0 22      BEQ &E161
+     E13F   D0 32      BNE &E173
 .playSoundCheckType3
-     E115   A5 99      LDA &99
-     E117   F0 12      BEQ &E12B
-     E119   A5 9E      LDA &9E
-     E11B   C9 05      CMP #&05
-     E11D   F0 28      BEQ &E147
-     E11F   C9 02      CMP #&02
-     E121   F0 24      BEQ &E147
-     E123   C9 03      CMP #&03
-     E125   F0 20      BEQ &E147
-     E127   C9 04      CMP #&04
-     E129   F0 1C      BEQ &E147
+     E141   A5 99      LDA &99
+     E143   F0 12      BEQ &E157
+     E145   A5 9E      LDA &9E
+     E147   C9 05      CMP #&05
+     E149   F0 28      BEQ &E173
+     E14B   C9 02      CMP #&02
+     E14D   F0 24      BEQ &E173
+     E14F   C9 03      CMP #&03
+     E151   F0 20      BEQ &E173
+     E153   C9 04      CMP #&04
+     E155   F0 1C      BEQ &E173
 .playSoundCheckObjectSkull
-     E12B   A5 9E      LDA &9E
-     E12D   C9 08      CMP #&08
-     E12F   F0 1B      BEQ &E14C
-     E131   C9 09      CMP #&09
-     E133   F0 17      BEQ &E14C
+     E157   A5 9E      LDA &9E
+     E159   C9 08      CMP #&08
+     E15B   F0 1B      BEQ &E178
+     E15D   C9 09      CMP #&09
+     E15F   F0 17      BEQ &E178
 .playSoundNow
-     E135   18         CLC
-     E136   A5 9C      LDA &9C
-     E138   69 01      ADC #&01
-     E13A   95 8A      STA &8A,X
-     E13C   A5 9D      LDA &9D
-     E13E   69 00      ADC #&00
-     E140   95 8B      STA &8B,X
-     E142   A9 01      LDA #&01
-     E144   99 96 00   STA &0096,Y
+     E161   18         CLC
+     E162   A5 9C      LDA &9C
+     E164   69 01      ADC #&01
+     E166   95 8A      STA &8A,X
+     E168   A5 9D      LDA &9D
+     E16A   69 00      ADC #&00
+     E16C   95 8B      STA &8B,X
+     E16E   A9 01      LDA #&01
+     E170   99 96 00   STA &0096,Y
 .playSoundExit
-     E147   A4 A0      LDY &A0
-     E149   A6 9F      LDX &9F
-     E14B   60         RTS
+     E173   A4 A0      LDY &A0
+     E175   A6 9F      LDX &9F
+     E177   60         RTS
 .playSoundDisable14
-     E14C   A9 00      LDA #&00
-     E14E   85 97      STA &97
-     E150   85 9A      STA &9A
-     E152   F0 E1      BEQ &E135
+     E178   A9 00      LDA #&00
+     E17A   85 97      STA &97
+     E17C   85 9A      STA &9A
+     E17E   F0 E1      BEQ &E161
 
 
 
@@ -4799,1493 +4818,1493 @@ End macro bw
 ----------------------------------------------------
 
 .sfxAddrTable
-     E154   74 E1
-     E156   86 E1
-     E158   B4 E1
-     E15A   BE E1
-     E15C   C8 E1
-     E15E   D2 E1
-     E160   E8 E1
-     E162   F0 E1
-     E164   C6 E2
-     E166   17 E3
-     E168   E5 E3
-     E16A   4F E4
-     E16C   3D E5
-     E16E   14 E6
-     E170   3D E6
-     E172   AB E6
+     E180   A0 E1
+     E182   B2 E1
+     E184   E0 E1
+     E186   EA E1
+     E188   F4 E1
+     E18A   FE E1
+     E18C   14 E2
+     E18E   1C E2
+     E190   F2 E2
+     E192   43 E3
+     E194   11 E4
+     E196   7B E4
+     E198   69 E5
+     E19A   40 E6
+     E19C   69 E6
+     E19E   D7 E6
 .sfxDataTwinkle
-     E174   00
-     E175   8B
-     E176   06
-     E177   90
-     E178   48
-     E179   8F
-     E17A   05
-     E17B   44
-     E17C   85
-     E17D   05
-     E17E   44
-     E17F   80
-     E180   05
-     E181   42
-     E182   94
-     E183   44
-     E184   9F
-     E185   40
+     E1A0   00
+     E1A1   8B
+     E1A2   06
+     E1A3   90
+     E1A4   48
+     E1A5   8F
+     E1A6   05
+     E1A7   44
+     E1A8   85
+     E1A9   05
+     E1AA   44
+     E1AB   80
+     E1AC   05
+     E1AD   42
+     E1AE   94
+     E1AF   44
+     E1B0   9F
+     E1B1   40
 .sfxDataEndLevel
-     E186   00
-     E187   86
-     E188   0D
-     E189   91
-     E18A   AB
-     E18B   06
-     E18C   B1
-     E18D   43
-     E18E   8E
-     E18F   0B
-     E190   A1
-     E191   07
-     E192   43
-     E193   8A
-     E194   0A
-     E195   AF
-     E196   07
-     E197   43
-     E198   80
-     E199   0A
-     E19A   AF
-     E19B   08
-     E19C   43
-     E19D   8F
-     E19E   08
-     E19F   A0
-     E1A0   0A
-     E1A1   43
-     E1A2   8F
-     E1A3   07
-     E1A4   AA
-     E1A5   0A
-     E1A6   43
-     E1A7   81
-     E1A8   07
-     E1A9   AE
-     E1AA   0B
-     E1AB   43
-     E1AC   8B
-     E1AD   06
-     E1AE   A6
-     E1AF   0D
-     E1B0   43
-     E1B1   9F
-     E1B2   BF
-     E1B3   40
-.sfxDataTimerLow
-     E1B4   01
-     E1B5   86
-     E1B6   35
-     E1B7   9A
-     E1B8   42
-     E1B9   8A
-     E1BA   23
-     E1BB   42
-     E1BC   9F
-     E1BD   40
-.sfxDataTimerMedium
-     E1BE   01
-     E1BF   86
-     E1C0   35
-     E1C1   95
-     E1C2   42
-     E1C3   8A
-     E1C4   23
-     E1C5   42
-     E1C6   9F
-     E1C7   40
-.sfxDataTimerHigh
-     E1C8   01
-     E1C9   86
-     E1CA   35
-     E1CB   90
-     E1CC   42
-     E1CD   8A
-     E1CE   23
-     E1CF   42
-     E1D0   9F
-     E1D1   40
-.sfxDataTurnstile
-     E1D2   04
-     E1D3   AA
-     E1D4   0C
-     E1D5   B1
-     E1D6   43
-     E1D7   A4
-     E1D8   0B
-     E1D9   43
-     E1DA   A7
-     E1DB   09
+     E1B2   00
+     E1B3   86
+     E1B4   0D
+     E1B5   91
+     E1B6   AB
+     E1B7   06
+     E1B8   B1
+     E1B9   43
+     E1BA   8E
+     E1BB   0B
+     E1BC   A1
+     E1BD   07
+     E1BE   43
+     E1BF   8A
+     E1C0   0A
+     E1C1   AF
+     E1C2   07
+     E1C3   43
+     E1C4   80
+     E1C5   0A
+     E1C6   AF
+     E1C7   08
+     E1C8   43
+     E1C9   8F
+     E1CA   08
+     E1CB   A0
+     E1CC   0A
+     E1CD   43
+     E1CE   8F
+     E1CF   07
+     E1D0   AA
+     E1D1   0A
+     E1D2   43
+     E1D3   81
+     E1D4   07
+     E1D5   AE
+     E1D6   0B
+     E1D7   43
+     E1D8   8B
+     E1D9   06
+     E1DA   A6
+     E1DB   0D
      E1DC   43
-     E1DD   A7
-     E1DE   08
-     E1DF   43
-     E1E0   A8
-     E1E1   07
-     E1E2   43
-     E1E3   A5
-     E1E4   06
-     E1E5   43
-     E1E6   BF
-     E1E7   40
+     E1DD   9F
+     E1DE   BF
+     E1DF   40
+.sfxDataTimerLow
+     E1E0   01
+     E1E1   86
+     E1E2   35
+     E1E3   9A
+     E1E4   42
+     E1E5   8A
+     E1E6   23
+     E1E7   42
+     E1E8   9F
+     E1E9   40
+.sfxDataTimerMedium
+     E1EA   01
+     E1EB   86
+     E1EC   35
+     E1ED   95
+     E1EE   42
+     E1EF   8A
+     E1F0   23
+     E1F1   42
+     E1F2   9F
+     E1F3   40
+.sfxDataTimerHigh
+     E1F4   01
+     E1F5   86
+     E1F6   35
+     E1F7   90
+     E1F8   42
+     E1F9   8A
+     E1FA   23
+     E1FB   42
+     E1FC   9F
+     E1FD   40
+.sfxDataTurnstile
+     E1FE   04
+     E1FF   AA
+     E200   0C
+     E201   B1
+     E202   43
+     E203   A4
+     E204   0B
+     E205   43
+     E206   A7
+     E207   09
+     E208   43
+     E209   A7
+     E20A   08
+     E20B   43
+     E20C   A8
+     E20D   07
+     E20E   43
+     E20F   A5
+     E210   06
+     E211   43
+     E212   BF
+     E213   40
 .sfxDataMunch
-     E1E8   05
-     E1E9   E6
-     E1EA   F2
-     E1EB   44
-     E1EC   E4
-     E1ED   42
-     E1EE   FF
-     E1EF   40
+     E214   05
+     E215   E6
+     E216   F2
+     E217   44
+     E218   E4
+     E219   42
+     E21A   FF
+     E21B   40
 .sfxDataEnemyWarning
-     E1F0   02
-     E1F1   C6
-     E1F2   35
-     E1F3   D0
-     E1F4   41
-     E1F5   CD
-     E1F6   31
-     E1F7   41
-     E1F8   C7
-     E1F9   2E
-     E1FA   41
-     E1FB   C5
-     E1FC   2B
-     E1FD   41
-     E1FE   C7
-     E1FF   28
-     E200   41
-     E201   CB
-     E202   25
-     E203   41
-     E204   C3
-     E205   23
-     E206   41
-     E207   CD
-     E208   20
-     E209   41
-     E20A   C9
-     E20B   1E
-     E20C   41
-     E20D   C9
-     E20E   1C
-     E20F   41
-     E210   CB
-     E211   25
-     E212   41
-     E213   C3
-     E214   23
-     E215   41
-     E216   CD
-     E217   20
-     E218   41
-     E219   CA
-     E21A   1E
-     E21B   41
-     E21C   C9
-     E21D   1C
-     E21E   41
-     E21F   CA
-     E220   1A
-     E221   41
-     E222   CD
-     E223   18
-     E224   41
-     E225   C3
-     E226   17
-     E227   41
-     E228   CA
-     E229   15
-     E22A   41
-     E22B   C2
-     E22C   14
-     E22D   41
-     E22E   CB
-     E22F   1A
-     E230   41
-     E231   CE
-     E232   18
-     E233   41
-     E234   C3
-     E235   17
-     E236   41
-     E237   CA
-     E238   15
-     E239   41
-     E23A   C3
-     E23B   14
-     E23C   41
-     E23D   CD
-     E23E   12
-     E23F   41
-     E240   C9
-     E241   11
-     E242   41
-     E243   C6
-     E244   10
-     E245   41
-     E246   C4
-     E247   0F
-     E248   41
-     E249   C4
-     E24A   0E
-     E24B   41
-     E24C   CD
-     E24D   12
-     E24E   41
-     E24F   C9
-     E250   11
-     E251   41
-     E252   C6
-     E253   10
-     E254   41
-     E255   C5
-     E256   0F
-     E257   41
-     E258   C4
-     E259   0E
-     E25A   41
-     E25B   C5
-     E25C   0D
-     E25D   41
-     E25E   C6
-     E25F   0C
-     E260   41
-     E261   C9
-     E262   0B
-     E263   41
-     E264   CD
-     E265   0A
-     E266   41
-     E267   C1
-     E268   0A
-     E269   41
-     E26A   C5
-     E26B   0D
-     E26C   41
-     E26D   C7
-     E26E   0C
-     E26F   41
-     E270   CA
-     E271   0B
-     E272   41
-     E273   CD
-     E274   0A
-     E275   41
-     E276   C2
-     E277   0A
-     E278   41
-     E279   C7
-     E27A   09
-     E27B   41
-     E27C   CC
-     E27D   08
-     E27E   41
-     E27F   C3
-     E280   08
-     E281   41
-     E282   CA
-     E283   07
-     E284   41
-     E285   C2
-     E286   07
-     E287   41
-     E288   C7
-     E289   09
-     E28A   41
-     E28B   CD
-     E28C   08
-     E28D   41
-     E28E   C3
-     E28F   08
-     E290   41
-     E291   CA
-     E292   07
-     E293   41
-     E294   C2
-     E295   07
-     E296   41
-     E297   CA
-     E298   06
-     E299   41
-     E29A   C3
-     E29B   06
-     E29C   41
-     E29D   CC
-     E29E   05
-     E29F   41
-     E2A0   C6
-     E2A1   05
-     E2A2   41
-     E2A3   C0
-     E2A4   05
-     E2A5   41
-     E2A6   CA
-     E2A7   06
-     E2A8   41
-     E2A9   C3
-     E2AA   06
-     E2AB   41
-     E2AC   CC
-     E2AD   05
-     E2AE   41
-     E2AF   C6
-     E2B0   05
-     E2B1   41
-     E2B2   C0
-     E2B3   05
-     E2B4   41
-     E2B5   CB
-     E2B6   04
-     E2B7   41
-     E2B8   C6
-     E2B9   04
-     E2BA   41
-     E2BB   C1
-     E2BC   04
-     E2BD   41
-     E2BE   CD
-     E2BF   03
-     E2C0   41
-     E2C1   C9
-     E2C2   03
-     E2C3   41
-     E2C4   DF
-     E2C5   40
-.sfxDataObject
-     E2C6   03
-     E2C7   88
-     E2C8   3F
-     E2C9   92
-     E2CA   A6
-     E2CB   35
-     E2CC   B2
-     E2CD   41
-     E2CE   86
-     E2CF   35
-     E2D0   AE
-     E2D1   2C
-     E2D2   41
-     E2D3   8E
-     E2D4   2C
-     E2D5   AC
-     E2D6   25
+     E21C   02
+     E21D   C6
+     E21E   35
+     E21F   D0
+     E220   41
+     E221   CD
+     E222   31
+     E223   41
+     E224   C7
+     E225   2E
+     E226   41
+     E227   C5
+     E228   2B
+     E229   41
+     E22A   C7
+     E22B   28
+     E22C   41
+     E22D   CB
+     E22E   25
+     E22F   41
+     E230   C3
+     E231   23
+     E232   41
+     E233   CD
+     E234   20
+     E235   41
+     E236   C9
+     E237   1E
+     E238   41
+     E239   C9
+     E23A   1C
+     E23B   41
+     E23C   CB
+     E23D   25
+     E23E   41
+     E23F   C3
+     E240   23
+     E241   41
+     E242   CD
+     E243   20
+     E244   41
+     E245   CA
+     E246   1E
+     E247   41
+     E248   C9
+     E249   1C
+     E24A   41
+     E24B   CA
+     E24C   1A
+     E24D   41
+     E24E   CD
+     E24F   18
+     E250   41
+     E251   C3
+     E252   17
+     E253   41
+     E254   CA
+     E255   15
+     E256   41
+     E257   C2
+     E258   14
+     E259   41
+     E25A   CB
+     E25B   1A
+     E25C   41
+     E25D   CE
+     E25E   18
+     E25F   41
+     E260   C3
+     E261   17
+     E262   41
+     E263   CA
+     E264   15
+     E265   41
+     E266   C3
+     E267   14
+     E268   41
+     E269   CD
+     E26A   12
+     E26B   41
+     E26C   C9
+     E26D   11
+     E26E   41
+     E26F   C6
+     E270   10
+     E271   41
+     E272   C4
+     E273   0F
+     E274   41
+     E275   C4
+     E276   0E
+     E277   41
+     E278   CD
+     E279   12
+     E27A   41
+     E27B   C9
+     E27C   11
+     E27D   41
+     E27E   C6
+     E27F   10
+     E280   41
+     E281   C5
+     E282   0F
+     E283   41
+     E284   C4
+     E285   0E
+     E286   41
+     E287   C5
+     E288   0D
+     E289   41
+     E28A   C6
+     E28B   0C
+     E28C   41
+     E28D   C9
+     E28E   0B
+     E28F   41
+     E290   CD
+     E291   0A
+     E292   41
+     E293   C1
+     E294   0A
+     E295   41
+     E296   C5
+     E297   0D
+     E298   41
+     E299   C7
+     E29A   0C
+     E29B   41
+     E29C   CA
+     E29D   0B
+     E29E   41
+     E29F   CD
+     E2A0   0A
+     E2A1   41
+     E2A2   C2
+     E2A3   0A
+     E2A4   41
+     E2A5   C7
+     E2A6   09
+     E2A7   41
+     E2A8   CC
+     E2A9   08
+     E2AA   41
+     E2AB   C3
+     E2AC   08
+     E2AD   41
+     E2AE   CA
+     E2AF   07
+     E2B0   41
+     E2B1   C2
+     E2B2   07
+     E2B3   41
+     E2B4   C7
+     E2B5   09
+     E2B6   41
+     E2B7   CD
+     E2B8   08
+     E2B9   41
+     E2BA   C3
+     E2BB   08
+     E2BC   41
+     E2BD   CA
+     E2BE   07
+     E2BF   41
+     E2C0   C2
+     E2C1   07
+     E2C2   41
+     E2C3   CA
+     E2C4   06
+     E2C5   41
+     E2C6   C3
+     E2C7   06
+     E2C8   41
+     E2C9   CC
+     E2CA   05
+     E2CB   41
+     E2CC   C6
+     E2CD   05
+     E2CE   41
+     E2CF   C0
+     E2D0   05
+     E2D1   41
+     E2D2   CA
+     E2D3   06
+     E2D4   41
+     E2D5   C3
+     E2D6   06
      E2D7   41
-     E2D8   8C
-     E2D9   25
-     E2DA   AC
-     E2DB   1F
-     E2DC   41
-     E2DD   8C
-     E2DE   1F
-     E2DF   AB
-     E2E0   1A
-     E2E1   41
-     E2E2   8B
-     E2E3   1A
-     E2E4   A7
-     E2E5   16
+     E2D8   CC
+     E2D9   05
+     E2DA   41
+     E2DB   C6
+     E2DC   05
+     E2DD   41
+     E2DE   C0
+     E2DF   05
+     E2E0   41
+     E2E1   CB
+     E2E2   04
+     E2E3   41
+     E2E4   C6
+     E2E5   04
      E2E6   41
-     E2E7   87
-     E2E8   16
-     E2E9   AE
-     E2EA   12
-     E2EB   41
-     E2EC   8E
-     E2ED   12
-     E2EE   AE
-     E2EF   0F
-     E2F0   41
-     E2F1   8E
-     E2F2   0F
-     E2F3   A6
-     E2F4   0D
-     E2F5   41
-     E2F6   86
-     E2F7   0D
-     E2F8   A4
-     E2F9   0B
-     E2FA   41
-     E2FB   84
-     E2FC   0B
-     E2FD   A7
-     E2FE   09
-     E2FF   41
-     E300   87
-     E301   09
-     E302   AF
-     E303   07
-     E304   41
-     E305   8F
-     E306   07
-     E307   AB
-     E308   06
-     E309   41
-     E30A   8B
-     E30B   06
-     E30C   AA
-     E30D   05
-     E30E   41
-     E30F   8A
-     E310   05
-     E311   AB
-     E312   04
-     E313   41
-     E314   9F
-     E315   BF
-     E316   40
+     E2E7   C1
+     E2E8   04
+     E2E9   41
+     E2EA   CD
+     E2EB   03
+     E2EC   41
+     E2ED   C9
+     E2EE   03
+     E2EF   41
+     E2F0   DF
+     E2F1   40
+.sfxDataObject
+     E2F2   03
+     E2F3   88
+     E2F4   3F
+     E2F5   92
+     E2F6   A6
+     E2F7   35
+     E2F8   B2
+     E2F9   41
+     E2FA   86
+     E2FB   35
+     E2FC   AE
+     E2FD   2C
+     E2FE   41
+     E2FF   8E
+     E300   2C
+     E301   AC
+     E302   25
+     E303   41
+     E304   8C
+     E305   25
+     E306   AC
+     E307   1F
+     E308   41
+     E309   8C
+     E30A   1F
+     E30B   AB
+     E30C   1A
+     E30D   41
+     E30E   8B
+     E30F   1A
+     E310   A7
+     E311   16
+     E312   41
+     E313   87
+     E314   16
+     E315   AE
+     E316   12
+     E317   41
+     E318   8E
+     E319   12
+     E31A   AE
+     E31B   0F
+     E31C   41
+     E31D   8E
+     E31E   0F
+     E31F   A6
+     E320   0D
+     E321   41
+     E322   86
+     E323   0D
+     E324   A4
+     E325   0B
+     E326   41
+     E327   84
+     E328   0B
+     E329   A7
+     E32A   09
+     E32B   41
+     E32C   87
+     E32D   09
+     E32E   AF
+     E32F   07
+     E330   41
+     E331   8F
+     E332   07
+     E333   AB
+     E334   06
+     E335   41
+     E336   8B
+     E337   06
+     E338   AA
+     E339   05
+     E33A   41
+     E33B   8A
+     E33C   05
+     E33D   AB
+     E33E   04
+     E33F   41
+     E340   9F
+     E341   BF
+     E342   40
 .sfxDataSkull
-     E317   03
-     E318   8D
-     E319   10
-     E31A   90
-     E31B   A3
-     E31C   15
-     E31D   B0
-     E31E   41
-     E31F   8D
-     E320   11
-     E321   A7
-     E322   16
-     E323   41
-     E324   8E
-     E325   12
-     E326   AD
-     E327   17
-     E328   41
-     E329   80
-     E32A   14
-     E32B   A3
-     E32C   19
-     E32D   41
-     E32E   8D
-     E32F   11
-     E330   A7
-     E331   16
-     E332   41
-     E333   8E
-     E334   12
-     E335   AD
-     E336   17
-     E337   41
-     E338   80
-     E339   14
-     E33A   A3
-     E33B   19
-     E33C   41
-     E33D   83
-     E33E   15
-     E33F   AB
-     E340   1A
-     E341   41
-     E342   8E
-     E343   12
-     E344   AD
-     E345   17
-     E346   41
-     E347   80
-     E348   14
-     E349   A3
-     E34A   19
-     E34B   41
-     E34C   83
-     E34D   15
-     E34E   AB
-     E34F   1A
-     E350   41
-     E351   87
-     E352   16
-     E353   A4
-     E354   1C
-     E355   41
-     E356   80
-     E357   14
-     E358   A3
-     E359   19
-     E35A   41
-     E35B   83
-     E35C   15
-     E35D   AB
-     E35E   1A
-     E35F   41
-     E360   87
-     E361   16
-     E362   A4
-     E363   1C
-     E364   41
-     E365   8D
-     E366   17
-     E367   AF
-     E368   1D
-     E369   41
-     E36A   83
-     E36B   15
-     E36C   AB
-     E36D   1A
-     E36E   41
-     E36F   87
-     E370   16
-     E371   A4
-     E372   1C
-     E373   41
-     E374   8D
-     E375   17
-     E376   AF
-     E377   1D
-     E378   41
-     E379   83
-     E37A   19
-     E37B   AC
-     E37C   1F
-     E37D   41
-     E37E   87
-     E37F   16
-     E380   A4
-     E381   1C
-     E382   41
-     E383   8D
-     E384   17
-     E385   AF
-     E386   1D
-     E387   41
-     E388   83
-     E389   19
-     E38A   AC
-     E38B   1F
-     E38C   41
-     E38D   8B
-     E38E   1A
-     E38F   AA
-     E390   21
-     E391   41
-     E392   8D
-     E393   17
-     E394   AF
-     E395   1D
-     E396   41
-     E397   83
-     E398   19
-     E399   AC
-     E39A   1F
-     E39B   41
-     E39C   8B
-     E39D   1A
-     E39E   AA
-     E39F   21
-     E3A0   41
-     E3A1   84
-     E3A2   1C
-     E3A3   AA
-     E3A4   23
-     E3A5   41
-     E3A6   83
-     E3A7   19
-     E3A8   AC
-     E3A9   1F
-     E3AA   41
-     E3AB   8B
-     E3AC   1A
-     E3AD   AA
-     E3AE   21
-     E3AF   41
-     E3B0   84
-     E3B1   1C
-     E3B2   AA
-     E3B3   23
-     E3B4   41
-     E3B5   8F
-     E3B6   1D
-     E3B7   AC
-     E3B8   25
-     E3B9   41
-     E3BA   8B
-     E3BB   1A
-     E3BC   AA
-     E3BD   21
-     E3BE   41
-     E3BF   84
-     E3C0   1C
-     E3C1   AA
-     E3C2   23
-     E3C3   41
-     E3C4   8F
-     E3C5   1D
-     E3C6   AC
-     E3C7   25
-     E3C8   41
-     E3C9   8C
-     E3CA   1F
-     E3CB   A0
-     E3CC   28
-     E3CD   41
-     E3CE   84
-     E3CF   1C
-     E3D0   AA
-     E3D1   23
-     E3D2   41
-     E3D3   8F
-     E3D4   1D
-     E3D5   AC
-     E3D6   25
-     E3D7   41
-     E3D8   8C
-     E3D9   1F
-     E3DA   A0
-     E3DB   28
-     E3DC   41
-     E3DD   8A
-     E3DE   21
-     E3DF   A6
-     E3E0   2A
-     E3E1   41
-     E3E2   9F
-     E3E3   BF
-     E3E4   40
+     E343   03
+     E344   8D
+     E345   10
+     E346   90
+     E347   A3
+     E348   15
+     E349   B0
+     E34A   41
+     E34B   8D
+     E34C   11
+     E34D   A7
+     E34E   16
+     E34F   41
+     E350   8E
+     E351   12
+     E352   AD
+     E353   17
+     E354   41
+     E355   80
+     E356   14
+     E357   A3
+     E358   19
+     E359   41
+     E35A   8D
+     E35B   11
+     E35C   A7
+     E35D   16
+     E35E   41
+     E35F   8E
+     E360   12
+     E361   AD
+     E362   17
+     E363   41
+     E364   80
+     E365   14
+     E366   A3
+     E367   19
+     E368   41
+     E369   83
+     E36A   15
+     E36B   AB
+     E36C   1A
+     E36D   41
+     E36E   8E
+     E36F   12
+     E370   AD
+     E371   17
+     E372   41
+     E373   80
+     E374   14
+     E375   A3
+     E376   19
+     E377   41
+     E378   83
+     E379   15
+     E37A   AB
+     E37B   1A
+     E37C   41
+     E37D   87
+     E37E   16
+     E37F   A4
+     E380   1C
+     E381   41
+     E382   80
+     E383   14
+     E384   A3
+     E385   19
+     E386   41
+     E387   83
+     E388   15
+     E389   AB
+     E38A   1A
+     E38B   41
+     E38C   87
+     E38D   16
+     E38E   A4
+     E38F   1C
+     E390   41
+     E391   8D
+     E392   17
+     E393   AF
+     E394   1D
+     E395   41
+     E396   83
+     E397   15
+     E398   AB
+     E399   1A
+     E39A   41
+     E39B   87
+     E39C   16
+     E39D   A4
+     E39E   1C
+     E39F   41
+     E3A0   8D
+     E3A1   17
+     E3A2   AF
+     E3A3   1D
+     E3A4   41
+     E3A5   83
+     E3A6   19
+     E3A7   AC
+     E3A8   1F
+     E3A9   41
+     E3AA   87
+     E3AB   16
+     E3AC   A4
+     E3AD   1C
+     E3AE   41
+     E3AF   8D
+     E3B0   17
+     E3B1   AF
+     E3B2   1D
+     E3B3   41
+     E3B4   83
+     E3B5   19
+     E3B6   AC
+     E3B7   1F
+     E3B8   41
+     E3B9   8B
+     E3BA   1A
+     E3BB   AA
+     E3BC   21
+     E3BD   41
+     E3BE   8D
+     E3BF   17
+     E3C0   AF
+     E3C1   1D
+     E3C2   41
+     E3C3   83
+     E3C4   19
+     E3C5   AC
+     E3C6   1F
+     E3C7   41
+     E3C8   8B
+     E3C9   1A
+     E3CA   AA
+     E3CB   21
+     E3CC   41
+     E3CD   84
+     E3CE   1C
+     E3CF   AA
+     E3D0   23
+     E3D1   41
+     E3D2   83
+     E3D3   19
+     E3D4   AC
+     E3D5   1F
+     E3D6   41
+     E3D7   8B
+     E3D8   1A
+     E3D9   AA
+     E3DA   21
+     E3DB   41
+     E3DC   84
+     E3DD   1C
+     E3DE   AA
+     E3DF   23
+     E3E0   41
+     E3E1   8F
+     E3E2   1D
+     E3E3   AC
+     E3E4   25
+     E3E5   41
+     E3E6   8B
+     E3E7   1A
+     E3E8   AA
+     E3E9   21
+     E3EA   41
+     E3EB   84
+     E3EC   1C
+     E3ED   AA
+     E3EE   23
+     E3EF   41
+     E3F0   8F
+     E3F1   1D
+     E3F2   AC
+     E3F3   25
+     E3F4   41
+     E3F5   8C
+     E3F6   1F
+     E3F7   A0
+     E3F8   28
+     E3F9   41
+     E3FA   84
+     E3FB   1C
+     E3FC   AA
+     E3FD   23
+     E3FE   41
+     E3FF   8F
+     E400   1D
+     E401   AC
+     E402   25
+     E403   41
+     E404   8C
+     E405   1F
+     E406   A0
+     E407   28
+     E408   41
+     E409   8A
+     E40A   21
+     E40B   A6
+     E40C   2A
+     E40D   41
+     E40E   9F
+     E40F   BF
+     E410   40
 .sfxDataMusicEntry
-     E3E5   00
-     E3E6   8E
-     E3E7   0F
-     E3E8   92
-     E3E9   A0
-     E3EA   14
-     E3EB   B4
-     E3EC   C0
-     E3ED   28
-     E3EE   D4
-     E3EF   50
-     E3F0   DF
-     E3F1   42
-     E3F2   8D
-     E3F3   11
-     E3F4   A3
-     E3F5   15
-     E3F6   D4
-     E3F7   44
-     E3F8   DF
-     E3F9   42
-     E3FA   8E
-     E3FB   0F
-     E3FC   A0
-     E3FD   14
-     E3FE   D4
-     E3FF   52
-     E400   8D
-     E401   11
-     E402   A3
-     E403   15
-     E404   46
-     E405   8E
-     E406   0F
-     E407   A0
-     E408   14
-     E409   4C
-     E40A   82
-     E40B   0E
-     E40C   AD
-     E40D   11
-     E40E   44
-     E40F   DF
-     E410   42
-     E411   86
-     E412   0D
-     E413   AE
-     E414   0F
-     E415   D4
-     E416   44
-     E417   DF
-     E418   42
-     E419   D4
-     E41A   58
-     E41B   82
-     E41C   0E
-     E41D   91
-     E41E   AD
+     E411   00
+     E412   8E
+     E413   0F
+     E414   92
+     E415   A0
+     E416   14
+     E417   B4
+     E418   C0
+     E419   28
+     E41A   D4
+     E41B   50
+     E41C   DF
+     E41D   42
+     E41E   8D
      E41F   11
-     E420   CA
-     E421   23
-     E422   4A
-     E423   9F
-     E424   BF
+     E420   A3
+     E421   15
+     E422   D4
+     E423   44
+     E424   DF
      E425   42
-     E426   91
-     E427   B4
-     E428   44
-     E429   DF
-     E42A   42
-     E42B   8E
-     E42C   0F
-     E42D   AE
-     E42E   12
-     E42F   D4
-     E430   44
-     E431   DF
-     E432   42
-     E433   82
-     E434   0E
-     E435   AD
-     E436   11
-     E437   D4
-     E438   46
-     E439   86
-     E43A   0D
-     E43B   AE
-     E43C   0F
-     E43D   4E
-     E43E   8E
-     E43F   0B
-     E440   A2
-     E441   0E
-     E442   58
+     E426   8E
+     E427   0F
+     E428   A0
+     E429   14
+     E42A   D4
+     E42B   52
+     E42C   8D
+     E42D   11
+     E42E   A3
+     E42F   15
+     E430   46
+     E431   8E
+     E432   0F
+     E433   A0
+     E434   14
+     E435   4C
+     E436   82
+     E437   0E
+     E438   AD
+     E439   11
+     E43A   44
+     E43B   DF
+     E43C   42
+     E43D   86
+     E43E   0D
+     E43F   AE
+     E440   0F
+     E441   D4
+     E442   44
      E443   DF
      E444   42
      E445   D4
-     E446   44
-     E447   DF
-     E448   42
-     E449   D4
-     E44A   5A
-     E44B   9F
-     E44C   BF
-     E44D   DF
-     E44E   40
+     E446   58
+     E447   82
+     E448   0E
+     E449   91
+     E44A   AD
+     E44B   11
+     E44C   CA
+     E44D   23
+     E44E   4A
+     E44F   9F
+     E450   BF
+     E451   42
+     E452   91
+     E453   B4
+     E454   44
+     E455   DF
+     E456   42
+     E457   8E
+     E458   0F
+     E459   AE
+     E45A   12
+     E45B   D4
+     E45C   44
+     E45D   DF
+     E45E   42
+     E45F   82
+     E460   0E
+     E461   AD
+     E462   11
+     E463   D4
+     E464   46
+     E465   86
+     E466   0D
+     E467   AE
+     E468   0F
+     E469   4E
+     E46A   8E
+     E46B   0B
+     E46C   A2
+     E46D   0E
+     E46E   58
+     E46F   DF
+     E470   42
+     E471   D4
+     E472   44
+     E473   DF
+     E474   42
+     E475   D4
+     E476   5A
+     E477   9F
+     E478   BF
+     E479   DF
+     E47A   40
 .sfxDataMusicDeath
-     E44F   00
-     E450   86
-     E451   0D
-     E452   90
-     E453   AE
-     E454   0F
-     E455   B0
-     E456   44
-     E457   9F
-     E458   BF
-     E459   48
-     E45A   8E
-     E45B   0F
-     E45C   90
-     E45D   A0
-     E45E   14
-     E45F   B0
-     E460   44
-     E461   9F
-     E462   BF
-     E463   48
-     E464   80
-     E465   14
-     E466   90
-     E467   AD
-     E468   17
-     E469   B0
-     E46A   44
-     E46B   9F
-     E46C   BF
-     E46D   48
-     E46E   8B
-     E46F   1A
-     E470   90
-     E471   AC
-     E472   1F
-     E473   B0
-     E474   44
-     E475   9F
-     E476   BF
-     E477   48
-     E478   8D
-     E479   17
-     E47A   92
-     E47B   A4
-     E47C   1C
-     E47D   B2
-     E47E   4C
-     E47F   83
-     E480   15
-     E481   91
-     E482   AB
-     E483   1A
-     E484   B1
-     E485   4C
-     E486   80
-     E487   14
+     E47B   00
+     E47C   86
+     E47D   0D
+     E47E   90
+     E47F   AE
+     E480   0F
+     E481   B0
+     E482   44
+     E483   9F
+     E484   BF
+     E485   48
+     E486   8E
+     E487   0F
      E488   90
-     E489   AD
-     E48A   17
+     E489   A0
+     E48A   14
      E48B   B0
-     E48C   4C
-     E48D   83
-     E48E   15
-     E48F   AB
-     E490   1A
-     E491   44
-     E492   8D
-     E493   17
-     E494   91
-     E495   A4
-     E496   1C
-     E497   B1
-     E498   44
-     E499   8B
-     E49A   1A
-     E49B   92
-     E49C   AC
-     E49D   1F
-     E49E   B2
-     E49F   44
-     E4A0   84
-     E4A1   1C
-     E4A2   93
-     E4A3   AA
-     E4A4   23
-     E4A5   B3
-     E4A6   44
-     E4A7   8C
-     E4A8   1F
-     E4A9   94
-     E4AA   A0
-     E4AB   28
-     E4AC   B4
-     E4AD   44
-     E4AE   8A
-     E4AF   23
-     E4B0   95
-     E4B1   A6
-     E4B2   2A
-     E4B3   B5
-     E4B4   44
-     E4B5   80
-     E4B6   28
-     E4B7   90
-     E4B8   AA
-     E4B9   2F
-     E4BA   B0
-     E4BB   52
-     E4BC   8F
-     E4BD   07
-     E4BE   94
-     E4BF   AB
-     E4C0   06
-     E4C1   B4
-     E4C2   48
-     E4C3   88
-     E4C4   07
-     E4C5   92
-     E4C6   A5
-     E4C7   06
-     E4C8   B2
-     E4C9   48
-     E4CA   8F
-     E4CB   07
-     E4CC   91
-     E4CD   AB
-     E4CE   06
-     E4CF   B1
-     E4D0   48
-     E4D1   88
-     E4D2   07
-     E4D3   92
-     E4D4   A5
-     E4D5   06
-     E4D6   B2
-     E4D7   48
-     E4D8   8F
-     E4D9   07
-     E4DA   94
-     E4DB   AB
-     E4DC   06
-     E4DD   B4
-     E4DE   48
-     E4DF   88
-     E4E0   07
-     E4E1   98
-     E4E2   A5
-     E4E3   06
-     E4E4   B8
-     E4E5   48
-     E4E6   8F
-     E4E7   07
-     E4E8   94
-     E4E9   AB
-     E4EA   06
-     E4EB   B4
-     E4EC   48
-     E4ED   88
-     E4EE   07
-     E4EF   92
-     E4F0   A5
-     E4F1   06
-     E4F2   B2
-     E4F3   48
-     E4F4   8F
-     E4F5   07
-     E4F6   91
-     E4F7   AB
-     E4F8   06
-     E4F9   B1
-     E4FA   48
-     E4FB   88
-     E4FC   07
-     E4FD   92
-     E4FE   A5
-     E4FF   06
-     E500   B2
-     E501   48
-     E502   8F
-     E503   07
-     E504   94
-     E505   AB
-     E506   06
-     E507   B4
-     E508   48
-     E509   88
-     E50A   07
-     E50B   98
-     E50C   A5
-     E50D   06
-     E50E   B8
-     E50F   48
-     E510   8F
-     E511   07
-     E512   94
-     E513   AB
-     E514   06
-     E515   B4
-     E516   48
-     E517   88
-     E518   07
-     E519   92
-     E51A   A5
-     E51B   06
-     E51C   B2
-     E51D   48
-     E51E   8F
-     E51F   07
-     E520   91
-     E521   AB
-     E522   06
-     E523   B1
-     E524   48
-     E525   88
-     E526   07
-     E527   92
-     E528   A5
-     E529   06
-     E52A   B2
-     E52B   48
-     E52C   8F
-     E52D   07
-     E52E   94
-     E52F   AB
-     E530   06
-     E531   B4
-     E532   48
-     E533   88
-     E534   07
-     E535   98
-     E536   A5
-     E537   06
-     E538   B8
-     E539   48
-     E53A   9F
-     E53B   BF
-     E53C   40
-.sfxDataMusicVegetable
-     E53D   00
-     E53E   80
-     E53F   0A
-     E540   91
-     E541   A7
-     E542   09
-     E543   B1
-     E544   43
-     E545   8F
-     E546   08
-     E547   A7
-     E548   08
-     E549   43
+     E48C   44
+     E48D   9F
+     E48E   BF
+     E48F   48
+     E490   80
+     E491   14
+     E492   90
+     E493   AD
+     E494   17
+     E495   B0
+     E496   44
+     E497   9F
+     E498   BF
+     E499   48
+     E49A   8B
+     E49B   1A
+     E49C   90
+     E49D   AC
+     E49E   1F
+     E49F   B0
+     E4A0   44
+     E4A1   9F
+     E4A2   BF
+     E4A3   48
+     E4A4   8D
+     E4A5   17
+     E4A6   92
+     E4A7   A4
+     E4A8   1C
+     E4A9   B2
+     E4AA   4C
+     E4AB   83
+     E4AC   15
+     E4AD   91
+     E4AE   AB
+     E4AF   1A
+     E4B0   B1
+     E4B1   4C
+     E4B2   80
+     E4B3   14
+     E4B4   90
+     E4B5   AD
+     E4B6   17
+     E4B7   B0
+     E4B8   4C
+     E4B9   83
+     E4BA   15
+     E4BB   AB
+     E4BC   1A
+     E4BD   44
+     E4BE   8D
+     E4BF   17
+     E4C0   91
+     E4C1   A4
+     E4C2   1C
+     E4C3   B1
+     E4C4   44
+     E4C5   8B
+     E4C6   1A
+     E4C7   92
+     E4C8   AC
+     E4C9   1F
+     E4CA   B2
+     E4CB   44
+     E4CC   84
+     E4CD   1C
+     E4CE   93
+     E4CF   AA
+     E4D0   23
+     E4D1   B3
+     E4D2   44
+     E4D3   8C
+     E4D4   1F
+     E4D5   94
+     E4D6   A0
+     E4D7   28
+     E4D8   B4
+     E4D9   44
+     E4DA   8A
+     E4DB   23
+     E4DC   95
+     E4DD   A6
+     E4DE   2A
+     E4DF   B5
+     E4E0   44
+     E4E1   80
+     E4E2   28
+     E4E3   90
+     E4E4   AA
+     E4E5   2F
+     E4E6   B0
+     E4E7   52
+     E4E8   8F
+     E4E9   07
+     E4EA   94
+     E4EB   AB
+     E4EC   06
+     E4ED   B4
+     E4EE   48
+     E4EF   88
+     E4F0   07
+     E4F1   92
+     E4F2   A5
+     E4F3   06
+     E4F4   B2
+     E4F5   48
+     E4F6   8F
+     E4F7   07
+     E4F8   91
+     E4F9   AB
+     E4FA   06
+     E4FB   B1
+     E4FC   48
+     E4FD   88
+     E4FE   07
+     E4FF   92
+     E500   A5
+     E501   06
+     E502   B2
+     E503   48
+     E504   8F
+     E505   07
+     E506   94
+     E507   AB
+     E508   06
+     E509   B4
+     E50A   48
+     E50B   88
+     E50C   07
+     E50D   98
+     E50E   A5
+     E50F   06
+     E510   B8
+     E511   48
+     E512   8F
+     E513   07
+     E514   94
+     E515   AB
+     E516   06
+     E517   B4
+     E518   48
+     E519   88
+     E51A   07
+     E51B   92
+     E51C   A5
+     E51D   06
+     E51E   B2
+     E51F   48
+     E520   8F
+     E521   07
+     E522   91
+     E523   AB
+     E524   06
+     E525   B1
+     E526   48
+     E527   88
+     E528   07
+     E529   92
+     E52A   A5
+     E52B   06
+     E52C   B2
+     E52D   48
+     E52E   8F
+     E52F   07
+     E530   94
+     E531   AB
+     E532   06
+     E533   B4
+     E534   48
+     E535   88
+     E536   07
+     E537   98
+     E538   A5
+     E539   06
+     E53A   B8
+     E53B   48
+     E53C   8F
+     E53D   07
+     E53E   94
+     E53F   AB
+     E540   06
+     E541   B4
+     E542   48
+     E543   88
+     E544   07
+     E545   92
+     E546   A5
+     E547   06
+     E548   B2
+     E549   48
      E54A   8F
      E54B   07
-     E54C   A8
-     E54D   07
-     E54E   43
-     E54F   8B
-     E550   06
-     E551   A5
-     E552   06
-     E553   43
-     E554   8F
-     E555   05
-     E556   AA
-     E557   05
-     E558   43
-     E559   8B
-     E55A   06
-     E55B   A5
+     E54C   91
+     E54D   AB
+     E54E   06
+     E54F   B1
+     E550   48
+     E551   88
+     E552   07
+     E553   92
+     E554   A5
+     E555   06
+     E556   B2
+     E557   48
+     E558   8F
+     E559   07
+     E55A   94
+     E55B   AB
      E55C   06
-     E55D   43
-     E55E   8F
-     E55F   07
-     E560   A8
-     E561   07
-     E562   43
-     E563   8F
-     E564   08
-     E565   A7
-     E566   08
-     E567   43
-     E568   80
-     E569   0A
-     E56A   A7
-     E56B   09
-     E56C   43
-     E56D   9F
-     E56E   BF
-     E56F   43
-     E570   86
-     E571   0D
-     E572   90
-     E573   AA
-     E574   23
-     E575   B0
-     E576   48
-     E577   9F
-     E578   BF
-     E579   48
-     E57A   8D
-     E57B   11
-     E57C   91
-     E57D   AB
-     E57E   1A
-     E57F   B1
-     E580   48
-     E581   9F
-     E582   BF
-     E583   48
-     E584   86
-     E585   0D
-     E586   90
-     E587   AA
-     E588   23
-     E589   B0
-     E58A   48
-     E58B   9F
-     E58C   BF
-     E58D   48
-     E58E   8D
-     E58F   11
-     E590   91
-     E591   AB
-     E592   1A
-     E593   B1
-     E594   48
-     E595   9F
-     E596   BF
-     E597   48
-     E598   8A
-     E599   0A
-     E59A   90
-     E59B   AD
-     E59C   11
-     E59D   B0
-     E59E   4C
-     E59F   8E
-     E5A0   0B
-     E5A1   91
-     E5A2   A0
-     E5A3   14
-     E5A4   B1
-     E5A5   44
-     E5A6   86
-     E5A7   0D
-     E5A8   90
-     E5A9   A3
-     E5AA   15
-     E5AB   B0
-     E5AC   4C
-     E5AD   8D
-     E5AE   11
-     E5AF   AB
-     E5B0   1A
-     E5B1   44
-     E5B2   8E
-     E5B3   0F
-     E5B4   91
-     E5B5   A0
-     E5B6   14
-     E5B7   B1
-     E5B8   4C
-     E5B9   82
-     E5BA   0E
-     E5BB   AD
-     E5BC   17
-     E5BD   44
-     E5BE   86
-     E5BF   0D
-     E5C0   A3
-     E5C1   15
-     E5C2   4C
-     E5C3   8E
-     E5C4   0B
-     E5C5   A0
-     E5C6   14
-     E5C7   44
-     E5C8   8A
-     E5C9   0A
-     E5CA   90
-     E5CB   AB
-     E5CC   1A
-     E5CD   B0
-     E5CE   48
-     E5CF   9F
-     E5D0   BF
-     E5D1   48
-     E5D2   87
-     E5D3   09
+     E55D   B4
+     E55E   48
+     E55F   88
+     E560   07
+     E561   98
+     E562   A5
+     E563   06
+     E564   B8
+     E565   48
+     E566   9F
+     E567   BF
+     E568   40
+.sfxDataMusicVegetable
+     E569   00
+     E56A   80
+     E56B   0A
+     E56C   91
+     E56D   A7
+     E56E   09
+     E56F   B1
+     E570   43
+     E571   8F
+     E572   08
+     E573   A7
+     E574   08
+     E575   43
+     E576   8F
+     E577   07
+     E578   A8
+     E579   07
+     E57A   43
+     E57B   8B
+     E57C   06
+     E57D   A5
+     E57E   06
+     E57F   43
+     E580   8F
+     E581   05
+     E582   AA
+     E583   05
+     E584   43
+     E585   8B
+     E586   06
+     E587   A5
+     E588   06
+     E589   43
+     E58A   8F
+     E58B   07
+     E58C   A8
+     E58D   07
+     E58E   43
+     E58F   8F
+     E590   08
+     E591   A7
+     E592   08
+     E593   43
+     E594   80
+     E595   0A
+     E596   A7
+     E597   09
+     E598   43
+     E599   9F
+     E59A   BF
+     E59B   43
+     E59C   86
+     E59D   0D
+     E59E   90
+     E59F   AA
+     E5A0   23
+     E5A1   B0
+     E5A2   48
+     E5A3   9F
+     E5A4   BF
+     E5A5   48
+     E5A6   8D
+     E5A7   11
+     E5A8   91
+     E5A9   AB
+     E5AA   1A
+     E5AB   B1
+     E5AC   48
+     E5AD   9F
+     E5AE   BF
+     E5AF   48
+     E5B0   86
+     E5B1   0D
+     E5B2   90
+     E5B3   AA
+     E5B4   23
+     E5B5   B0
+     E5B6   48
+     E5B7   9F
+     E5B8   BF
+     E5B9   48
+     E5BA   8D
+     E5BB   11
+     E5BC   91
+     E5BD   AB
+     E5BE   1A
+     E5BF   B1
+     E5C0   48
+     E5C1   9F
+     E5C2   BF
+     E5C3   48
+     E5C4   8A
+     E5C5   0A
+     E5C6   90
+     E5C7   AD
+     E5C8   11
+     E5C9   B0
+     E5CA   4C
+     E5CB   8E
+     E5CC   0B
+     E5CD   91
+     E5CE   A0
+     E5CF   14
+     E5D0   B1
+     E5D1   44
+     E5D2   86
+     E5D3   0D
      E5D4   90
-     E5D5   AD
-     E5D6   17
+     E5D5   A3
+     E5D6   15
      E5D7   B0
-     E5D8   48
-     E5D9   9F
-     E5DA   BF
-     E5DB   48
-     E5DC   8F
-     E5DD   08
-     E5DE   90
-     E5DF   AD
-     E5E0   11
-     E5E1   B0
-     E5E2   48
-     E5E3   9F
-     E5E4   BF
-     E5E5   58
-     E5E6   8F
-     E5E7   08
-     E5E8   90
-     E5E9   AD
-     E5EA   11
-     E5EB   B0
-     E5EC   44
-     E5ED   8F
-     E5EE   07
-     E5EF   A0
-     E5F0   14
-     E5F1   44
-     E5F2   9F
-     E5F3   BF
-     E5F4   48
-     E5F5   8F
-     E5F6   07
-     E5F7   90
-     E5F8   A0
-     E5F9   14
-     E5FA   B0
-     E5FB   44
-     E5FC   81
-     E5FD   07
-     E5FE   AD
-     E5FF   17
-     E600   44
-     E601   9F
-     E602   BF
-     E603   48
-     E604   81
-     E605   07
-     E606   90
-     E607   AD
-     E608   17
-     E609   B0
-     E60A   44
-     E60B   8B
-     E60C   06
-     E60D   AB
-     E60E   1A
-     E60F   44
-     E610   9F
-     E611   BF
-     E612   48
-     E613   40
+     E5D8   4C
+     E5D9   8D
+     E5DA   11
+     E5DB   AB
+     E5DC   1A
+     E5DD   44
+     E5DE   8E
+     E5DF   0F
+     E5E0   91
+     E5E1   A0
+     E5E2   14
+     E5E3   B1
+     E5E4   4C
+     E5E5   82
+     E5E6   0E
+     E5E7   AD
+     E5E8   17
+     E5E9   44
+     E5EA   86
+     E5EB   0D
+     E5EC   A3
+     E5ED   15
+     E5EE   4C
+     E5EF   8E
+     E5F0   0B
+     E5F1   A0
+     E5F2   14
+     E5F3   44
+     E5F4   8A
+     E5F5   0A
+     E5F6   90
+     E5F7   AB
+     E5F8   1A
+     E5F9   B0
+     E5FA   48
+     E5FB   9F
+     E5FC   BF
+     E5FD   48
+     E5FE   87
+     E5FF   09
+     E600   90
+     E601   AD
+     E602   17
+     E603   B0
+     E604   48
+     E605   9F
+     E606   BF
+     E607   48
+     E608   8F
+     E609   08
+     E60A   90
+     E60B   AD
+     E60C   11
+     E60D   B0
+     E60E   48
+     E60F   9F
+     E610   BF
+     E611   58
+     E612   8F
+     E613   08
+     E614   90
+     E615   AD
+     E616   11
+     E617   B0
+     E618   44
+     E619   8F
+     E61A   07
+     E61B   A0
+     E61C   14
+     E61D   44
+     E61E   9F
+     E61F   BF
+     E620   48
+     E621   8F
+     E622   07
+     E623   90
+     E624   A0
+     E625   14
+     E626   B0
+     E627   44
+     E628   81
+     E629   07
+     E62A   AD
+     E62B   17
+     E62C   44
+     E62D   9F
+     E62E   BF
+     E62F   48
+     E630   81
+     E631   07
+     E632   90
+     E633   AD
+     E634   17
+     E635   B0
+     E636   44
+     E637   8B
+     E638   06
+     E639   AB
+     E63A   1A
+     E63B   44
+     E63C   9F
+     E63D   BF
+     E63E   48
+     E63F   40
 .sfxDataMusicLetters
-     E614   00
-     E615   8B
-     E616   06
-     E617   91
-     E618   AB
-     E619   1A
-     E61A   B1
-     E61B   4E
-     E61C   86
-     E61D   0D
-     E61E   AD
-     E61F   11
-     E620   47
-     E621   8A
-     E622   0A
-     E623   A6
-     E624   0D
-     E625   47
-     E626   8F
-     E627   08
-     E628   AA
-     E629   0A
-     E62A   47
-     E62B   8B
-     E62C   06
-     E62D   A3
-     E62E   15
-     E62F   47
-     E630   85
-     E631   05
-     E632   AF
-     E633   08
-     E634   47
-     E635   8B
-     E636   06
-     E637   AA
-     E638   0A
-     E639   47
-     E63A   9F
-     E63B   BF
-     E63C   40
-.sfxDataMusicExtra
-     E63D   00
-     E63E   8A
-     E63F   0A
-     E640   92
-     E641   A6
-     E642   35
-     E643   B4
-     E644   54
-     E645   BF
-     E646   41
-     E647   8E
-     E648   0B
-     E649   B4
-     E64A   46
-     E64B   BF
-     E64C   41
+     E640   00
+     E641   8B
+     E642   06
+     E643   91
+     E644   AB
+     E645   1A
+     E646   B1
+     E647   4E
+     E648   86
+     E649   0D
+     E64A   AD
+     E64B   11
+     E64C   47
      E64D   8A
      E64E   0A
      E64F   A6
-     E650   2A
-     E651   B4
-     E652   55
-     E653   8E
-     E654   0B
-     E655   47
-     E656   86
-     E657   0D
-     E658   AC
-     E659   1F
-     E65A   46
-     E65B   9F
-     E65C   41
-     E65D   92
-     E65E   4D
-     E65F   BF
-     E660   41
-     E661   82
-     E662   0E
-     E663   B4
-     E664   46
-     E665   BF
-     E666   41
-     E667   8E
-     E668   0F
-     E669   B4
-     E66A   5D
-     E66B   9F
-     E66C   41
-     E66D   92
-     E66E   AA
-     E66F   2F
-     E670   4D
-     E671   9F
-     E672   BF
-     E673   41
-     E674   92
+     E650   0D
+     E651   47
+     E652   8F
+     E653   08
+     E654   AA
+     E655   0A
+     E656   47
+     E657   8B
+     E658   06
+     E659   A3
+     E65A   15
+     E65B   47
+     E65C   85
+     E65D   05
+     E65E   AF
+     E65F   08
+     E660   47
+     E661   8B
+     E662   06
+     E663   AA
+     E664   0A
+     E665   47
+     E666   9F
+     E667   BF
+     E668   40
+.sfxDataMusicExtra
+     E669   00
+     E66A   8A
+     E66B   0A
+     E66C   92
+     E66D   A6
+     E66E   35
+     E66F   B4
+     E670   54
+     E671   BF
+     E672   41
+     E673   8E
+     E674   0B
      E675   B4
-     E676   4D
+     E676   46
      E677   BF
      E678   41
-     E679   86
-     E67A   0D
-     E67B   B4
-     E67C   46
-     E67D   BF
-     E67E   41
-     E67F   8A
-     E680   0A
-     E681   B4
-     E682   4D
-     E683   BF
-     E684   41
-     E685   8E
-     E686   0B
-     E687   B4
-     E688   47
-     E689   AA
-     E68A   23
-     E68B   4D
-     E68C   BF
-     E68D   41
-     E68E   B4
-     E68F   4D
-     E690   BF
-     E691   41
-     E692   B4
-     E693   4D
-     E694   BF
-     E695   41
-     E696   B4
-     E697   4D
-     E698   BF
-     E699   41
-     E69A   B4
-     E69B   46
-     E69C   BF
-     E69D   41
-     E69E   B4
-     E69F   4D
-     E6A0   BF
-     E6A1   41
-     E6A2   B4
-     E6A3   46
-     E6A4   BF
-     E6A5   41
-     E6A6   B4
-     E6A7   5C
-     E6A8   9F
+     E679   8A
+     E67A   0A
+     E67B   A6
+     E67C   2A
+     E67D   B4
+     E67E   55
+     E67F   8E
+     E680   0B
+     E681   47
+     E682   86
+     E683   0D
+     E684   AC
+     E685   1F
+     E686   46
+     E687   9F
+     E688   41
+     E689   92
+     E68A   4D
+     E68B   BF
+     E68C   41
+     E68D   82
+     E68E   0E
+     E68F   B4
+     E690   46
+     E691   BF
+     E692   41
+     E693   8E
+     E694   0F
+     E695   B4
+     E696   5D
+     E697   9F
+     E698   41
+     E699   92
+     E69A   AA
+     E69B   2F
+     E69C   4D
+     E69D   9F
+     E69E   BF
+     E69F   41
+     E6A0   92
+     E6A1   B4
+     E6A2   4D
+     E6A3   BF
+     E6A4   41
+     E6A5   86
+     E6A6   0D
+     E6A7   B4
+     E6A8   46
      E6A9   BF
-     E6AA   40
-.sfxDataMusicSpecial
-     E6AB   00
-     E6AC   8E
-     E6AD   0F
-     E6AE   92
-     E6AF   A0
-     E6B0   28
-     E6B1   B4
-     E6B2   4E
-     E6B3   86
-     E6B4   0D
-     E6B5   46
-     E6B6   9F
-     E6B7   BF
-     E6B8   41
-     E6B9   92
+     E6AA   41
+     E6AB   8A
+     E6AC   0A
+     E6AD   B4
+     E6AE   4D
+     E6AF   BF
+     E6B0   41
+     E6B1   8E
+     E6B2   0B
+     E6B3   B4
+     E6B4   47
+     E6B5   AA
+     E6B6   23
+     E6B7   4D
+     E6B8   BF
+     E6B9   41
      E6BA   B4
-     E6BB   46
-     E6BC   9F
-     E6BD   BF
-     E6BE   41
-     E6BF   92
-     E6C0   B4
-     E6C1   46
-     E6C2   9F
-     E6C3   41
-     E6C4   92
-     E6C5   47
-     E6C6   8E
-     E6C7   0F
-     E6C8   47
-     E6C9   8D
-     E6CA   11
-     E6CB   47
-     E6CC   8E
-     E6CD   0F
-     E6CE   A6
-     E6CF   35
-     E6D0   47
-     E6D1   8D
-     E6D2   11
-     E6D3   47
-     E6D4   83
-     E6D5   15
-     E6D6   46
-     E6D7   9F
-     E6D8   BF
-     E6D9   41
+     E6BB   4D
+     E6BC   BF
+     E6BD   41
+     E6BE   B4
+     E6BF   4D
+     E6C0   BF
+     E6C1   41
+     E6C2   B4
+     E6C3   4D
+     E6C4   BF
+     E6C5   41
+     E6C6   B4
+     E6C7   46
+     E6C8   BF
+     E6C9   41
+     E6CA   B4
+     E6CB   4D
+     E6CC   BF
+     E6CD   41
+     E6CE   B4
+     E6CF   46
+     E6D0   BF
+     E6D1   41
+     E6D2   B4
+     E6D3   5C
+     E6D4   9F
+     E6D5   BF
+     E6D6   40
+.sfxDataMusicSpecial
+     E6D7   00
+     E6D8   8E
+     E6D9   0F
      E6DA   92
-     E6DB   B4
-     E6DC   46
-     E6DD   9F
-     E6DE   BF
-     E6DF   41
-     E6E0   92
-     E6E1   B4
-     E6E2   5C
-     E6E3   8D
-     E6E4   17
-     E6E5   AA
-     E6E6   2F
-     E6E7   4D
+     E6DB   A0
+     E6DC   28
+     E6DD   B4
+     E6DE   4E
+     E6DF   86
+     E6E0   0D
+     E6E1   46
+     E6E2   9F
+     E6E3   BF
+     E6E4   41
+     E6E5   92
+     E6E6   B4
+     E6E7   46
      E6E8   9F
-     E6E9   41
-     E6EA   92
-     E6EB   46
-     E6EC   9F
-     E6ED   BF
-     E6EE   41
-     E6EF   92
-     E6F0   B4
-     E6F1   46
-     E6F2   9F
-     E6F3   BF
-     E6F4   41
-     E6F5   92
-     E6F6   B4
-     E6F7   46
-     E6F8   9F
-     E6F9   41
-     E6FA   92
-     E6FB   4D
-     E6FC   9F
-     E6FD   41
-     E6FE   92
+     E6E9   BF
+     E6EA   41
+     E6EB   92
+     E6EC   B4
+     E6ED   46
+     E6EE   9F
+     E6EF   41
+     E6F0   92
+     E6F1   47
+     E6F2   8E
+     E6F3   0F
+     E6F4   47
+     E6F5   8D
+     E6F6   11
+     E6F7   47
+     E6F8   8E
+     E6F9   0F
+     E6FA   A6
+     E6FB   35
+     E6FC   47
+     E6FD   8D
+     E6FE   11
      E6FF   47
-     E700   8D
-     E701   11
-     E702   AA
-     E703   23
-     E704   46
-     E705   9F
-     E706   41
-     E707   92
-     E708   47
-     E709   8E
-     E70A   0F
-     E70B   46
-     E70C   BF
-     E70D   41
-     E70E   8D
-     E70F   11
-     E710   AA
-     E711   23
-     E712   B4
-     E713   46
+     E700   83
+     E701   15
+     E702   46
+     E703   9F
+     E704   BF
+     E705   41
+     E706   92
+     E707   B4
+     E708   46
+     E709   9F
+     E70A   BF
+     E70B   41
+     E70C   92
+     E70D   B4
+     E70E   5C
+     E70F   8D
+     E710   17
+     E711   AA
+     E712   2F
+     E713   4D
      E714   9F
-     E715   BF
-     E716   41
-     E717   8D
-     E718   11
-     E719   92
-     E71A   AA
-     E71B   23
+     E715   41
+     E716   92
+     E717   46
+     E718   9F
+     E719   BF
+     E71A   41
+     E71B   92
      E71C   B4
-     E71D   5E
+     E71D   46
      E71E   9F
      E71F   BF
-     E720   40
+     E720   41
+     E721   92
+     E722   B4
+     E723   46
+     E724   9F
+     E725   41
+     E726   92
+     E727   4D
+     E728   9F
+     E729   41
+     E72A   92
+     E72B   47
+     E72C   8D
+     E72D   11
+     E72E   AA
+     E72F   23
+     E730   46
+     E731   9F
+     E732   41
+     E733   92
+     E734   47
+     E735   8E
+     E736   0F
+     E737   46
+     E738   BF
+     E739   41
+     E73A   8D
+     E73B   11
+     E73C   AA
+     E73D   23
+     E73E   B4
+     E73F   46
+     E740   9F
+     E741   BF
+     E742   41
+     E743   8D
+     E744   11
+     E745   92
+     E746   AA
+     E747   23
+     E748   B4
+     E749   5E
+     E74A   9F
+     E74B   BF
+     E74C   40
 .sfxDataEnd
-     E721
+     E74D
 
 
 
@@ -6294,64 +6313,64 @@ End macro bw
 ----------------------------------------------------
 
 .initMemoryVar
-     E721
+     E74D
 .initMemoryHighScoreTable
-     E73E   00
-     E73F   2D
-     E740   00
-     E741   3E 37 32 ...
-     E74C   00
-     E74D   28
-     E74E   00
-     E74F   2A 3C 3D ...
-     E75A   00
-     E75B   23
-     E75C   00
-     E75D   2C 2E 37 ...
-     E768   00
-     E769   1E
      E76A   00
-     E76B   30 2A 35 ...
-     E776   00
-     E777   19
+     E76B   2D
+     E76C   00
+     E76D   3E 37 32 ...
      E778   00
-     E779   2D 2E 2F ...
-     E784   00
-     E785   14
+     E779   28
+     E77A   00
+     E77B   2A 3C 3D ...
      E786   00
-     E787   3B 38 2B ...
-     E792   00
-     E793   0F
+     E787   23
+     E788   00
+     E789   2C 2E 37 ...
      E794   00
-     E795   3C 2C 3B ...
-     E7A0   00
-     E7A1   0A
+     E795   1E
+     E796   00
+     E797   30 2A 35 ...
      E7A2   00
-     E7A3   30 2A 3E ...
+     E7A3   19
+     E7A4   00
+     E7A5   2D 2E 2F ...
+     E7B0   00
+     E7B1   14
+     E7B2   00
+     E7B3   3B 38 2B ...
+     E7BE   00
+     E7BF   0F
+     E7C0   00
+     E7C1   3C 2C 3B ...
+     E7CC   00
+     E7CD   0A
+     E7CE   00
+     E7CF   30 2A 3E ...
 .initMemoryHighScoreTableEnd
 .initMemory
-     E7AE   A5 00      LDA &00
-     E7B0   C9 AD      CMP #&AD
-     E7B2   D0 11      BNE &E7C5
-     E7B4   A5 01      LDA &01
-     E7B6   C9 16      CMP #&16
-     E7B8   D0 0B      BNE &E7C5
-     E7BA   A2 1A      LDX #&1A
+     E7DA   A5 00      LDA &00
+     E7DC   C9 AD      CMP #&AD
+     E7DE   D0 11      BNE &E7F1
+     E7E0   A5 01      LDA &01
+     E7E2   C9 16      CMP #&16
+     E7E4   D0 0B      BNE &E7F1
+     E7E6   A2 1A      LDX #&1A
 .initMemoryCopy
-     E7BC   BD 21 E7   LDA &E721,X
-     E7BF   95 00      STA &00,X
-     E7C1   CA         DEX
-     E7C2   10 F8      BPL &E7BC
-     E7C4   60         RTS
+     E7E8   BD 4D E7   LDA &E74D,X
+     E7EB   95 00      STA &00,X
+     E7ED   CA         DEX
+     E7EE   10 F8      BPL &E7E8
+     E7F0   60         RTS
 .coldBoot
-     E7C5   A2 6F      LDX #&6F
+     E7F1   A2 6F      LDX #&6F
 .coldBootLoop
-     E7C7   BD 3E E7   LDA &E73E,X
-     E7CA   9D 00 03   STA &0300,X
-     E7CD   CA         DEX
-     E7CE   10 F7      BPL &E7C7
-     E7D0   A2 1C      LDX #&1C
-     E7D2   4C BC E7   JMP &E7BC
+     E7F3   BD 6A E7   LDA &E76A,X
+     E7F6   9D 00 03   STA &0300,X
+     E7F9   CA         DEX
+     E7FA   10 F7      BPL &E7F3
+     E7FC   A2 1C      LDX #&1C
+     E7FE   4C E8 E7   JMP &E7E8
 
 
 
@@ -6360,78 +6379,78 @@ End macro bw
 ----------------------------------------------------
 
 .initScreenPalette
-     E7D5   3F
-     E7D6   3F
-     E7D7   3F
-     E7D8   3F
-     E7D9   3F
-     E7DA   3F
-     E7DB   3F
-     E7DC   3F
-     E7DD   3F
-     E7DE   3F
-     E7DF   3F
-     E7E0   3F
-     E7E1   3F
-     E7E2   16
-     E7E3   39
-     E7E4   21
-     E7E5   3F
-     E7E6   16
-     E7E7   2A
-     E7E8   39
-     E7E9   3F
-     E7EA   13
-     E7EB   2A
-     E7EC   28
-     E7ED   3F
-     E7EE   00
-     E7EF   10
-     E7F0   20
-     E7F1   3F
-     E7F2   0C
-     E7F3   12
-     E7F4   27
+     E801   3F
+     E802   3F
+     E803   3F
+     E804   3F
+     E805   3F
+     E806   3F
+     E807   3F
+     E808   3F
+     E809   3F
+     E80A   3F
+     E80B   3F
+     E80C   3F
+     E80D   3F
+     E80E   16
+     E80F   39
+     E810   21
+     E811   3F
+     E812   16
+     E813   2A
+     E814   39
+     E815   3F
+     E816   13
+     E817   2A
+     E818   28
+     E819   3F
+     E81A   00
+     E81B   10
+     E81C   20
+     E81D   3F
+     E81E   0C
+     E81F   12
+     E820   27
 .initScreen
-     E7F5   20 83 C3   JSR &C383
-     E7F8   20 83 C3   JSR &C383
-     E7FB   A9 20      LDA #&20
-     E7FD   8D 06 20   STA &2006
-     E800   A9 00      LDA #&00
-     E802   8D 06 20   STA &2006
-     E805   A9 00      LDA #&00
-     E807   A0 80      LDY #&80
+     E821   20 83 C3   JSR &C383
+     E824   20 83 C3   JSR &C383
+     E827   A9 20      LDA #&20
+     E829   8D 06 20   STA &2006
+     E82C   A9 00      LDA #&00
+     E82E   8D 06 20   STA &2006
+     E831   A9 00      LDA #&00
+     E833   A0 80      LDY #&80
 .initScreenRow
-     E809   A2 20      LDX #&20
+     E835   A2 20      LDX #&20
 .initScreenColumn
-     E80B   8D 07 20   STA &2007
-     E80E   CA         DEX
-     E80F   D0 FA      BNE &E80B
-     E811   88         DEY
-     E812   D0 F5      BNE &E809
-     E814   A9 3F      LDA #&3F
-     E816   8D 06 20   STA &2006
-     E819   A9 00      LDA #&00
-     E81B   8D 06 20   STA &2006
-     E81E   A2 00      LDX #&00
+     E837   8D 07 20   STA &2007
+     E83A   CA         DEX
+     E83B   D0 FA      BNE &E837
+     E83D   88         DEY
+     E83E   D0 F5      BNE &E835
+     E840   A9 3F      LDA #&3F
+     E842   8D 06 20   STA &2006
+     E845   A9 00      LDA #&00
+     E847   8D 06 20   STA &2006
+     E84A   A2 00      LDX #&00
 .initScreenCopyPalette
-     E820   BD D5 E7   LDA &E7D5,X
-     E823   8D 07 20   STA &2007
-     E826   E8         INX
-     E827   E0 20      CPX #&20
-     E829   D0 F5      BNE &E820
-     E82B   A9 FF      LDA #&FF
-     E82D   A2 00      LDX #&00
+     E84C   BD 01 E8   LDA &E801,X
+     E84F   8D 07 20   STA &2007
+     E852   E8         INX
+     E853   E0 20      CPX #&20
+     E855   D0 F5      BNE &E84C
+     E857   A9 FF      LDA #&FF
+     E859   A2 00      LDX #&00
 .initScreenSprites
-     E82F   9D 00 02   STA &0200,X
-     E832   E8         INX
-     E833   D0 FA      BNE &E82F
-     E835   60         RTS
+     E85B   9D 00 02   STA &0200,X
+     E85E   E8         INX
+     E85F   D0 FA      BNE &E85B
+     E861   60         RTS
 
 
 
 .programEnd
-     E836
+     E862
 ----------------------------------------------------
  vectors.asm 
 ----------------------------------------------------

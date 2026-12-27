@@ -1338,8 +1338,8 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 ;						if level < 99 then level += 1
 ;						if centerScoreDraw < 95 then centerScoreDraw += 5 , centerScore += 50
-;						vegetableImage = vegetableImage + 1
-;						if vegetableImage >= horseradish + 1 then vegetableImage = cucumber
+;						centerImage = centerImage + 1
+;						if centerImage >= horseradish + 1 then centerImage = cucumber
 ;						mazeMap = mazeMap + 1
 ;						if MazeMap >= 6 then mazeMap = 0
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -1381,7 +1381,7 @@
 
 .levelAdvanceVegetableImage
 
-	inc centerImage				; add 1 to vegetable image
+	inc centerImage				; add 1 to center image
 
 	lda centerImage				; if centerImage >= horseRadish + 1 (last vegetable horse radish)
 	cmp #centerHorseradish + 1
@@ -4732,7 +4732,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	lda #0					; then disable the diamond bonus
 	sta bonusDiamondEnable
 
-	jsr drawLowerInfoDiamond		; and remove it from the lower playfield
+	jsr drawLowerBonusItem			; and remove it from the lower playfield
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; display the object score at the object location
@@ -4942,7 +4942,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	sta bonusDiamondEnable			; remove the possibility of getting a diamond bonus
 
-	jsr drawLowerInfoDiamond		; remove diamond from lower playfield
+	jsr drawLowerBonusItem			; remove diamond from lower playfield
 
 ; todo
 

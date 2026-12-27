@@ -119,59 +119,6 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawLowerInfoDiamond				draw a diamond image (if enabled) or a blank image
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			preserved
-;			Y			preserved
-;-------------------------------------------------------------------------------------------------------------------------------
-; workspace		none
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.drawLowerInfoDiamond
-
-; todo
-
-	rts
-
-;~ stx drawSpriteSaveX			; save registers
-;~ sty drawSpriteSaveY
-
-;~ lda #0					; draw column from 0
-;~ sta drawSpriteColumnVinit + 1
-
-;~ lda #diamondTileHeight			; set height to diamondTileHeight
-;~ sta drawSpriteColumnTileHeight + 1
-;~ sta drawSpriteColumnVtest + 1
-
-;~ lda #opcodeINX				; drawing normal so use INX instruction
-;~ sta drawSpriteNextLineInstruction
-
-;~ lda #diamondTileBytes			; store number of bytes for diamond tile in counter
-;~ sta drawByteCount
-
-;~ lda #lowerDiamondX			; set position for the lower diamond available
-;~ sta drawSpriteX
-;~ lda #lowerDiamondY
-;~ sta drawSpriteY
-
-;~ lda #spriteLowerDiamond			; set sprite to diamond image
-;~ sta drawSpriteImg
-
-;~ lda bonusDiamondEnable			; if diamond bonus not enabled
-;~ bne drawLowerInfoDiamondExit
-
-;~ inc drawSpriteImg			; then set sprite image to blank
-
-;~ .drawLowerInfoDiamondExit
-
-;~ ;	jmp drawSpriteGetAddr			; draw the diamond/blank image and return
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
 ; drawObjectScore				draws objectScoreImg at objectScoreX, objectScoreY (if enabled)
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
@@ -574,17 +521,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	jsr drawLowerInfoShields		; draw the current shields
 
-
-;~ jsr drawLowerInfoDiamond			; draw a diamond if enabled else draw a space (see loader.asm)
-
-;~ lda #34						; draw vegetable image to the right of ladybug
-;~ sta drawSpriteX
-;~ lda #23 * 8 + 6
-;~ sta drawSpriteY
-
-;~ jsr drawBonusItemVegetable
-
-						; leading zero blanking already disabled from drawing the lives
+	jsr drawLowerBonusItem			; draw a fruit or diamond
 
 	jsr drawString				; position just to the right of the bonus item
 	bw screenAddr + 6 + 27 * chrRow
@@ -649,7 +586,85 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawLowerLives				; draw lives value
+; drawLowerBonusItem				set the bonus item sprite as fruit or diamond
+;-------------------------------------------------------------------------------------------------------------------------------
+; entry parameters	none
+;-------------------------------------------------------------------------------------------------------------------------------
+; exit			A			destroyed
+;			X			preserved
+;			Y			preserved
+;-------------------------------------------------------------------------------------------------------------------------------
+; workspace		none
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.drawLowerBonusItem
+
+	lda #<(24 * 8 + yscroll + 8 - 1)	; y position a bonus item
+	sta oamSprites + &f0
+	sta oamSprites + &f4
+
+	lda centerImage				; get the fruit image
+
+	clc
+	adc #40					; add the fruit image offset
+
+	asl a					; multiply by 4
+	asl a
+	
+	sta oamSprites + &f1			; set both sprite images
+
+	adc #2
+	sta oamSprites + &f5
+
+	lda #2					; attributes
+	sta oamSprites + &f2
+	sta oamSprites + &f6
+
+	lda #<(32 - xscroll)			; x position
+	sta oamSprites + &f3
+	lda #<(40 - xscroll)
+	sta oamSprites + &f7
+
+	rts
+
+;~ stx drawSpriteSaveX			; save registers
+;~ sty drawSpriteSaveY
+
+;~ lda #0					; draw column from 0
+;~ sta drawSpriteColumnVinit + 1
+
+;~ lda #diamondTileHeight			; set height to diamondTileHeight
+;~ sta drawSpriteColumnTileHeight + 1
+;~ sta drawSpriteColumnVtest + 1
+
+;~ lda #opcodeINX				; drawing normal so use INX instruction
+;~ sta drawSpriteNextLineInstruction
+
+;~ lda #diamondTileBytes			; store number of bytes for diamond tile in counter
+;~ sta drawByteCount
+
+;~ lda #lowerDiamondX			; set position for the lower diamond available
+;~ sta drawSpriteX
+;~ lda #lowerDiamondY
+;~ sta drawSpriteY
+
+;~ lda #spriteLowerDiamond			; set sprite to diamond image
+;~ sta drawSpriteImg
+
+;~ lda bonusDiamondEnable			; if diamond bonus not enabled
+;~ bne drawLowerInfoDiamondExit
+
+;~ inc drawSpriteImg			; then set sprite image to blank
+
+;~ .drawLowerInfoDiamondExit
+
+;~ ;	jmp drawSpriteGetAddr			; draw the diamond/blank image and return
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; drawLowerLives				if lives >= 2 then place a ladybug sprite else remove it
+;						draw 2 digit lives value
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------

@@ -48,3 +48,7 @@ background 3	black	red	yellow	cyan
 the 3 maze maps will be in 3 different color themes so we need to store the dot, wall, turnstile colors
 black is always hardcoded , dot is stored in palette 0 only, wall and turnstile must be stored in 0,1 and 2
 
+sprite 0	black	red	green	yellow		ladybug
+sprite 1	black	enemy	enemy	enemy		enemy colors
+sprite 2	black	bonus	bonus	bonus		diamond/fruit bonus item
+sprite 3
