@@ -4265,48 +4265,48 @@ Macro bw:
      DE34   20
      DE35   40
 End macro bw
-     DE36   6D
-     DE37   6E
-     DE38   6E
-     DE39   6E
-     DE3A   6E
-     DE3B   6E
-     DE3C   6E
-     DE3D   6E
-     DE3E   6F
-     DE3F   70
-     DE40   70
-     DE41   70
-     DE42   70
-     DE43   70
-     DE44   71
-     DE45   72
-     DE46   72
-     DE47   72
-     DE48   72
-     DE49   72
-     DE4A   72
-     DE4B   72
-     DE4C   73
+     DE36   6C
+     DE37   6D
+     DE38   6D
+     DE39   6D
+     DE3A   6D
+     DE3B   6D
+     DE3C   6D
+     DE3D   6D
+     DE3E   6E
+     DE3F   6F
+     DE40   6F
+     DE41   6F
+     DE42   6F
+     DE43   6F
+     DE44   70
+     DE45   71
+     DE46   71
+     DE47   71
+     DE48   71
+     DE49   71
+     DE4A   71
+     DE4B   71
+     DE4C   72
      DE4D   FF
      DE4E   20 60 E0   JSR &E060
 Macro bw:
      DE51   20
      DE52   60
 End macro bw
-     DE53   74
+     DE53   73
      DE54   00 00 00 ...
-     DE5B   75
+     DE5B   74
      DE5C   00 00 00 ...
-     DE61   76
-     DE62   00 
-     DE63   64
-     DE64   00 
-     DE65   64
-     DE66   00 
-     DE67   64
-     DE68   00 
-     DE69   77
+     DE61   75
+     DE62   64
+     DE63   65
+     DE64   66
+     DE65   65
+     DE66   67
+     DE67   65
+     DE68   68
+     DE69   76
      DE6A   FF
 .drawUpperInfo
      DE6B   A5 06      LDA &06
@@ -4333,14 +4333,14 @@ End macro bw
      DE8E   20 60 E0   JSR &E060
 Macro bw:
      DE91   20
-     DE92   6F
+     DE92   71
 End macro bw
      DE93   FF
-     DE94   A0 00      LDY #&00
+     DE94   A0 01      LDY #&01
 .drawUpperInfoMultiplierLoop
      DE96   98         TYA
      DE97   18         CLC
-     DE98   69 69      ADC #&69
+     DE98   69 68      ADC #&68
      DE9A   C4 34      CPY &34
      DE9C   F0 04      BEQ &DEA2
      DE9E   98         TYA

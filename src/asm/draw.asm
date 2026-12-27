@@ -352,7 +352,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	equb mapTileBonusRYP
 	equb "     "
 	equb mapTileBonusYCP
-	equb " ",mapTileMh," ",mapTileMh," ",mapTileMh," "
+	equb mapTileMCh,mapTileMCx,mapTileMC2,mapTileMCx,mapTileMC3,mapTileMCx,mapTileMC5
 	equb mapTileBonusCP
 	equb end
 
@@ -376,7 +376,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	lda vblankUpperInfo			; if required redraw the upper info
 	bmi drawUpperInfoExit
-
+	
 	lda bonusBits + 0			; copy bonus bits (shifting everything left one bit to drop the unused bit 15)
 	asl a
 	sta bonusBitsCopy + 0
@@ -412,21 +412,21 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 .drawUpperInfoMultiplier
 
 	jsr drawString				; set screen address multiplier
-	bw screenAddr + 15 + 3 * chrRow
+	bw screenAddr + 17 + 3 * chrRow
 	equb end
 
-	ldy #0					; check the multiplier starting at 0 and ending at 3
+	ldy #1					; check the multiplier starting at 1 and ending at 3
 
 .drawUpperInfoMultiplierLoop
 
 	tya					; get multiplier value (0-3)
 	clc
-	adc #mapTileMH1				; if this is the current multiplier then display multiplier number highlighted
+	adc #mapTileMC5				; if this is the current multiplier then display multiplier number highlighted
 	cpy scoreMultiplier
 	beq drawUpperInfoMultiplierTile
 	tya					; else display it in cyan
 	clc
-	adc #mapTileMC1
+	adc #mapTileMCx
 
 .drawUpperInfoMultiplierTile
 
