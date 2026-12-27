@@ -78,7 +78,9 @@
 	cmp #&40
 	beq processSoundGetTimer
 
+; todo sound option on main menu
 ;	lda optionSound				; if sound mode = 0 (off) then skip write to psg
+	lda #0
 	beq processSoundNextByte
 
 	cmp #2					; if sound mode = 2 (demo on) then write to psg
@@ -180,7 +182,11 @@
 
 .playSoundTimer
 
+; todo from main menu
 ;	lda optionTimerVolume			; if optionTimerVolume = 0
+	lda #0
+
+
 	bne playSoundTimerVolume
 
 	rts					; then return

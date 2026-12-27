@@ -348,8 +348,8 @@
 	jsr checkLevelEnd			; check if current level has ended
 	bcs gameLevelStart			; if level has ended then start new level (level was advanced by checkLevelEnd)
 
-	;~ jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
-	;~ bcs gameLevelContinue			; continue current level if ladbug death animation has just completed
+	jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
+	bcs gameLevelContinue			; continue current level if ladbug death animation has just completed
 
 	;~ jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
 
@@ -378,7 +378,7 @@
 
 .gameLoopContinue
 
-	;~ jsr processSound			; process sound effects and music
+	jsr processSound			; process sound effects and music
 
 	;~ jsr drawBonusItemCenter			; draw the vegetable/diamond in the center bug box (if enabled)
 
@@ -413,9 +413,6 @@
 ;~ jmp gameIntroScreen			; then jump back to the game intro screen
 
 	jsr readJoypad				; get joypad input
-
-	jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
-	bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed
 
 	jsr enemyRelease			; release an enemy (if enabled)
 
@@ -1809,7 +1806,7 @@
 
 ; test code skip broken death animation
 
-	jmp testDeathExit
+;	jmp testDeathExit
 
 ; test code end
 
@@ -1859,14 +1856,15 @@
 
 ; test code death animation skip, this is totally broken
 
-	jmp ladybugDeathAnimationCheckMusic
+;	jmp ladybugDeathAnimationCheckMusic
 
 ; test code end
 
-
-
 	lda spriteImgTable + 9			; setup angel sprite image and position
 	sta spritesImg + 0
+
+	lda #moveUp
+	sta spritesDir + 0			; set direction to up
 
 	lda pauseLadybug			; if its time to move
 	cmp #256 - ladybugDeathFlashTime - ladybugDeathWaitTime
@@ -4554,7 +4552,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .objectScore
 
-	equb &10, &80, &30			; object multiplier score blue 100, red 800, yellow 300
+	equb 10, 80, 30				; object multiplier score blue 100, red 800, yellow 300
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -4950,14 +4948,14 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .ladybugKill
 
-	ldx #spritesTotal - 1			; erase all enemies
-	lda #spriteBlanking + moveStop
+	;~ ldx #spritesTotal - 1			; erase all enemies
+	;~ lda #spriteBlanking + moveStop
 
-.ladybugKillEnemies
+;~ .ladybugKillEnemies
 
-	sta spritesDir + 0, x
-	dex
-	bne ladybugKillEnemies
+	;~ sta spritesDir + 0, x
+	;~ dex
+	;~ bne ladybugKillEnemies
 
 	lda #0
 	sta enemyReleaseEnable			; disable enemy release/spawn
