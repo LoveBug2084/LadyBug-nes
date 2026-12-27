@@ -454,7 +454,7 @@ endmacro
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; tileMapPalette				setup the palette for the current mazeMap
+; levelPalette				setup the palette for the current mazeMap
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -469,13 +469,13 @@ mpt = mazePaletteTotal
 
 .mazePaletteTable				; palette 0	palette 1	palette 2	palette 3	palette 4	palette 5
 
-	equb &13, &00, &12, &13, &1b, &05	; dark-purple	grey		blue		dark-purple	dark-green	red
+	equb &13, &00, &12, &13, &1b, &17	; dark-purple	grey		blue		dark-purple	dark-green	orange
 	equb &25, &11, &15, &1b, &13, &0c	; pink		cyan-blue	red		green		purple		dark-cyan
-	equb &20, &27, &28, &21, &28, &1a	; white		orange		orange		cyan-blue	orange		cyan-blue
+	equb &20, &27, &28, &21, &28, &1a	; white		orange		orange		cyan-blue	orange		green
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.tileMapPalette
+.levelPalette
 
 	lda #>(paletteAddr + 1)			; set PPU address to background palette 0:1
 	sta ppuAddr

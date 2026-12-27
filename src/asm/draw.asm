@@ -71,7 +71,7 @@
 
 	sta ppuData				; write the tile back to the screen
 
-	lda #&ff				; disable the draw flag
+	lda #&ff				; draw timer complete
 	sta vblankDrawTimer
 
 	rts
@@ -283,7 +283,7 @@
 	lda #chr0				; draw the final 0 digit
 	sta ppuData
 
-	lda #&ff				; disable draw score
+	lda #&ff				; draw score complete
 	sta vblankDrawScore
 
 .drawScoreExit
@@ -412,27 +412,35 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 .drawUpperInfoMultiplier
 
 	jsr drawString				; set screen address multiplier
-	bw screenAddr + 17 + 3 * chrRow
+	bw screenAddr + 16 + 3 * chrRow
 	equb end
 
 	ldy #1					; check the multiplier starting at 1 and ending at 3
 
 .drawUpperInfoMultiplierLoop
 
-	tya					; get multiplier value (0-3)
+	cpy scoreMultiplier			; if y = current multiplier
+	bne drawUpperInfoMultiplierCyan
+	
+	lda #mapTileMHx				; then display highlighted multiplier
+	sta ppuData
+	
+	tya
 	clc
-	adc #mapTileMC5				; if this is the current multiplier then display multiplier number highlighted
-	cpy scoreMultiplier
-	beq drawUpperInfoMultiplierTile
-	tya					; else display it in cyan
+	adc #mapTileMHx
+	sta ppuData
+	
+	bne drawUpperInfoMultiplierNext		; bne used as branch always
+
+.drawUpperInfoMultiplierCyan
+
+	lda #mapTileMCx				; else draw cyan multiplier
+	sta ppuData
+	
+	tya
 	clc
 	adc #mapTileMCx
-
-.drawUpperInfoMultiplierTile
-
 	sta ppuData
-
-	lda ppuData				; advance screen position 1 character
 
 .drawUpperInfoMultiplierNext
 
@@ -441,7 +449,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	cpy #4					; until all 4 done
 	bne drawUpperInfoMultiplierLoop
 
-	lda #&ff				; redraw done
+	lda #&ff				; draw upper info complete
 	sta vblankUpperInfo
 
 .drawUpperInfoExit
@@ -456,7 +464,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawUpperInfoNow
 
-	lda #0
+	lda #0					; force a redraw of upper info
 	sta vblankUpperInfo
 	
 	beq drawUpperInfo
@@ -551,7 +559,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	jsr drawHighScore			; enable leading zero blanking and draw high score
 
-	lda #0					; inform vblank to draw score
+	lda #0					; force a redraw of score
 	sta vblankDrawScore
 
 ; continue down to draw demo mode or highscore name

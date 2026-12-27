@@ -294,26 +294,27 @@
 	mapTileMC2	= objectTileIndex + 29	; multiplier 2
 	mapTileMC3	= objectTileIndex + 30	; multiplier 3
 	mapTileMC5	= objectTileIndex + 31	; multiplier 5
-	mapTileMH2	= objectTileIndex + 32	; multiplier highlighted 2
-	mapTileMH3	= objectTileIndex + 33	; multiplier highlighted 3
-	mapTileMH5	= objectTileIndex + 34	; multiplier highlighted 5
+	mapTileMHx	= objectTileIndex + 32	; multiplier highlighted x
+	mapTileMH2	= objectTileIndex + 33	; multiplier highlighted 2
+	mapTileMH3	= objectTileIndex + 34	; multiplier highlighted 3
+	mapTileMH5	= objectTileIndex + 35	; multiplier highlighted 5
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; top info background graphics
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	mapTileBonusRL	= objectTileIndex + 35	; bonus red top left
-	mapTileBonusRT	= objectTileIndex + 36	; bonus red top
-	mapTileBonusRYM	= objectTileIndex + 37	; bonus red yellow top middle
-	mapTileBonusYT	= objectTileIndex + 38	; bonus yellow top
-	mapTileBonusYCM	= objectTileIndex + 39	; bonus yellow cyan top middle
-	mapTileBonusCT	= objectTileIndex + 40	; bonus cyan top
-	mapTileBonusCR	= objectTileIndex + 41	; bonus cyan top right
+	mapTileBonusRL	= objectTileIndex + 36	; bonus red top left
+	mapTileBonusRT	= objectTileIndex + 37	; bonus red top
+	mapTileBonusRYM	= objectTileIndex + 38	; bonus red yellow top middle
+	mapTileBonusYT	= objectTileIndex + 39	; bonus yellow top
+	mapTileBonusYCM	= objectTileIndex + 40	; bonus yellow cyan top middle
+	mapTileBonusCT	= objectTileIndex + 41	; bonus cyan top
+	mapTileBonusCR	= objectTileIndex + 42	; bonus cyan top right
 
-	mapTileBonusRP	= objectTileIndex + 42	; bonus red post left
-	mapTileBonusRYP	= objectTileIndex + 43	; bonus red yellow post
-	mapTileBonusYCP	= objectTileIndex + 44	; bonus yellow cyan post
-	mapTileBonusCP	= objectTileIndex + 45	; bonus cyan post right
+	mapTileBonusRP	= objectTileIndex + 43	; bonus red post left
+	mapTileBonusRYP	= objectTileIndex + 44	; bonus red yellow post
+	mapTileBonusYCP	= objectTileIndex + 45	; bonus yellow cyan post
+	mapTileBonusCP	= objectTileIndex + 46	; bonus cyan post right
 
 	heartAttr	= %00000001
 	letterAttr	= %00000001

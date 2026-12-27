@@ -269,7 +269,7 @@
 
 	jsr initTileMap				; copy current maze map to the background tileMap and count number of edible items (dots/hearts/letters)
 
-	jsr tileMapPalette			; select the correct palette for the current tileMap
+	jsr levelPalette			; select the correct palette for the current level
 
 	ldx #objectModeRed			; red object mode
 	jsr objectTimerUpdateColor
@@ -1294,7 +1294,7 @@
 
 	sta score + 2
 
-	lda #0					; inform vblank to update the score
+	lda #0					; force a redraw of score
 	sta vblankDrawScore
 
 	rts					; return
