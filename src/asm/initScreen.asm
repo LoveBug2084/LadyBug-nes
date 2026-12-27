@@ -19,9 +19,9 @@
 
 .initScreenPalette
 
-	equb &3f, &3f, &3f, &3f			; background 0	dots		walls	turnstiles
-	equb &3f, &3f, &3f, &3f			; background 1	hearts/letters	walls	turnstiles
-	equb &3f, &3f, &3f, &3f			; background 2	skulls		walls	turnstiles
+	equb &3f, &00, &10, &20			; background 0	dots		walls	turnstiles
+	equb &3f, &00, &10, &20			; background 1	hearts/letters	walls	turnstiles
+	equb &3f, &00, &10, &20			; background 2	skulls		walls	turnstiles
 
 	equb &3f, &16, &39, &21			; background 3	black, red, light-yellow, cyan-blue (upper an and lower info panels)
 

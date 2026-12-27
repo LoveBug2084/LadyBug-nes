@@ -615,7 +615,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	lda centerImage				; get the fruit image
 
 	clc
-	adc #40					; add the fruit image offset
+	adc #imgFruit				; add the fruit image offset
 
 	asl a					; multiply by 4
 	asl a
@@ -1607,29 +1607,27 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 ; todo
 
-	rts
+	lda #levelIntroTime			; set display time
+	sta pauseCounter
 
-;~ lda #levelIntroTime			; set display time
-;~ sta pauseCounter
+;-------------------------------------------------------------------------------------------------------------------------------
+; initialize screen, sprites and palette
+;-------------------------------------------------------------------------------------------------------------------------------
 
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-;~ ; initialize screen, sprites and palette
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-
-;~ jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
+	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
 
 ;~ lda #palObject + palCyan		; set letters and hearts to cyan
 ;~ ;	sta ulaPalette
 
 ;~ jsr skullColorUpdate			; update the skull palette color (make sure skull is show as red when shield is enabled)
 
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-;~ ; draw the level text and number
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;-------------------------------------------------------------------------------------------------------------------------------
+; draw the level text and number
+;-------------------------------------------------------------------------------------------------------------------------------
 
-;~ jsr drawString				; draw level text
-;~ bw screenAddr + 2 + 8 + 7 * chrColumn + 4 * chrRow
-;~ equs colorGreen, "LEVEL ", colorMagenta, end
+	jsr drawString				; draw level text
+	bw screenAddr + 7 + 6 * chrRow
+	equs "LEVEL #"
 
 ;~ lda level				; draw 2 digit level number
 ;~ jsr drawDec
@@ -1666,14 +1664,14 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;~ asl a
 ;~ tax
 
-;~ lda vegetableAddr, x			; get vegetable name screen draw address
+;~ lda vegAddr, x			; get vegetable name screen draw address
 ;~ sta drawChrAddr
-;~ lda vegetableAddr + 1, x
+;~ lda vegAddr + 1, x
 ;~ sta drawChrAddr + 1
 
-;~ lda vegetableAddr + 2, x		; get vegetable name string address
+;~ lda vegAddr + 2, x		; get vegetable name string address
 ;~ sta drawTextAddr
-;~ lda vegetableAddr + 3, x
+;~ lda vegAddr + 3, x
 ;~ sta drawTextAddr + 1
 
 ;~ jsr drawText				; draw the vegetable name string
@@ -1786,13 +1784,16 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;~ bw screenAddr + 2 + 7 * chrColumn + 20 * chrRow
 ;~ equs colorRed, "GOOD LUCK", end
 
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-;~ ; process sound and colors until level intro time expires
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
+;-------------------------------------------------------------------------------------------------------------------------------
+; process sound and colors until level intro time expires
+;-------------------------------------------------------------------------------------------------------------------------------
 
-;~ .drawLevelIntroWait				; repeat
+.drawLevelIntroWait				; repeat
 
-;~ jsr waitNmi				; wait for nmi vblank interrupt
+	jsr waitNmi				; wait for nmi vblank interrupt
+
+	lda _ppuMaskEnable
+	sta ppuMask
 
 ;~ jsr processSound			; process sound effects and music
 
@@ -1802,10 +1803,10 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 ;~ jsr drawScore				; draw score (1 digit per loop)
 
-;~ lda pauseCounter			; until pause time expires
-;~ bne drawLevelIntroWait
+	lda pauseCounter			; until pause time expires
+	bne drawLevelIntroWait
 
-;~ rts					; return
+	rts					; return
 
 
 

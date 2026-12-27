@@ -321,6 +321,8 @@
 	lda #quitTime				; reset quit timer
 	sta quitCounter
 
+
+
 ;*******************************************************************************************************************************
 ;
 ; game loop					game logic
@@ -1585,8 +1587,8 @@
 	jsr drawFlowers
 
 	jsr drawString				; draw "instructions" in red
-	bw screenAddr + 2 + 8 + 5 * chrColumn + 4 * chrRow
-	equs colorRed, "INSTRUCTIONS", end
+	bw screenAddr + 8 + 5 * chrColumn + 4 * chrRow
+	equs colorRed, "INSTRUCTIONS#"
 
 						; position ready for the 3 blue hearts objects
 
@@ -1609,8 +1611,8 @@
 	bne instructionsHeartsLoop
 
 	jsr drawString				; draw "multiply score" in green
-	bw screenAddr + 2 + 16 + 6 * chrColumn + 7 * chrRow
-	equs colorGreen, "MULTIPLY SCORE", end
+	bw screenAddr + 16 + 6 * chrColumn + 7 * chrRow
+	equs colorGreen, "MULTIPLY SCORE#"
 
 						; position ready for drawing special and extra letter object tiles
 
@@ -1640,27 +1642,27 @@
 	bne instructionsLettersLoop		; until done
 
 	jsr drawString				; draw "collect for bonus" in green
-	bw screenAddr + 2 + 3 * chrColumn + 11 * chrRow
-	equs colorGreen, "COLLECT FOR BONUS", end
+	bw screenAddr + 3 * chrColumn + 11 * chrRow
+	equs colorGreen, "COLLECT FOR BONUS#"
 
 	jsr drawString				; draw "garden prizes" in green
-	bw screenAddr + 2 + 5 * chrColumn + 12 * chrRow
-	equs "GARDEN PRIZES", end
+	bw screenAddr + 5 * chrColumn + 12 * chrRow
+	equs "GARDEN PRIZES#"
 
 	jsr drawString				; draw "return pauses" in magenta
-	bw screenAddr + 2 + 5 * chrColumn + 15 * chrRow
-	equs colorMagenta, "RETURN PAUSES", end
+	bw screenAddr + 5 * chrColumn + 15 * chrRow
+	equs colorMagenta, "RETURN PAUSES#"
 
 	jsr drawString				; draw "move to unpause" in yellow
-	bw screenAddr + 2 + 4 * chrColumn + 16 * chrRow
-	equs colorYellow, "MOVE TO UNPAUSE", end
+	bw screenAddr + 4 * chrColumn + 16 * chrRow
+	equs colorYellow, "MOVE TO UNPAUSE#"
 
 	jsr drawString				; draw "hold esc to quit!" in red
-	bw screenAddr + 2 + 3 * chrColumn + 17 * chrRow
-	equs colorRed, "HOLD ESC TO QUIT!", end
+	bw screenAddr + 3 * chrColumn + 17 * chrRow
+	equs colorRed, "HOLD ESC TO QUIT!#"
 
 	jsr drawString				; draw "> START GAME <" in flashing red/magenta, skull color, flashing red/magenta
-	bw screenAddr + 2 + 8 + 4 * chrColumn + 20 * chrRow
+	bw screenAddr + 8 + 4 * chrColumn + 20 * chrRow
 ;	equs colorSpecial0, chrRight, colorSkull, " START GAME ", colorSpecial0, chrLeft, end
 
 	lda #sfxObject				; play object sound effect
@@ -2534,8 +2536,8 @@
 
 
 ;~ jsr drawString				; draw text
-;~ bw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
-;~ equs colorSpecial1, "PRESS ", colorMultiplier1,"UP       ", end
+;~ bw screenAddr + 4 * chrColumn + 20 * chrRow
+;~ equs colorSpecial1, "PRESS ", colorMultiplier1,"UP       #"
 
 ;~ jsr mainMenuProcessKeyboardKey		; process graphics and sound functions and return with get key index
 
@@ -2545,7 +2547,7 @@
 ;~ ;	sta optionKeys + 3			; store up key scan code
 
 ;~ jsr drawString				; position for printing and set color to white
-;~ bw screenAddr + 2 + 15 * chrColumn + 20 * chrRow
+;~ bw screenAddr + 15 * chrColumn + 20 * chrRow
 ;~ equb colorWhite, end
 
 ;~ ;	lda keyScanAscii, y			; get ascii chr of key
@@ -2562,8 +2564,8 @@
 ;~ jsr playSound
 
 ;~ jsr drawString				; draw text
-;~ bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
-;~ equs colorMultiplier1, "DOWN", end
+;~ bw screenAddr + 10 * chrColumn + 20 * chrRow
+;~ equs colorMultiplier1, "DOWN#"
 
 ;~ .mainMenuProcessKeyboardDown
 
@@ -2578,7 +2580,7 @@
 ;~ ;	sta optionKeys + 2			; store down key scan code
 
 ;~ jsr drawString				; position for printing
-;~ bw screenAddr + 2 + 16 * chrColumn + 20 * chrRow
+;~ bw screenAddr + 16 * chrColumn + 20 * chrRow
 ;~ equb colorWhite, end
 
 ;~ ;	lda keyScanAscii, y			; get ascii chr of key
@@ -2595,8 +2597,8 @@
 ;~ jsr playSound
 
 ;~ jsr drawString				; draw text
-;~ bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
-;~ equs colorMultiplier1, "LEFT", end
+;~ bw screenAddr + 10 * chrColumn + 20 * chrRow
+;~ equs colorMultiplier1, "LEFT#"
 
 ;~ .mainMenuProcessKeyboardLeft
 
@@ -2613,7 +2615,7 @@
 ;~ ;	sta optionKeys + 1			; store left key scan code
 
 ;~ jsr drawString				; position for printing
-;~ bw screenAddr + 2 + 17 * chrColumn + 20 * chrRow
+;~ bw screenAddr + 17 * chrColumn + 20 * chrRow
 ;~ equb colorWhite, end
 
 ;~ ;	lda keyScanAscii, y			; get ascii chr of key
@@ -2630,8 +2632,8 @@
 ;~ jsr playSound
 
 ;~ jsr drawString				; draw text
-;~ bw screenAddr + 2 + 10 * chrColumn + 20 * chrRow
-;~ equs colorMultiplier1, "RIGHT", end
+;~ bw screenAddr + 10 * chrColumn + 20 * chrRow
+;~ equs colorMultiplier1, "RIGHT#"
 
 ;~ .mainMenuProcessKeyboardRight
 
@@ -2650,7 +2652,7 @@
 ;~ ;	sta optionKeys + 0			; store right key scan code
 
 ;~ jsr drawString				; position for printing
-;~ equw screenAddr + 2 + 18 * chrColumn + 20 * chrRow
+;~ equw screenAddr + 18 * chrColumn + 20 * chrRow
 ;~ equb colorWhite, end
 
 ;~ ;	lda keyScanAscii, y			; get ascii chr of key
@@ -2667,8 +2669,8 @@
 ;~ jsr playSound
 
 ;~ jsr drawString				; restore original text
-;~ equw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
-;~ equs colorYellow, "CONTROLS   ", end
+;~ equw screenAddr + 4 * chrColumn + 20 * chrRow
+;~ equs colorYellow, "CONTROLS   #"
 
 ;~ lda #idleTimeDemo			; reset the idle timeout
 ;~ sta idleCounter
@@ -2787,15 +2789,15 @@
 	rts
 
 ;~ jsr drawString
-;~ equw screenAddr + 2 + 8 + 4 * chrColumn + 7 * chrRow
-;~ equs colorRed, "UNIVERSAL", colorMagenta, chrCopyright, colorRed, "1981", end
+;~ equw screenAddr + 8 + 4 * chrColumn + 7 * chrRow
+;~ equs colorRed, "UNIVERSAL", colorMagenta, chrCopyright, colorRed, "1981#"
 
 ;~ jsr drawString
-;~ equw screenAddr + 2 + 5 * chrColumn + 9 * chrRow
-;~ equs colorYellow, "LOVEBYTE", colorRed, chrCopyright, colorYellow, "2021", end
+;~ equw screenAddr + 5 * chrColumn + 9 * chrRow
+;~ equs colorYellow, "LOVEBYTE", colorRed, chrCopyright, colorYellow, "2021#"
 
 ;~ jsr drawString
-;~ equw screenAddr + 2 + 6 * chrColumn + 10 * chrRow
+;~ equw screenAddr + 6 * chrColumn + 10 * chrRow
 ;~ equs colorBlue
 ;~ incbin "output/projectBuild"
 ;~ clear * - 1, *				; remove the 0a terminator byte
@@ -2803,37 +2805,37 @@
 ;~ equb end
 
 ;~ jsr drawString
-;~ equw screenAddr + 2 + 8 + 6 * chrColumn + 12 * chrRow
-;~ equs colorSkull, "START GAME", end
+;~ equw screenAddr + 8 + 6 * chrColumn + 12 * chrRow
+;~ equs colorSkull, "START GAME#"
 
 ;~ .mainMenuDrawTextHighScores
 
 ;~ jsr drawString
-;~ equw screenAddr + 2 + 4 * chrColumn + 14 * chrRow
-;~ equs colorExtra1, "HIGH SCORES", end
+;~ equw screenAddr + 4 * chrColumn + 14 * chrRow
+;~ equs colorExtra1, "HIGH SCORES#"
 
 ;~ jsr drawString
-;~ equw screenAddr + 2 + 4 * chrColumn + 15 * chrRow
-;~ equs colorGreen, "LADY BUGS", end
+;~ equw screenAddr + 4 * chrColumn + 15 * chrRow
+;~ equs colorGreen, "LADY BUGS#"
 
 ;~ jsr drawString
-;~ equw screenAddr + 2 + 4 * chrColumn + 16 * chrRow
-;~ equs colorYellow, "AI.SPEED", end
+;~ equw screenAddr + 4 * chrColumn + 16 * chrRow
+;~ equs colorYellow, "AI.SPEED#"
 
 ;~ jsr drawString
-;~ equw screenAddr + 2 + 4 * chrColumn + 17 * chrRow
-;~ equs colorGreen, "AI.SKILL", end
+;~ equw screenAddr + 4 * chrColumn + 17 * chrRow
+;~ equs colorGreen, "AI.SKILL#"
 
 ;~ jsr drawString
-;~ equw screenAddr + 2 + 4 * chrColumn + 18 * chrRow
-;~ equs colorYellow, "TIMER VOLUME", end
+;~ equw screenAddr + 4 * chrColumn + 18 * chrRow
+;~ equs colorYellow, "TIMER VOLUME#"
 
 ;~ jsr drawString
-;~ equw screenAddr + 2 + 4 * chrColumn + 19 * chrRow
-;~ equs colorGreen, "SOUND", end
+;~ equw screenAddr + 4 * chrColumn + 19 * chrRow
+;~ equs colorGreen, "SOUND#"
 
 ;~ jsr drawString
-;~ equw screenAddr + 2 + 4 * chrColumn + 20 * chrRow
+;~ equw screenAddr + 4 * chrColumn + 20 * chrRow
 ;~ equs colorYellow, "CONTROLS   ", colorWhite, end
 
 ;~ ;-------------------------------------------------------------------------------------------------------------------------------
@@ -2868,7 +2870,7 @@
 	rts
 
 ;~ jsr drawString				; draw ladybug lives
-;~ equw screenAddr + 2 + 18 * chrColumn + 15 * chrRow
+;~ equw screenAddr + 18 * chrColumn + 15 * chrRow
 ;~ equb colorWhite, end
 
 ;~ lda settingsLives
@@ -2878,7 +2880,7 @@
 ;~ .mainMenuDrawEnemySpeed
 
 ;~ jsr drawString				; draw enemy speed
-;~ equw screenAddr + 2 + 15 * chrColumn + 16 * chrRow
+;~ equw screenAddr + 15 * chrColumn + 16 * chrRow
 ;~ equb end
 
 ;~ lda settionsSpeed
@@ -2887,7 +2889,7 @@
 ;~ .mainMenuDrawEnemySkill
 
 ;~ jsr drawString				; draw enemy Skill
-;~ equw screenAddr + 2 + 15 * chrColumn + 17 * chrRow
+;~ equw screenAddr + 15 * chrColumn + 17 * chrRow
 ;~ equb end
 
 ;~ lda settingsSkill
@@ -2896,7 +2898,7 @@
 ;~ .mainMenuDrawTimerVolume
 
 ;~ jsr drawString				; draw timer volume
-;~ equw screenAddr + 2 + 18 * chrColumn + 18 * chrRow
+;~ equw screenAddr + 18 * chrColumn + 18 * chrRow
 ;~ equb end
 
 ;~ ;	lda optionTimerVolume
@@ -2912,8 +2914,8 @@
 ;~ bne mainMenuDrawSoundDemoOff		; if sound = 0 (off)
 
 ;~ jsr drawString				; draw " OFF"
-;~ equw screenAddr + 2 + 15 * chrColumn + 19 * chrRow
-;~ equs " OFF", end
+;~ equw screenAddr + 15 * chrColumn + 19 * chrRow
+;~ equs " OFF#"
 
 ;~ jmp playSoundSilence			; mute the sound and return
 
@@ -2923,16 +2925,16 @@
 ;~ bne mainMenuDrawSoundDemoOn
 
 ;~ jsr drawString				; draw "  ON" and return
-;~ equw screenAddr + 2 + 15 * chrColumn + 19 * chrRow
-;~ equs "  ON", end
+;~ equw screenAddr + 15 * chrColumn + 19 * chrRow
+;~ equs "  ON#"
 
 ;~ rts
 
 ;~ .mainMenuDrawSoundDemoOn			; sound = 2 (demo on)
 
 ;~ jsr drawString				; draw "DEMO" and return
-;~ equw screenAddr + 2 + 15 * chrColumn + 19 * chrRow
-;~ equs "DEMO", end
+;~ equw screenAddr + 15 * chrColumn + 19 * chrRow
+;~ equs "DEMO#"
 
 ;~ rts
 
@@ -2980,19 +2982,19 @@
 
 .enemyEasy
 
-	equs "EASY", end
+	equs "EASY#"
 
 .enemyNormal
 
-	equs "NORM", end
+	equs "NORM#"
 
 .enemyHard
 
-	equs "HARD", end
+	equs "HARD#"
 
 .enemyInsane
 
-	equs " MAX", end
+	equs " MAX#"
 
 
 
@@ -3092,8 +3094,8 @@
 	sta pauseGame
 
 	jsr drawString				; and replace high score name with "  PAUSED  "
-	equw screenAddr + 2 + 16 + 5 * chrColumn + 25 * chrRow
-	equs colorMultiplier0, "  PAUSED", chrHeart, " ", end
+	equw screenAddr + 16 + 5 * chrColumn + 25 * chrRow
+	equs colorMultiplier0, "  PAUSED", chrHeart, " #"
 
 .checkPauseGameReturnTrue
 
@@ -3159,31 +3161,31 @@
 	jsr drawCongratulations
 
 	jsr drawString
-	equw screenAddr + 2 + 6 * chrRow + 5 * chrColumn
-	equs colorMagenta, "REGISTER YOUR", end
+	equw screenAddr + 6 * chrRow + 5 * chrColumn
+	equs colorMagenta, "REGISTER YOUR#"
 
 	jsr drawString
-	equw screenAddr + 2 + 8 * chrRow + 4 * chrColumn
-	equs colorYellow, "HIGH SCORE NAME", end
+	equw screenAddr + 8 * chrRow + 4 * chrColumn
+	equs colorYellow, "HIGH SCORE NAME#"
 
 	jsr drawString
-	equw screenAddr + 2 + 8 + 11 * chrRow + 6 * chrColumn
-	equs colorBlue, "----------", end
+	equw screenAddr + 8 + 11 * chrRow + 6 * chrColumn
+	equs colorBlue, "----------#"
 
 	jsr drawString
-	equw screenAddr + 2 + 14 * chrRow + 4 * chrColumn
-	equs colorGreen, "A B C D E F G H", end
+	equw screenAddr + 14 * chrRow + 4 * chrColumn
+	equs colorGreen, "A B C D E F G H#"
 
 	jsr drawString
-	equw screenAddr + 2 + 16 * chrRow + 4 * chrColumn
-	equs "I J K L M N O P", end
+	equw screenAddr + 16 * chrRow + 4 * chrColumn
+	equs "I J K L M N O P#"
 
 	jsr drawString
-	equw screenAddr + 2 + 18 * chrRow + 4 * chrColumn
-	equs "Q R S T U V W X", end
+	equw screenAddr + 18 * chrRow + 4 * chrColumn
+	equs "Q R S T U V W X#"
 
 	jsr drawString
-	equw screenAddr + 2 + 20 * chrRow + 4 * chrColumn
+	equw screenAddr + 20 * chrRow + 4 * chrColumn
 ;	equs "Y Z ", chrHeart, " ! .   ", colorRed, chrLeft, " ", colorSkull, chrDown, end
 
 	ldy #0					; store score into high score table
@@ -3454,10 +3456,10 @@
 
 	clc					; print blue '-'
 	;~ lda screenColumnLo, y
-	adc #lo(screenAddr + 2 + 8 + 11 * chrRow + 6 * chrColumn)
+	adc #lo(screenAddr + 8 + 11 * chrRow + 6 * chrColumn)
 ;	sta drawChrAddr
 	;~ lda screenColumnHi, y
-	adc #Hi(screenAddr + 2 + 8 + 11 * chrRow + 6 * chrColumn)
+	adc #Hi(screenAddr + 8 + 11 * chrRow + 6 * chrColumn)
 ;	sta drawChrAddr + 1
 	lda #pixelsBlue
 ;	sta drawChrColor
@@ -3484,10 +3486,10 @@
 
 	clc					; calculate screen position from text cursor position
 	;~ lda screenColumnLo, y
-	adc #lo(screenAddr + 2 + 8 + 11 * chrRow + 6 * chrColumn)
+	adc #lo(screenAddr + 8 + 11 * chrRow + 6 * chrColumn)
 ;	sta drawChrAddr
 	;~ lda screenColumnHi, y
-	adc #Hi(screenAddr + 2 + 8 + 11 * chrRow + 6 * chrColumn)
+	adc #Hi(screenAddr + 8 + 11 * chrRow + 6 * chrColumn)
 ;	sta drawChrAddr + 1
 
 	lda #pixelsWhite			; draw character in white
@@ -3606,7 +3608,7 @@
 	lda #registrationBR
 ;	jmp drawExtraTile
 	rts
-	
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .nameRegCursorAddr
@@ -4725,7 +4727,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	inc scoreMultiplier			; inc the score multiplier
 
 	lda #0					; indicate that the upper info panel needs updating
-	sta vblankUpperInfo 
+	sta vblankUpperInfo
 
 ; continue down to add heart value to score
 
@@ -4857,7 +4859,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 .checkForObjectLetterUpdate
 
 	lda #0					; indicate that the upper info panel needs updating
-	sta vblankUpperInfo 
+	sta vblankUpperInfo
 
 	jmp checkForObjectScore			; add the object score and return
 
@@ -5611,139 +5613,104 @@ spriteOffset = 4				; correction factor for center of tile
 ; vegetable names
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.vegetableCucumber
+.vegCucumber
 
-	equs "CUCUMBER", end
+	equs "CUCUMBER#"
 
-.vegetableEggplant
+.vegEggplant
 
-	equs "EGGPLANT", end
+	equs "EGGPLANT#"
 
-.vegetableCarrot
+.vegCarrot
 
-	equs "CARROT", end
+	equs "CARROT#"
 
-.vegetableRadish
+.vegRadish
 
-	equs "RADISH", end
+	equs "RADISH#"
 
-.vegetableParsley
+.vegParsley
 
-	equs "PARSLEY", end
+	equs "PARSLEY#"
 
-.vegetableTomato
+.vegTomato
 
-	equs "TOMATO", end
+	equs "TOMATO#"
 
-.vegetablePumpkin
+.vegPumpkin
 
-	equs "PUMPKIN", end
+	equs "PUMPKIN#"
 
-.vegetableBambooShoot
+.vegBambooShoot
 
-	equs "BAMBOO SHOOT", end
+	equs "BAMBOO SHOOT#"
 
-.vegetableJapaneseRadish
+.vegJapaneseRadish
 
-	equs "JAPANESE RADISH", end
+	equs "JAPANESE RADISH#"
 
-.vegetableMushroom
+.vegMushroom
 
-	equs "MUSHROOM", end
+	equs "MUSHROOM#"
 
-.vegetablePotato
+.vegPotato
 
-	equs "POTATO", end
+	equs "POTATO#"
 
-.vegetableOnion
+.vegOnion
 
-	equs "ONION", end
+	equs "ONION#"
 
-.vegetableChineseCabbage
+.vegChineseCabbage
 
-	equs "CHINESE CABBAGE", end
+	equs "CHINESE CABBAGE#"
 
-.vegetableTurnip
+.vegTurnip
 
-	equs "TURNIP", end
+	equs "TURNIP#"
 
-.vegetableGreenChilli
+.vegGreenChilli
 
-	equs "GREEN CHILLI", end
+	equs "GREEN CHILLI#"
 
-.vegetableCelery
+.vegCelery
 
-	equs "CELERY", end
+	equs "CELERY#"
 
-.vegetableSweetPotato
+.vegSweetPotato
 
-	equs "SWEET POTATO", end
+	equs "SWEET POTATO#"
 
-.vegetableHorseradish
+.vegHorseradish
 
-	equs "HORSERADISH", end
+	equs "HORSERADISH#"
 
-.vegetableEnd
+.vegEnd
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; vegetable name screen address (centered) and name string address
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.vegetableAddr
+.vegAddr
 
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableEggplant - vegetableCucumber)) * chrColumn) / 2) and &fff8)
-	equw vegetableCucumber
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableCarrot - vegetableEggplant)) * chrColumn) / 2) and &fff8)
-	equw vegetableEggplant
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableRadish - vegetableCarrot)) * chrColumn) / 2) and &fff8)
-	equw vegetableCarrot
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableParsley - vegetableRadish)) * chrColumn) / 2) and &fff8)
-	equw vegetableRadish
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableTomato - vegetableParsley)) * chrColumn) / 2) and &fff8)
-	equw vegetableParsley
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetablePumpkin - vegetableTomato)) * chrColumn) / 2) and &fff8)
-	equw vegetableTomato
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableBambooShoot - vegetablePumpkin)) * chrColumn) / 2) and &fff8)
-	equw vegetablePumpkin
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableJapaneseRadish - vegetableBambooShoot)) * chrColumn) / 2) and &fff8)
-	equw vegetableBambooShoot
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableMushroom - vegetableJapaneseRadish)) * chrColumn) / 2) and &fff8)
-	equw vegetableJapaneseRadish
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetablePotato - vegetableMushroom)) * chrColumn) / 2) and &fff8)
-	equw vegetableMushroom
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableOnion - vegetablePotato)) * chrColumn) / 2) and &fff8)
-	equw vegetablePotato
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableChineseCabbage - vegetableOnion)) * chrColumn) / 2) and &fff8)
-	equw vegetableOnion
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableTurnip - vegetableChineseCabbage)) * chrColumn) / 2) and &fff8)
-	equw vegetableChineseCabbage
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableGreenChilli - vegetableTurnip)) * chrColumn) / 2) and &fff8)
-	equw vegetableTurnip
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableCelery - vegetableGreenChilli)) * chrColumn) / 2) and &fff8)
-	equw vegetableGreenChilli
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableSweetPotato - vegetableCelery)) * chrColumn) / 2) and &fff8)
-	equw vegetableCelery
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableHorseradish - vegetableSweetPotato)) * chrColumn) / 2) and &fff8)
-	equw vegetableSweetPotato
-
-	equw screenAddr + 2 + 8 * chrRow + ((((24 - (vegetableEnd - vegetableHorseradish)) * chrColumn) / 2) and &fff8)
-	equw vegetableHorseradish
+	vegData vegCucumber, vegEggplant
+	vegData vegEggplant, vegCarrot
+	vegData vegCarrot, vegRadish
+	vegData vegRadish, vegParsley
+	vegData vegParsley, vegTomato
+	vegData vegTomato, vegPumpkin
+	vegData vegPumpkin, vegBambooShoot
+	vegData vegBambooShoot, vegJapaneseRadish
+	vegData vegJapaneseRadish, vegMushroom
+	vegData vegMushroom, vegPotato
+	vegData vegPotato, vegOnion
+	vegData vegOnion, vegChineseCabbage
+	vegData vegChineseCabbage, vegTurnip
+	vegData vegTurnip, vegGreenChilli
+	vegData vegGreenChilli, vegCelery
+	vegData vegCelery, vegSweetPotato
+	vegData vegSweetPotato, vegHorseradish
+	vegData vegHorseradish, vegEnd
 
 
 

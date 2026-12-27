@@ -103,15 +103,30 @@ void process_pass(const Block *blocks, int total_blocks, int start_offset, int p
         }
     }
     
-    // Sequential part: copy blocks 54-81 directly, no rotation
-    for (int seq_block = 54; seq_block <= 81 && seq_block < total_blocks; seq_block++) {
+    // Place block 54, 55, or 56 in the next position of the top, middle, or bottom pass.
+    int first_seq_block = 54 + pass_index;
+    if (first_seq_block < total_blocks) {
+        if (out_col == BLOCKS_PER_OUTPUT_ROW) {
+            out_col = 0;
+            out_row++;
+        }
+        // Don't exceed this pass's 8-row section
+        if (out_row < (pass_index + 1) * OUTPUT_ROWS_PER_PASS) {
+            copy_block(&blocks[first_seq_block], &temp);
+            place_block(output, OUTPUT_WIDTH, out_row, out_col, &temp);
+            out_col++;
+        }
+    }
+
+    // Copy blocks 57-83 directly, no rotation.
+    for (int seq_block = 57; seq_block <= 83 && seq_block < total_blocks; seq_block++) {
         if (out_col == BLOCKS_PER_OUTPUT_ROW) {
             out_col = 0;
             out_row++;
         }
         // Don't exceed this pass's 8-row section
         if (out_row >= (pass_index + 1) * OUTPUT_ROWS_PER_PASS) break;
-        
+
         copy_block(&blocks[seq_block], &temp);
         place_block(output, OUTPUT_WIDTH, out_row, out_col, &temp);
         out_col++;
