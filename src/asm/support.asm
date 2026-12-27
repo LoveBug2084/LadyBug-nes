@@ -58,7 +58,7 @@ endmacro
 
 .spritesUpdate
 
-	ldy #0					; sprites index
+	ldy #1					; sprites index
 	ldx #0					; oam index
 
 .spritesUpdateLoop
@@ -70,7 +70,7 @@ endmacro
 	lda #255				; then place it off screen
 	sta oamSprites + 0, x
 	sta oamSprites + 4, x
-	jmp spritesUpdateNext
+	jmp spritesUpdateNextY
 
 .spritesUpdateSprite
 
@@ -87,7 +87,7 @@ endmacro
 	sta oamSprites + 5, x
 
 	lda #1					; set attribute to 3 (no real sprite palletes yet)
-	cpx #0
+	cpy #0
 	bne spritesUpdatePalette
 	lda #0
 
@@ -110,15 +110,21 @@ endmacro
 	sta oamSprites + 0, x
 	sta oamSprites + 4, x
 
-.spritesUpdateNext
+.spritesUpdateNextY
+
+	iny
+	cpy #5
+	bne spritesUpdateNextX
+	ldy #0
+
+.spritesUpdateNextX
 
 	txa
 	clc
 	adc #8
 	tax
 
-	iny
-	cpy #5
+	cmp #40
 	bne spritesUpdateLoop
 
 	rts
