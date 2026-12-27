@@ -227,7 +227,7 @@
 
 .gameNew
 
-; test code - enable demo mode so that we get a random level, also make sure enemyPause is not paused
+; test code - enable demo mode for testing
 
 	lda #&ff
 	sta demoMode
@@ -337,6 +337,52 @@
 ; process game logic
 ;-------------------------------------------------------------------------------------------------------------------------------
 
+	jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
+
+	;~ jsr checkBonus				; check if special, extra or diamond bonus screens are required
+	;~ bcs gameLevelStart			; if bonus was awarded then start a new level (level was advanced by checkBonus)
+
+	jsr checkLevelEnd			; check if current level has ended
+	bcs gameLevelStart			; if level has ended then start new level (level was advanced by checkLevelEnd)
+
+	;~ jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
+	;~ bcs gameLevelContinue			; continue current level if ladbug death animation has just completed
+
+	;~ jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
+
+	;~ jsr drawObjectScore			; draw object score (if enabled)
+
+	;~ jsr drawTurnstile			; (if enabled) draw new turnstile position and move ladybug forward 2 extra steps (faster escape from enemies)
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; if game is paused (return was pressed) then skip enemy timer, enemy release, enemy/ladybug pause timers
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.gameLoopCheckPause
+
+	jsr checkPauseGame			; if game is paused then skip enemy timer, enemy release, enemy/ladybug pause timers
+	bcs gameLoopContinue
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	jsr ladybugUpdate			; update ladybug direction, handle turnstile and object detection
+
+	jsr moveSprites				; move all sprites, handle enemy collision with skulls and ladybug
+
+	jsr objectTimerUpdate			; update object timer, object mode and palette
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.gameLoopContinue
+
+	;~ jsr processSound			; process sound effects and music
+
+	;~ jsr drawBonusItemCenter			; draw the vegetable/diamond in the center bug box (if enabled)
+
+
+
+
+
 	jsr enemyTimerUpdate			; update the enemy timer
 
 	jsr animationFrameUpdate		; update the sprite animation frame number
@@ -344,31 +390,12 @@
 	ldx spritesImgFrame			; send the animation frame number to the chr bank select
 	jsr selectBank
 
-	;~ jsr checkBonus				; check if special, extra or diamond bonus screens are required
-	;~ bcs gameLevelStart			; if bonus was awarded then start a new level (level was advanced by checkBonus)
-
-;jsr checkLevelEnd			; check if current level has ended
-;bcs gameLevelStart			; if level has ended then start new level (level was advanced by checkLevelEnd)
-
-;~ jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
-
-;~ jsr drawObjectScore			; draw object score (if enabled)
-
-;~ jsr drawTurnstile			; (if enabled) draw new turnstile position and move ladybug forward 2 extra steps (faster escape from enemies)
+	jsr spritesUpdate		; copy sprite data to oam memory
 
 ;~ jsr bonusColorUpdate			; update the bonus letters and object points palette colors
 
 ;~ jsr checkPauseGame			; if game is paused then skip sprite movement and timer stuff
 ;~ bcs gameLoopWaitIntLower
-
-	jsr spritesUpdate		; copy sprite data to oam memory
-
-;~ jsr processSound			; process sound effects and music
-
-;~ jsr drawBonusItemCenter			; draw the vegetable/diamond in the center bug box (if enabled)
-
-;~ jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
-;~ bcs gameLevelContinue			; continue current level if ladbug death animation has just completed
 
 ;~ jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
 
@@ -382,37 +409,14 @@
 ;~ bcc gameLoopCheckPause
 ;~ jmp gameIntroScreen			; then jump back to the game intro screen
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; if game is paused (return was pressed) then skip enemy timer, enemy release, enemy/ladybug pause timers
-;-------------------------------------------------------------------------------------------------------------------------------
-
-;~ .gameLoopCheckPause
-
-;~ jsr checkPauseGame			; if game is paused then skip enemy timer, enemy release, enemy/ladybug pause timers
-;~ bcs gameLoopWaitIntUpper
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	jsr enemyRelease			; release an enemy (if enabled)
-
-	jsr pauseTimersUpdate			; update ladybug and enemy pause timers (also handles erasure of object score and bonus item score)
-
-; test code - currently readJoypad is constantly pressing right so I have disabled the call
-
-;	jsr readJoypad
-
-; test code end
-
-	jsr objectTimerUpdate			; update object timer, object mode and palette
-
-	jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
+	jsr readJoypad				; get joypad input
 
 	jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
 	bcs gameLevelContinue			; continue current level if ladybug death movement animation has just completed
 
-	jsr ladybugUpdate			; update ladybug direction, handle turnstile and object detection
+	jsr enemyRelease			; release an enemy (if enabled)
 
-	jsr moveSprites				; move all sprites, handle enemy collision with skulls and ladybug
+	jsr pauseTimersUpdate			; update ladybug and enemy pause timers (also handles erasure of object score and bonus item score)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; wait for nmi (disable rendering)

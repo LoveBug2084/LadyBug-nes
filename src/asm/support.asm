@@ -1030,17 +1030,17 @@ mpt = mazePaletteTotal
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; exit			A			destroyed
 ;			X			destroyed
-;			Y			destroyed
+;			Y			preserved
 ;			playerInput		bits 7 a, 6 b, 5 select, 4 start, 3 up, 2 down, 1 left, 0 right
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .readJoypad
 
 	ldx #9					; strobe high
-	sta joypad1
+	stx joypad1
 
 	dex					; strobe low
-	sta joypad1
+	stx joypad1
 
 .readJoypadLoop
 
@@ -1050,7 +1050,7 @@ mpt = mazePaletteTotal
 	rol playerInput
 
 	dex					; repeat this until all 8 bits are shifted in
-	bpl readJoypadLoop
+	bne readJoypadLoop
 
 	rts
 
