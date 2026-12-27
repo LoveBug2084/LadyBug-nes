@@ -1,6 +1,4 @@
 
-
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; pageZero game variables, flags, counters, storage etc
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -25,6 +23,7 @@
 .vblankObjectPalette	equb &ff		; object palette update flag
 .vblankObjectAddr	equb &ff, &ff		; object screen address
 .vblankUpperInfo	equb &ff		; upper info update flag
+.vblankDrawScore	equb &ff		; play score flag
 .level			equb 1			; game level initialize here for main menu first run
 .centerScore		equb 0, 1		; center score 100 * 10
 .centerScoreDraw	equb 10			; center score (draw) 10xx

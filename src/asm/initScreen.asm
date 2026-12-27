@@ -1,6 +1,4 @@
 
-
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; initScreen functions
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -21,24 +19,20 @@
 
 .initScreenPalette
 
-	equb &3f, &3f, &3f, &3f			; background 0 dots, walls, turnstiles (colors set by tileMapPalette)
-	equb &3f, &3f, &3f, &3f			; background 1 hearts/letters, walls, turnstiles (colors set by tileMapPalette)
-	equb &3f, &3f, &3f, &3f			; background 2 skulls, walls, turnstiles (colors set by tileMapPalette)
-	equb &3f, &16, &39, &21			; background 3 black, red, light-yellow, cyan-blue (upper an and lower info panels)
+	equb &3f, &3f, &3f, &3f			; background 0	dots		walls	turnstiles
+	equb &3f, &3f, &3f, &3f			; background 1	hearts/letters	walls	turnstiles
+	equb &3f, &3f, &3f, &3f			; background 2	skulls		walls	turnstiles
+
+	equb &3f, &16, &39, &21			; background 3	black, red, light-yellow, cyan-blue (upper an and lower info panels)
 
 	equb &3f, &16, &2a, &39			; sprite 0 ladybug black,red,green,light-yellow
 	equb &3f, &13, &2a, &28			; sprite 1 enemy
 	equb &3f, &00, &10, &20			; sprite 2 center and lower info panel bonus fruit/diamond
-	equb &3f, &0c, &12, &27			; sprite 3 object points
+	equb &3f, &30, &30, &30			; sprite 3 object points
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .initScreen
-
-	jsr waitPpuVblank			; wait 2 ppu vblanks before accessing registers
-	jsr waitPpuVblank
-
-;-------------------------------------------------------------------------------------------------------------------------------
 
 	lda #>screenAddr			; set ppu address to screen address
 	sta ppuAddr
@@ -73,6 +67,8 @@
 	ldx #0					; copy palette entries
 
 .initScreenCopyPalette
+
+	jsr random				; lets also mix up the prng a little while we are here
 
 	lda initScreenPalette, x
 	sta ppuData

@@ -1,6 +1,4 @@
 
-
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; ladybug - main game logic
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -188,7 +186,10 @@
 
 	jsr initMemory				; initialize memory to sensible values
 
-	jsr initScreen				; init color palette,hide sprites,clear pattern table,fill attribute table with 0
+	jsr waitPpuVblank			; wait 2 vblanks before writing to ppu
+	jsr waitPpuVblank
+
+	jsr initScreen				; init color palette, hide sprites, clear pattern table
 
 	jsr drawUpperInfoFrame			; display the upper playfield bonus letters and multipliers
 
@@ -1119,35 +1120,48 @@
 
 	jsr random				; else choose a random available target path
 	and #3
-
 	tay
+
+.moveSpritesChooseTargetPathLoop
+
+	iny
+	tya
+	and #3
+	tay
+
 	lda moveSpritesTargetPaths, y
 	bpl moveSpritesSetEnemyDirection
-	bmi moveSpritesChooseTargetPath
-
+	bmi moveSpritesChooseTargetPathLoop
 
 .moveSpritesRandomAvailableDirection
 
-	lda moveSpritesAvailablePaths + moveUp	; if all paths are blocked
+	lda moveSpritesAvailablePaths + moveUp	; if all paths are blocked (dead end)
 	and moveSpritesAvailablePaths + moveDown
 	and moveSpritesAvailablePaths + moveLeft
 	and moveSpritesAvailablePaths + moveRight
-	bpl moveSpritesRandomAvailableDirectionLoop
+	bpl moveSpritesRandomAvailableDirectionChoose
 
 	lda spritesDir, x			; then get current direction
 	eor #1					; flip direction 180
 	tay
-	lda #0					; and unblock the path
+	lda #0					; and unblock the path (there is no left, right or forward path so me must turn back)
 	sta moveSpritesAvailablePaths, y
 
-.moveSpritesRandomAvailableDirectionLoop
+.moveSpritesRandomAvailableDirectionChoose
 
 	jsr random				; choose a random path
 	and #3
+	tay
 
-	tay					; if path not available then choose another
-	lda moveSpritesAvailablePaths, y
-	bmi moveSpritesRandomAvailableDirectionLoop
+.moveSpritesRandomAvailableDirectionChooseLoop
+
+	iny
+	tya
+	and #3
+	tay
+
+	lda moveSpritesAvailablePaths, y	; if path not available then try next
+	bmi moveSpritesRandomAvailableDirectionChooseLoop
 
 .moveSpritesSetEnemyDirection
 
@@ -1277,6 +1291,10 @@
 .addScoreTopStore
 
 	sta score + 2
+
+	lda #0					; inform vblank to update the score
+	sta vblankDrawScore
+
 	rts					; return
 
 

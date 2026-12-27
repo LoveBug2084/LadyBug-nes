@@ -1,6 +1,4 @@
 
-
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; draw - drawing fuctions
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -254,6 +252,9 @@
 
 .drawScore
 
+	bit vblankDrawScore			; if required
+	bmi drawScoreExit
+
 	lda #score				; set address to score location
 	sta drawScoreAddr
 
@@ -281,6 +282,11 @@
 
 	lda #chr0				; draw the final 0 digit
 	sta ppuData
+
+	lda #&ff				; disable draw score
+	sta vblankDrawScore
+
+.drawScoreExit
 
 	rts					; return
 
@@ -544,6 +550,9 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	jsr drawScore				; enable leading zero blanking and draw score
 
 	jsr drawHighScore			; enable leading zero blanking and draw high score
+
+	lda #0					; inform vblank to draw score
+	sta vblankDrawScore
 
 ; continue down to draw demo mode or highscore name
 

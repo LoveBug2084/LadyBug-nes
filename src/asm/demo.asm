@@ -1,6 +1,4 @@
 
-
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; demo
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -143,11 +141,20 @@
 	jsr random				; pick a random direction that is not a solid wall
 	and #%11
 	tax
-	jsr ladybugUpdateCheckPath
-	beq demoRandomDir
 
-	stx demoDir				; set chosen random direction
-	jmp demoCheckSkull			; and check there is no skull in this direction
+.demoRandomDirLoop
+
+	stx demoDir				; store current direction
+
+	jsr ladybugUpdateCheckPath		; if this direction is ok then check for a skull
+	bne demoCheckSkull
+
+	inx					; else x = (x + 1) & 3
+	txa
+	and #%11
+	tax
+
+	bpl demoRandomDirLoop			; and try again
 
 
 
