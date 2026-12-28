@@ -225,6 +225,8 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 
 .drawDecTens		skip 1			; tens digit when converting binary base 100 to decimal
 
+.levelPaletteSaveA	skip 1			; temporary storage for multiplying by 3
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; end of pageZero
 ;-------------------------------------------------------------------------------------------------------------------------------

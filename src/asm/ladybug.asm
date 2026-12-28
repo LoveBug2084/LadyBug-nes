@@ -297,6 +297,8 @@
 
 	jsr drawTileMap				; copy the tileMap contents to the screen
 
+	jsr enemyPalette			; choose correct palette for enemies or a random palette for any level above 8
+
 	jsr enemySpawn				; spawn 1st enemy in center box ready to be active on release timer
 
 	jsr ladybugSpawn			; spawn ladybug
