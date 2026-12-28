@@ -557,7 +557,7 @@ mpt = mazePaletteTotal
 	equb &0a, &1a, &20			; parsley
 	equb &16, &29, &20			; tomato
 	equb &17, &28, &20			; pumpkin
-	equb &27, &28, &38			; bamboo shoot
+	equb &17, &28, &38			; bamboo shoot
 	equb &1a, &2a, &20			; japanese radish
 	equb &17, &38, &20			; mushroom
 	equb &08, &18, &20			; potato
