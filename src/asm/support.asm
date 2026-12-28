@@ -30,7 +30,7 @@ endmacro
 macro	vegData vegNameAddr, vegNameAddrNext
 
 	vegScreenAddr = screenAddr + 10 * chrRow + ((24 - (vegNameAddrNext - vegNameAddr)) /2)
-	
+
 	equw vegScreenAddr
 	equw vegNameAddr
 
@@ -71,21 +71,31 @@ endmacro
 
 .spritesUpdate
 
-	ldy #4					; sprites index
-	ldx #0					; oam index
+	lda pauseEnemy				; if pauseEnemy != 0 then copy sprites in forward order so that ladybug is above
+	beq spritesUpdateReverse
 
-.spritesUpdateLoop
+;-------------------------------------------------------------------------------------------------------------------------------
+; when enemies are paused copy sprites forward so that ladybug is above the enemies
+; used for center bonus item, enemies freeze and ladybug can walk over them, also used in the death animation for the floating angel
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.spritesUpdateForward
+
+	ldy #spritesTotal - 1			; sprites index
+	ldx #(spritesTotal - 1) * 8		; oam index
+
+.spritesUpdateForwardLoop
 
 	lda spritesDir, y			; if sprite is blanked
 	and #spriteBlanking
-	beq spritesUpdateSprite
+	beq spritesUpdateForwardSprite
 
 	lda #255				; then place it off screen
 	sta oamSprites + 0, x
 	sta oamSprites + 4, x
-	jmp spritesUpdateNext
+	jmp spritesUpdateForwardNext
 
-.spritesUpdateSprite
+.spritesUpdateForwardSprite
 
 	lda spritesDir, y			; sprite tile = ((spritesDir and &3) + spritesImg) * 4
 	and #%11
@@ -99,14 +109,14 @@ endmacro
 	adc #2
 	sta oamSprites + 5, x
 
-	lda #1					; set attribute to 3 (no real sprite palletes yet)
+	lda #1					; set palette 0 for ladybug, palette 1 for sprites
 	cpy #0
-	bne spritesUpdatePalette
+	bne spritesUpdateForwardPalette
 	lda #0
 
-.spritesUpdatePalette
+.spritesUpdateForwardPalette
 
-	sta oamSprites + 2, x
+	sta oamSprites + 2, x			; set palette
 	sta oamSprites + 6, x
 
 	lda spritesX, y				; copy sprite x to oam
@@ -123,7 +133,77 @@ endmacro
 	sta oamSprites + 0, x
 	sta oamSprites + 4, x
 
-.spritesUpdateNext
+.spritesUpdateForwardNext
+
+	txa					; point to next oam
+	sec
+	sbc #8
+	tax
+
+	dey					; next sprite
+	bpl spritesUpdateForwardLoop
+
+	rts
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; when enemies are not paused copy sprites reversed so that ladybug is below the enemies
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.spritesUpdateReverse
+
+	ldy #spritesTotal - 1			; sprites index
+	ldx #0					; oam index
+
+.spritesUpdateReverseLoop
+
+	lda spritesDir, y			; if sprite is blanked
+	and #spriteBlanking
+	beq spritesUpdateReverseSprite
+
+	lda #255				; then place it off screen
+	sta oamSprites + 0, x
+	sta oamSprites + 4, x
+	jmp spritesUpdateReverseNext
+
+.spritesUpdateReverseSprite
+
+	lda spritesDir, y			; sprite tile = ((spritesDir and &3) + spritesImg) * 4
+	and #%11
+	clc
+	adc spritesImg, y
+	asl a
+	asl a
+
+	sta oamSprites + 1, x			; store tile, tile+2
+	clc
+	adc #2
+	sta oamSprites + 5, x
+
+	lda #1					; set palette 0 for ladybug, palette 1 for sprites
+	cpy #0
+	bne spritesUpdateReversePalette
+	lda #0
+
+.spritesUpdateReversePalette
+
+	sta oamSprites + 2, x			; set palette
+	sta oamSprites + 6, x
+
+	lda spritesX, y				; copy sprite x to oam
+	sec
+	sbc #<(xscroll + 4)
+	sta oamSprites + 3, x
+	clc
+	adc #8
+	sta oamSprites + 7, x
+
+	lda spritesY, y				; copy sprite y to oam
+	clc
+	adc #<(yscroll + 12 - 1)
+	sta oamSprites + 0, x
+	sta oamSprites + 4, x
+
+.spritesUpdateReverseNext
 
 	txa					; point to next oam
 	clc
@@ -131,7 +211,7 @@ endmacro
 	tax
 
 	dey					; next sprite
-	bpl spritesUpdateLoop
+	bpl spritesUpdateReverseLoop
 
 	rts
 
@@ -209,7 +289,7 @@ endmacro
 	bpl objectPaletteUpdate
 
 	rts
-	
+
 .objectPaletteUpdate
 
 	lda #>(paletteAddr + 5)			; set palette address for the object color
@@ -477,7 +557,7 @@ mpt = mazePaletteTotal
 	equb &0a, &1a, &20			; parsley
 	equb &16, &29, &20			; tomato
 	equb &17, &28, &20			; pumpkin
-	equb &27, &38, &39			; bamboo shoot
+	equb &27, &28, &38			; bamboo shoot
 	equb &1a, &2a, &20			; japanese radish
 	equb &17, &38, &20			; mushroom
 	equb &08, &18, &20			; potato
@@ -536,7 +616,7 @@ mpt = mazePaletteTotal
 	asl a
 	adc centerImage
 	tax
-	
+
 	lda bonusItemPalette, x		; set the fruit palette
 	sta ppuData
 	lda bonusItemPalette + 1, x

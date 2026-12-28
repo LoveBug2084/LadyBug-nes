@@ -4946,15 +4946,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .ladybugKill
 
-	;~ ldx #spritesTotal - 1			; erase all enemies
-	;~ lda #spriteBlanking + moveStop
-
-;~ .ladybugKillEnemies
-
-	;~ sta spritesDir + 0, x
-	;~ dex
-	;~ bne ladybugKillEnemies
-
 	lda #0
 	sta enemyReleaseEnable			; disable enemy release/spawn
 
@@ -4963,14 +4954,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 	sta bonusDiamondEnable			; remove the possibility of getting a diamond bonus
 
 	jsr drawLowerBonusItem			; remove diamond from lower playfield
-
-; todo
-
-	;~ lda #centerBoxX				; erase center box (remove vegetable or diamond)
-	;~ sta drawSpriteX
-	;~ lda #centerBoxY
-	;~ sta drawSpriteY
-	;~ jsr eraseBlock
 
 	lda #&ff				; enable death animation
 	sta ladybugDeathEnable
