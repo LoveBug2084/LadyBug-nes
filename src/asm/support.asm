@@ -475,6 +475,29 @@ mpt = mazePaletteTotal
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
+.bonusItemPalette
+
+	equb &00, &29, &39			; cucumber
+	equb &14, &29, &30			; eggplant
+	equb &17, &27, &29			; carrot
+	equb &15, &29, &20			; radish
+	equb &0a, &1a, &20			; parsley
+	equb &16, &29, &20			; tomato
+	equb &17, &28, &20			; pumpkin
+	equb &27, &28, &38			; bamboo shoot
+	equb &1a, &2a, &20			; japanese radish
+	equb &17, &38, &20			; mushroom
+	equb &08, &18, &20			; potato
+	equb &2a, &19, &3a			; onion
+	equb &3b, &19, &2a			; chinese cabbage
+	equb &29, &24, &20			; turnip
+	equb &19, &09, &20			; green chilli
+	equb &1a, &2a, &3a			; celery
+	equb &14, &04, &20			; sweet potato
+	equb &1a, &2b, &20			; horseradish
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
 .levelPalette
 
 	lda #>(paletteAddr + 1)			; set PPU address to background palette 0:1
@@ -509,6 +532,23 @@ mpt = mazePaletteTotal
 	sta ppuData
 
 	lda mazePaletteTable + 2 * mpt, x	; 2:3 = turnstile color
+	sta ppuData
+
+	lda #>(paletteAddr + 25)		; set PPU address to sprite palette 2:1
+	sta ppuAddr
+	lda #<(paletteAddr + 25)
+	sta ppuAddr
+
+	lda centerImage				; x = bonus item img * 3
+	asl a
+	adc centerImage
+	tax
+	
+	lda bonusItemPalette, x		; set the fruit palette
+	sta ppuData
+	lda bonusItemPalette + 1, x
+	sta ppuData
+	lda bonusItemPalette + 2, x
 	sta ppuData
 
 	rts					; return
