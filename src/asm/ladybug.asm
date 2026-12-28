@@ -4946,14 +4946,14 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .ladybugKill
 
-	ldx #spritesTotal - 1			; erase all enemies
-	lda #spriteBlanking + moveStop
+	;~ ldx #spritesTotal - 1			; erase all enemies
+	;~ lda #spriteBlanking + moveStop
 
-.ladybugKillEnemies
+;~ .ladybugKillEnemies
 
-	sta spritesDir + 0, x
-	dex
-	bne ladybugKillEnemies
+	;~ sta spritesDir + 0, x
+	;~ dex
+	;~ bne ladybugKillEnemies
 
 	lda #0
 	sta enemyReleaseEnable			; disable enemy release/spawn

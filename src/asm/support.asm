@@ -71,7 +71,7 @@ endmacro
 
 .spritesUpdate
 
-	ldy #1					; sprites index
+	ldy #4					; sprites index
 	ldx #0					; oam index
 
 .spritesUpdateLoop
@@ -83,7 +83,7 @@ endmacro
 	lda #255				; then place it off screen
 	sta oamSprites + 0, x
 	sta oamSprites + 4, x
-	jmp spritesUpdateNextY
+	jmp spritesUpdateNext
 
 .spritesUpdateSprite
 
@@ -123,22 +123,15 @@ endmacro
 	sta oamSprites + 0, x
 	sta oamSprites + 4, x
 
-.spritesUpdateNextY
+.spritesUpdateNext
 
-	iny
-	cpy #5
-	bne spritesUpdateNextX
-	ldy #0
-
-.spritesUpdateNextX
-
-	txa
+	txa					; point to next oam
 	clc
 	adc #8
 	tax
 
-	cmp #40
-	bne spritesUpdateLoop
+	dey					; next sprite
+	bpl spritesUpdateLoop
 
 	rts
 
