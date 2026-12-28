@@ -147,6 +147,8 @@
 	stx demoDir				; set chosen random direction
 	jmp demoCheckSkull			; and check there is no skull in this direction
 
+
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; demoCheckTileSkull				check for skull tile in 2 tiles from ladybug position at supplied direction
 ;-------------------------------------------------------------------------------------------------------------------------------

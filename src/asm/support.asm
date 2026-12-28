@@ -39,6 +39,34 @@ endmacro
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
+; enableRendering - setup everything needed to hopefully enable glitch free rendering
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.enableRendering
+
+	lda #>paletteAddr			; prevent palette corruption
+	sta ppuAddr
+	lda #<paletteAddr
+	sta ppuAddr
+
+	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
+	sta ppuCtrl
+
+	lda #<(xscroll)				; set x,y scroll offsets to center the screen
+	sta ppuScroll
+	lda #<(yscroll)
+	sta ppuScroll
+
+	lda #_ppuMaskEnable			; enable rendering
+	sta ppuMask
+
+	jsr spritesUpdate			; copy sprite data to oam memory
+
+	rts
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
 ; drawHex
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -560,7 +588,7 @@ mpt = mazePaletteTotal
 	equb &17, &28, &38			; bamboo shoot
 	equb &1a, &2a, &20			; japanese radish
 	equb &17, &38, &20			; mushroom
-	equb &08, &18, &20			; potato
+	equb &18, &28, &20			; potato
 	equb &2a, &19, &3a			; onion
 	equb &3b, &19, &2a			; chinese cabbage
 	equb &29, &24, &20			; turnip
@@ -573,14 +601,14 @@ mpt = mazePaletteTotal
 
 .enemyPaletteTable
 
-	equb &13, &2a, &20			; enemy 1
-	equb &25, &1a, &20			; enemy 2
-	equb &19, &3a, &20			; enemy 3
-	equb &27, &39, &20			; enemy 4
+	equb &14, &2a, &20			; enemy 1
+	equb &11, &2c, &20			; enemy 2
+	equb &16, &3a, &20			; enemy 3
+	equb &19, &2b, &20			; enemy 4
 	equb &27, &39, &20			; enemy 5
-	equb &28, &3b, &39			; enemy 6
-	equb &27, &39, &20			; enemy 7
-	equb &3a, &09, &2a			; enemy 8
+	equb &16, &14, &39			; enemy 6
+	equb &1c, &2c, &20			; enemy 7
+	equb &12, &24, &20			; enemy 8
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; set palete for the level

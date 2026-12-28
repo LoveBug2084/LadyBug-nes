@@ -230,8 +230,8 @@
 
 ; test code - enable demo mode for testing
 
-	lda #&ff
-	sta demoMode
+	;~ lda #&ff
+	;~ sta demoMode
 
 ; test code end
 
@@ -395,7 +395,7 @@
 	ldx spritesImgFrame			; send the animation frame number to the chr bank select
 	jsr selectBank
 
-	jsr spritesUpdate		; copy sprite data to oam memory
+;	jsr spritesUpdate			; copy sprite data to oam memory
 
 ;~ jsr bonusColorUpdate			; update the bonus letters and object points palette colors
 
@@ -442,25 +442,11 @@
 
 	jsr drawScore				; update player score
 
-	lda #>paletteAddr			; prevent palette corruption
-	sta ppuAddr
-	lda #<paletteAddr
-	sta ppuAddr
-
-	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
-	sta ppuCtrl
-
-	lda #<(xscroll)				; set x,y scroll offsets to center the screen
-	sta ppuScroll
-	lda #<(yscroll)
-	sta ppuScroll
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; enable rendering and back to main loop
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda #_ppuMaskEnable			; enable rendering
-	sta ppuMask
+	jsr enableRendering			; prevent palette corruption, setup ppu ctrl with nmi enabled, set xy scroll, enable rendering
 
 	jmp gameLoop
 
@@ -555,19 +541,14 @@
 	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
 
 	jsr drawString				; draw game over message
-	bw screenAddr + 7 + 13 * chrRow
+	bw screenAddr + 7 + 15 * chrRow
 	equs "GAME OVER#"
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; update bonus colors while waiting for the pauseCounter to timeout
-;-------------------------------------------------------------------------------------------------------------------------------
 
 .gameOverLoop					; repeat
 
 	jsr waitNmi				; wait vblank and disable rendering
 
-	lda #_ppuMaskEnable			; enable rendering
-	sta ppuMask
+	jsr enableRendering			; prevent palette corruption, setup ppu ctrl with nmi enabled, set xy scroll, enable rendering
 
 	lda pauseCounter			; until pause time expires
 	bne gameOverLoop
@@ -576,7 +557,7 @@
 ; check if highscore needs to be entered
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	jsr checkHighScore			; check if highScore was beaten (handles score position and the high score entry)
+;	jsr checkHighScore			; check if highScore was beaten (handles score position and the high score entry)
 
 .gameOverExit
 
