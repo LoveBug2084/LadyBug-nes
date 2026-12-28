@@ -846,8 +846,8 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawBonusItemCenter				draw vegetable sprite in center bug box (if enabled)
-;						or draw diamond sprite (if enabled and correct level)
+; drawBonusItemCenter				place vegetable or diamond sprite in center bug box (if enabled)
+;						else hide center sprite
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -858,23 +858,47 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawBonusItemCenter
 
-; todo
+	lda bonusItemActive			; if bonus item not active
+	bne drawBonusItemCenterActive
+
+	lda #255				; then hide the sprite
+	sta oamSprites + &e8
+	sta oamSprites + &ec
+	
+	rts					; return
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.drawBonusItemCenterActive
+
+	lda #<(centerBoxY + yscroll + 12 - 1)	; display the center bonus item
+	sta oamSprites + &e8			; set y position to center box
+	sta oamSprites + &ec
+	
+	lda centerImage				; get the fruit image
+
+	clc
+	adc #imgFruit				; add the fruit image offset
+
+	asl a					; multiply by 4
+	asl a
+	
+	sta oamSprites + &e9			; set the sprite image
+	clc
+	adc #2
+	sta oamSprites + &ed
+
+	lda #2					; set attributes
+	sta oamSprites + &ea
+	sta oamSprites + &ee
+
+	lda #<(centerBoxX - xscroll -4)		; set x position
+	sta oamSprites + &eb
+	clc
+	adc #8
+	sta oamSprites + &ef
 
 	rts
-
-;~ lda bonusItemActive			; if bonus item not active then return
-;~ bne drawBonusItemCenterActive
-
-;~ rts
-
-;~ ;-------------------------------------------------------------------------------------------------------------------------------
-
-;~ .drawBonusItemCenterActive
-
-;~ lda #centerBoxX				; else set screen position to center box
-;~ sta drawSpriteX
-;~ lda #centerBoxY + 2
-;~ sta drawSpriteY
 
 ;~ lda bonusDiamondEnable			; if bonusDiamondEnable == true
 ;~ beq drawBonusItemVegetable

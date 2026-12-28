@@ -380,7 +380,7 @@
 
 	jsr processSound			; process sound effects and music
 
-	;~ jsr drawBonusItemCenter			; draw the vegetable/diamond in the center bug box (if enabled)
+	jsr drawBonusItemCenter			; draw the vegetable/diamond in the center bug box (if enabled)
 
 
 
@@ -4696,8 +4696,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 	sta vblankObjectAddr + 1
 
 	jmp ladybugKill				; kill ladybug and exit
-
-
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; heart tile

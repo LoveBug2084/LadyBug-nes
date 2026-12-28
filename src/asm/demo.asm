@@ -141,22 +141,11 @@
 	jsr random				; pick a random direction that is not a solid wall
 	and #%11
 	tax
+	jsr ladybugUpdateCheckPath
+	beq demoRandomDir
 
-.demoRandomDirLoop
-
-	stx demoDir				; store current direction
-
-	jsr ladybugUpdateCheckPath		; if this direction is ok then check for a skull
-	bne demoCheckSkull
-
-	inx					; else x = (x + 1) & 3
-	txa
-	and #%11
-	tax
-
-	bpl demoRandomDirLoop			; and try again
-
-
+	stx demoDir				; set chosen random direction
+	jmp demoCheckSkull			; and check there is no skull in this direction
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; demoCheckTileSkull				check for skull tile in 2 tiles from ladybug position at supplied direction
@@ -177,14 +166,15 @@
 	lda (demoMapAddr), y			; check for skull tile and return with result
 	cmp #mapTileSkull
 
-	rts
+	rts					
 
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; demoCheckTileEdible				check for edible tiles 2 tiles from ladybug at supplied direction
 ;						returns carry set if found, clear if not found
-;						also 23% chance of returning carry set if no tile found to add a bit of random walking to the mix
+;						also 23% chance of returning carry set if no tile found
+;						(to add a bit of random walking to the mix)
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	X			direction 0-3
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -202,13 +192,7 @@
 	lda (demoMapAddr), y			; get tile
 
 	cmp #mapTileBlank			; if its a blank tile then choose a 23% chance of exiting with true else exit with false
-	bne demoCheckTileEdibleSkull
-
-	jsr random				; 23% change of aiming for blank tile
-	cmp #255-(0.23 * 256)			; 77% chance of aiming for a dot/heart/letter
-	rts
-
-.demoCheckTileEdibleSkull
+	beq demoCheckTileEdibleRandom
 
 	cmp #mapTileSkull			; if its a skull tile then exit with false
 	beq demoCheckTileEdibleFalse
@@ -216,25 +200,20 @@
 .demoCheckTileEdibleTrue			; its neither a blank or a skull so it must be a dot/heart/letter so exit with true
 
 	sec
-	rts
+	rts					
 
 .demoCheckTileEdibleFalse
 
 	clc
 	rts
 
+.demoCheckTileEdibleRandom
 
+	jsr random
+	cmp #255-(0.23 * 256)
+	rts
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-
-; regular 3x3 box offset tm tileMapAddr
-; ---------------
-; | tm | 01 |    |
-; ---------------
-; | 23 |    | 25 |
-; ---------------
-; |    | 47 |    |
-; ---------------
 
 ; extended 5x5 box offset dm demoMapAddr = tm tileMapAddr - 24
 ; --------------------------

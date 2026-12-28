@@ -267,11 +267,21 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 ; storage for the tileMap virtual screen (use as background buffer for background redraw behind sprites and game logic)
 ;-------------------------------------------------------------------------------------------------------------------------------
 
+.guardRailTop
+
+	for n,1,23,1
+	equb wallSolid
+	next
+
 .tileMap
 
 	skip 23 * 23				; storage for tile id's for the middle screen
 
+.guardRailBottom
 
+	for n,1,23,1
+	equb wallSolid
+	next
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; end of pageStorage
