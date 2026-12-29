@@ -1837,17 +1837,27 @@
 
 .ladybugDeathAnimationDrawAngel
 
-; test code death animation skip, this is totally broken
-
-;	jmp ladybugDeathAnimationCheckMusic
-
-; test code end
-
 	lda spriteImgTable + 9			; setup angel sprite image and position
 	sta spritesImg + 0
 
 	lda #moveUp
 	sta spritesDir + 0			; set direction to up
+
+	lda pauseLadybug			; if its time to erase sprites (1 frame before starting the floating angel animation)
+	cmp #256 - ladybugDeathFlashTime - 1
+	bne ladybugDeathAnimationDrawAngelMove
+	
+	ldy #spritesTotal - 1			; erase all enemy sprites
+
+.ladybugDeathAnimationDrawAngelEraseSprites
+
+	lda #spriteBlanking + moveStop
+	sta spritesDir, y
+
+	dey
+	bne ladybugDeathAnimationDrawAngelEraseSprites
+
+.ladybugDeathAnimationDrawAngelMove
 
 	lda pauseLadybug			; if its time to move
 	cmp #256 - ladybugDeathFlashTime - ladybugDeathWaitTime

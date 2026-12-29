@@ -155,9 +155,8 @@
 	jsr random				; pick a random direction that is not a solid wall
 	and #%11
 
-	cmp demoDir
+	cmp demoDir				; handle not picking 180 direction
 	beq demoRandomDirLoop
-
 	eor #1
 
 	tax
@@ -169,8 +168,19 @@
 
 .demoRandomDirSkull
 
-	jsr random				; pick a random direction that is not a solid wall
+	jsr random				; pick a random direction
 	and #%11
+
+	eor #1					; if its not 180 from the current direction
+	cmp demoDir
+	bne demoRandomDirSkullCheck		; then check its not a solid wall and use it
+
+	jsr random				; otherwise pick another random direction including the 180
+	and #%11
+
+.demoRandomDirSkullCheck
+
+	eor #1
 	tax
 	jsr ladybugUpdateCheckPath
 	beq demoRandomDirSkull

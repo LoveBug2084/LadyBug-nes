@@ -62,7 +62,7 @@
 
 	ladybugDeathTime	= 255		; maximum pause time, ladybug is unpaused at end of death sequence/intro
 	ladybugDeathFlashTime	= frame * 0.50	; ladybug flashes for 0.50 seconds during death
-	ladybugDeathWaitTime	= frame * 0.80	; ladybug waits as an angel 0.80 seconds before floating
+	ladybugDeathWaitTime	= frame * 0.25	; ladybug waits as an angel 0.25 seconds before floating
 
 	endLevelTime		= pause * 1.00	; 1.00 seconds pause during end of level sound
 

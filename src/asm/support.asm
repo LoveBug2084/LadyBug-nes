@@ -1137,7 +1137,6 @@ mpt = mazePaletteTotal
 ;			Y			preserved
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-
 .initSprites
 
 	ldx #spritesTotal - 1			; total number of sprites to initialize
