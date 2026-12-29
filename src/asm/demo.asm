@@ -14,6 +14,7 @@
 ; demo						move ladybug for demo mode
 ;						avoid skulls
 ;						turn towards dots/hearts/letters
+;						23% chance turning towards an empty path
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .demoDirBits					; used to simulate key presses, convert demo direction 0-3 to key bit
@@ -75,7 +76,7 @@
 	ldx demoDir				; get current demo direction
 
 	jsr ladybugUpdateCheckPath		; if 1 tile in front of ladybug is a wall
-	beq demoRandomDir			; then choose a random direction
+	beq demoRandomDir			; then choose a random direction (180's disabled unless in the center box)
 
 	jsr demoCheckTileEdible			; check 2 tiles in front for dot/heart/letters
 	bcs demoSetDir				; if tile found then continue going forward
@@ -83,7 +84,7 @@
 .demoCheckSkull
 
 	jsr demoCheckTileSkull			; if 2 tiles in front of ladybug is a skull
-	beq demoRandomDir			; then choose random direction
+	beq demoRandomDirSkull			; then choose random direction (with 180's enabled)
 
 .demoSetDir
 
@@ -138,15 +139,44 @@
 
 .demoRandomDir
 
+	lda spritesX + 0			; if ladybug is in the center box
+	cmp #centerBoxX
+	bne demoRandomDirLoop
+	lda spritesY + 0
+	cmp #centerBoxY
+	bne demoRandomDirLoop
+	
+	ldx #moveUp
+	stx demoDir
+	beq demoCheckSkull			; beq used as branch always
+
+.demoRandomDirLoop
+
 	jsr random				; pick a random direction that is not a solid wall
 	and #%11
+
+	cmp demoDir
+	beq demoRandomDirLoop
+
+	eor #1
+
 	tax
 	jsr ladybugUpdateCheckPath
-	beq demoRandomDir
+	beq demoRandomDirLoop
 
 	stx demoDir				; set chosen random direction
 	jmp demoCheckSkull			; and check there is no skull in this direction
 
+.demoRandomDirSkull
+
+	jsr random				; pick a random direction that is not a solid wall
+	and #%11
+	tax
+	jsr ladybugUpdateCheckPath
+	beq demoRandomDirSkull
+
+	stx demoDir				; set chosen random direction
+	jmp demoCheckSkull			; and check there is no skull in this direction
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
