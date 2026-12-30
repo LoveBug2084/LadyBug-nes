@@ -2403,16 +2403,14 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawTurnstileCheckDir
 
-;~ sta drawMapTileAddr + 1			; then set drawTileAddr
-	lda drawTurnstileAddr
-;~ sta drawMapTileAddr
-
 	lda #&ff				; mark as done after this draw is complete
 	sta drawTurnstileAddr + 1
 
 	ldx #0					; advance ladybug forward an extra 2 steps
 	jsr moveSpritesStep
 	jsr moveSpritesStep
+
+	rts
 
 	lda drawTurnstileDir			; check direction and draw vertical or horizontal
 	bne drawTurnstileHorizontal
@@ -2421,48 +2419,64 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawTurnstileVertical
 
-	clc					; tile offset 1,0
-;~ lda drawMapTileAddr
-	;~ adc #lo(chrColumn)
-;~ sta drawMapTileAddr
-;~ lda drawMapTileAddr + 1
-	;~ adc #hi(chrColumn)
-;~ sta drawMapTileAddr + 1
+	clc					; offset 1
+	lda #1
+	adc drawTurnstileAddr
+	sta drawTurnstileAddr
+	lda #0
+	adc drawTurnstileAddr + 1
+	sta drawTurnstileAddr + 1
 
-;todo	lda #mapTileTurnstileU			; draw up tile
-;	jsr drawMapTile
+	sta ppuAddr				; set ppu screen address
+	lda drawTurnstileAddr
+	sta ppuAddr
 
-	clc					; tile offset 0,1
-;~ lda drawMapTileAddr
-	;~ adc #lo(chrRow - 2 * chrColumn)
-;~ sta drawMapTileAddr
-;~ lda drawMapTileAddr + 1
-	;~ adc #hi(chrRow - 2 * chrColumn)
-;~ sta drawMapTileAddr + 1
+	lda #mapTileTurnstileU			; draw up tile
+	sta ppuData
+
+	clc					; offset chrRow -1
+	lda #chrRow - 1
+	adc drawTurnstileAddr
+	sta drawTurnstileAddr
+	lda #0
+	adc drawTurnstileAddr + 1
+	sta drawTurnstileAddr + 1
+
+	sta ppuAddr				; set ppu screen address
+	lda drawTurnstileAddr
+	sta ppuAddr
 
 	lda #mapTileBlank			; draw blank tile
-;	jsr drawMapTile
+	sta ppuData
 
 	lda #mapTileTurnstileCV			; draw center vertical tile
-;	jsr drawMapTile
+	sta ppuData
 
 	lda #mapTileBlank			; draw blank tile
-;	jsr drawMapTile
+	sta ppuData
 
-	clc					; tile offset 1,2
-;~ lda drawMapTileAddr
-	;~ adc #lo(chrRow - 2 * chrColumn)
-;~ sta drawMapTileAddr
-;~ lda drawMapTileAddr + 1
-	;~ adc #hi(chrRow - 2 * chrColumn)
-;~ sta drawMapTileAddr + 1
+	clc					; offset chrRow + 1
+	lda #chrRow + 1
+	adc drawTurnstileAddr
+	sta drawTurnstileAddr
+	lda #0
+	adc drawTurnstileAddr + 1
+	sta drawTurnstileAddr + 1
 
-;todo	lda #mapTileTurnstileD			; draw down tile
-;	jmp drawMapTile				; and exit
+	sta ppuAddr				; set ppu screen address
+	lda drawTurnstileAddr
+	sta ppuAddr
+
+	lda #mapTileTurnstileD			; draw down tile
+	sta ppuData
+
 	rts
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .drawTurnstileHorizontal
+
+	rts
 
 	clc					; tile offset 1,0
 ;~ lda drawMapTileAddr

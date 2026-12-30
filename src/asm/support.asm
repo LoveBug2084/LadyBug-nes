@@ -49,7 +49,7 @@ endmacro
 	lda #<paletteAddr
 	sta ppuAddr
 
-	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
+	lda #_ppuCtrlNmiEnabledH		; setup ppu ctrl with nmi enabled and horizontal address mode
 	sta ppuCtrl
 
 	lda #<(xscroll)				; set x,y scroll offsets to center the screen

@@ -156,8 +156,11 @@
 	_ppuCtrlNmiDisabled = %00110000		; (7)disable nmi, (6)slave mode, (5)8x16 sprite mode, (4)background pattern table 1
 						; (3)sprite pattern table 0, (2)vram address mode (+1), (10)base nametable ($2000)
 
-	_ppuCtrlNmiEnabled = _ppuCtrlNmiDisabled or %10000000
+	_ppuCtrlNmiEnabledH = _ppuCtrlNmiDisabled or %10000000
 						; same as above but with nmi bit enabled
+
+	_ppuCtrlNmiEnabledV = _ppuCtrlNmiEnabledH or %100
+						; same as above but with vertical address mode instead of horizontal
 
 	_ppuMaskEnable = %00011110		; (7)no blue emphasis, (6)no green empasis, (5)no red emphasis
 						; (4)enable spites, (3)enable background, (2)show sprites in leftmost 8 pixels of screen
@@ -193,7 +196,7 @@
 
 	jsr drawUpperInfoFrame			; display the upper playfield bonus letters and multipliers
 
-	lda #_ppuCtrlNmiEnabled			; setup ppu ctrl with nmi enabled
+	lda #_ppuCtrlNmiEnabledH		; setup ppu ctrl with nmi enabled and horizontal address mode
 	sta ppuCtrl
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -342,6 +345,8 @@
 ;
 ;*******************************************************************************************************************************
 
+.gameLoopLogic
+
 	jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
 
 	;~ jsr checkBonus				; check if special, extra or diamond bonus screens are required
@@ -384,10 +389,6 @@
 
 	jsr drawBonusItemCenter			; draw the vegetable/diamond in the center bug box (if enabled)
 
-
-
-
-
 	jsr enemyTimerUpdate			; update the enemy timer
 
 	jsr animationFrameUpdate		; update the sprite animation frame number
@@ -426,6 +427,8 @@
 ;
 ;*******************************************************************************************************************************
 
+.gameLoopRender
+
 	jsr waitNmi				; wait vblank and disable rendering
 
 	jsr drawUpperInfo			; update upper info (if required)
@@ -441,6 +444,8 @@
 	jsr drawTimerTile			; change enemy timer tile color
 
 	jsr drawScore				; update player score
+
+	jsr drawTurnstile			; draw updated turnstile (if required)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; enable rendering and back to main loop
@@ -5287,10 +5292,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .ladybugUpdateTurnstile
 
-; test code skip this function
-	jmp ladybugUpdateExit
-; test code end
-
 	lda ladybugUpdateSave			; if saved tile is not a turnstile then return
 	and #wallSolid
 	cmp #wallTurnstile
@@ -5300,15 +5301,15 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	ldy #0
 
-;todo	cmp #mapTileTurnstileV + wallTurnstile	; if up tile found then y = 0 (up)
+	cmp #mapTileTurnstileU + wallTurnstile	; if up tile found then y = 0 (up)
 	beq ladybugUpdateTurnstilePush
 
 	iny
-;todo	cmp #mapTileTurnstileD + wallTurnstile	; if down tile found then y = 1 (down)
+	cmp #mapTileTurnstileD + wallTurnstile	; if down tile found then y = 1 (down)
 	beq ladybugUpdateTurnstilePush
 
 	iny
-;todo	cmp #mapTileTurnstileL + wallTurnstile	; if left tile found then y = 2 (left)
+	cmp #mapTileTurnstileL + wallTurnstile	; if left tile found then y = 2 (left)
 	beq ladybugUpdateTurnstilePush
 
 	iny					; remaining tile must be right, y = 3 (right)
@@ -5338,9 +5339,9 @@ animateLadybugInstructions	= 6		; instructions animation index
 	sta spriteToAddrY
 	jsr spriteToAddr
 
-;~ lda drawMapTileAddr			; copy screen tile address to turnstile screen address
+	lda screenTileAddr			; copy screen tile address to turnstile screen address
 	sta drawTurnstileAddr
-;~ lda drawMapTileAddr + 1
+	lda screenTileAddr + 1
 	sta drawTurnstileAddr + 1
 
 	txa					; choose horizontal or vertical from ladybug direction
@@ -5353,7 +5354,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .ladybugUpdateTurnstileVertical
 
-;todo	lda #mapTileTurnstileU + wallTurnstile	; place vertical turnStile into tileMap
+	lda #mapTileTurnstileU + wallTurnstile	; place vertical turnStile into tileMap
 	ldy #1
 	sta (tileMapAddr), y
 
@@ -5361,7 +5362,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	ldy #24
 	sta (tileMapAddr), y
 
-;todo	lda #mapTileTurnstileD + wallTurnstile
+	lda #mapTileTurnstileD + wallTurnstile
 	ldy #47
 	sta (tileMapAddr), y
 
@@ -5382,7 +5383,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 .ladybugUpdateTurnstileHorizontal
 
-;todo	lda #mapTileTurnstileL + wallTurnstile	; place horizontal turnstile into tileMap
+	lda #mapTileTurnstileL + wallTurnstile	; place horizontal turnstile into tileMap
 	ldy #23
 	sta (tileMapAddr), y
 
@@ -5390,7 +5391,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	ldy #24
 	sta (tileMapAddr), y
 
-;todo	lda #mapTileTurnstileR + wallTurnstile
+	lda #mapTileTurnstileR + wallTurnstile
 	ldy #25
 	sta (tileMapAddr), y
 
