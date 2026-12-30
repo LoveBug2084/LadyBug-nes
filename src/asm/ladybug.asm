@@ -230,8 +230,8 @@
 
 ; test code - enable demo mode for testing
 
-	lda #&ff
-	sta demoMode
+	;~ lda #&ff
+	;~ sta demoMode
 
 ; test code end
 
@@ -5048,7 +5048,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	bne ladybugUpdateInputRightAlign
 
 	stx ladybugUpdateNewDirX		; set new x direction to right
-	beq ladybugUpdateCheckGrid		; go check for grid alignment
+	beq ladybugUpdateInputLeft		; check for left
 
 .ladybugUpdateInputRightAlign
 
@@ -5111,7 +5111,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	bne ladybugUpdateInputUpAlign
 
 	stx ladybugUpdateNewDirY		; set new direction to up
-	beq ladybugUpdateInputRight		; check for right
+	beq ladybugUpdateCheckGrid		; go check for grid alignment
 
 .ladybugUpdateInputUpAlign
 
