@@ -50,9 +50,11 @@
 
 	spritesAnimationTime	= frame * 0.16	; 0.16 seconds time betweeen sprite animation frames
 
-	aiCollisionRange	= 6		; if enemy is this close to ladybug then thats a hit and ladybug must die
+	demoCollionAvoid	= 16		; during demo if the distance between ladybug and an enemy is this close then change direction to avoid
+	aiCollisionRange	= 6		; if enemy is this close to ladybug then this is a collision and ladybug must die
 	aiRandomRange		= 12		; if enemy is this close to ladybug then choose a random direction instead of the target direction
-						; (this will give the player a chance to escape when an enemy is on ladybugs tail)
+						; this prevents an enemy sticking to ladybugs tail like a magnet
+						; and will give the player a chance to escape
 
 	quitTime		= frame * 2.00	; hold select + start for 2.00 seconds to quit game and return back to menu
 

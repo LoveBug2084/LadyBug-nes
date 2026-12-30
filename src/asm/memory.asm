@@ -23,8 +23,8 @@
 .vblankObjectPalette	equb &ff		; object palette update flag
 .vblankObjectAddr	equb &ff, &ff		; object screen address
 .vblankUpperInfo	equb &ff		; upper info update flag
-.vblankLowerBonusItem	equb &ff		; lower info bonus item
 .vblankDrawScore	equb &ff		; play score flag
+.vblankLowerBonusItem	equb &ff		; lower info bonus item
 .level			equb 1			; game level initialize here for main menu first run
 .centerScore		equb 0, 1		; center score 100 * 10
 .centerScoreDraw	equb 10			; center score (draw) 10xx
@@ -34,6 +34,7 @@
 .spritesImgFrameCounter	equb 1			; timer for sprite animation (spritesAnimationSpeed)
 .spritesImgFrame	equb 0			; current sprite animation frame (3,2,1,0)
 .demoMode		equb 0			; = 0 normal game mode, != 0 demo game mode
+.demoEnemyIndex		equb 0			; which enemy are we checking this frame
 .idleMode		equb 0			; = 0 show high score table, != 0 start demo game
 .drawScoreAddr		equw 0			; pointer for drawing score and highscore (we need to initialize the msb here)
 .gameSettings					; start of user adjustable game settings
@@ -50,14 +51,18 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; end of initialized variables
-.zpInitializeEnd	skip 0
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.zpInitializeEnd	skip 0			; end marker
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; regular variables
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .highScore		skip 3			; highest score last digit always 0 and not stored
 .lives			skip 1			; number of lives
 
 .demoDir		equb 0			; contains chosen direction 0-3
-
 
 .vsyncCounter		skip 1			; 50Hz vsync counter (increments every vsync)
 .pauseCounter		skip 1			; 25Hz pause counter (decrements every 2 vsyncs)

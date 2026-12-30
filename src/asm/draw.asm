@@ -230,7 +230,13 @@
 
 .drawDigitNext
 
-	ora #chr0
+;	ora #chr0				; holy crap did this one instruction give me trouble after I shifted the tiles forward by 2 !
+						; originally chr0 was &20 but after I added 2 extra maze tiles it became &22
+						; I could not work out why the player lives showed the wrong value
+						; but the vegetable points, level, high score showed the correct values 
+
+	clc					; <- the correct way to do it !
+	adc #chr0
 
 .drawDigitPrint
 

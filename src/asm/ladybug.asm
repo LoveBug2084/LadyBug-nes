@@ -230,8 +230,8 @@
 
 ; test code - enable demo mode for testing
 
-	;~ lda #&ff
-	;~ sta demoMode
+	lda #&ff
+	sta demoMode
 
 ; test code end
 
@@ -336,9 +336,11 @@
 
 .gameLoop
 
-;-------------------------------------------------------------------------------------------------------------------------------
+;*******************************************************************************************************************************
+;
 ; process game logic
-;-------------------------------------------------------------------------------------------------------------------------------
+;
+;*******************************************************************************************************************************
 
 	jsr ladybugEntryAnimation		; ladybug entry movement animation (if enabled)
 
@@ -418,15 +420,13 @@
 
 	jsr pauseTimersUpdate			; update ladybug and enemy pause timers (also handles erasure of object score and bonus item score)
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; wait for nmi (disable rendering)
-;-------------------------------------------------------------------------------------------------------------------------------
+;*******************************************************************************************************************************
+;
+; update ppu and screen contents during vlank period (only about 20 raster lines are available for this)
+;
+;*******************************************************************************************************************************
 
 	jsr waitNmi				; wait vblank and disable rendering
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; update ppu and screen contents during vlank period (only about 20 raster lines are available for this)
-;-------------------------------------------------------------------------------------------------------------------------------
 
 	jsr drawUpperInfo			; update upper info (if required)
 
@@ -449,25 +449,6 @@
 	jsr enableRendering			; prevent palette corruption, setup ppu ctrl with nmi enabled, set xy scroll, enable rendering
 
 	jmp gameLoop
-
-; test code - display screenTileAddr
-
-	;~ lda #>(screenAddr + 64)
-	;~ sta ppuAddr
-	;~ lda #<(screenAddr + 64)
-	;~ sta ppuAddr
-
-	;~ lda screenTileAddr + 1
-	;~ jsr drawHex
-	;~ lda screenTileAddr + 0
-	;~ jsr drawHex
-
-	;~ lda tileMapAddr + 1
-	;~ jsr drawHex
-	;~ lda tileMapAddr + 0
-	;~ jsr drawHex
-
-; test code end
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; checkQuit					if quit (select+start) not pressed then reset quit counter and return false
@@ -544,18 +525,19 @@
 
 	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
 
-	lda #>(attributeAddr + 64)		; set attribute address
-	sta ppuAddr
-	lda #<(attributeAddr + 64)
-	sta ppuAddr
-
-	lda #%11111111				; set color to red
-	sta ppuData
-
-
 	jsr drawString				; draw game over message
 	bw screenAddr + 7 + 15 * chrRow
 	equs "GAME OVER#"
+
+	lda #>(attributeAddr + 25)		; set attribute address to game over message
+	sta ppuAddr
+	lda #<(attributeAddr + 25)
+	sta ppuAddr
+
+	lda #%11111111				; set color
+	sta ppuData
+	sta ppuData
+	sta ppuData
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; display screen and wait for timer timeout

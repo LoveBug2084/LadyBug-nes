@@ -30,9 +30,26 @@
 .demo
 
 	lda demoMode				; if demo mode is enabled
-	bne demoCheckGrid
+	bne demoCheckEnemy
 
 	rts
+
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.demoCheckEnemy
+
+	inc demoEnemyIndex			; select next enemy
+	lda demoEnemyIndex
+	and #3
+	tax
+
+	lda spritesDir + 1, x			; if the enemy is blanked or not moving then skip it
+	and #spriteBlanking + moveStop
+	bne demoCheckGrid
+
+
+
+
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
