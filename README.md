@@ -1,4 +1,8 @@
+<<<<<<< Updated upstream
 **Build 26.363.1157**
+=======
+**Build 26.364.0653**
+>>>>>>> Stashed changes
 
 # Lady Bug NES version ( not ready yet )
 

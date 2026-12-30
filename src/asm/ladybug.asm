@@ -230,8 +230,8 @@
 
 ; test code - enable demo mode for testing
 
-	lda #&ff
-	sta demoMode
+	;~ lda #&ff
+	;~ sta demoMode
 
 ; test code end
 
@@ -322,8 +322,6 @@
 
 	lda #quitTime				; reset quit timer
 	sta quitCounter
-
-
 
 ;*******************************************************************************************************************************
 ;
@@ -432,6 +430,8 @@
 
 	jsr drawUpperInfo			; update upper info (if required)
 
+	jsr drawLowerBonusItem			; update the lower item diamond or vegetable (if required)
+
 	jsr eraseObject				; remove object from screen
 
 	jsr objectPalette			; update the object palette color
@@ -450,7 +450,7 @@
 
 	jmp gameLoop
 
-; test code
+; test code - display screenTileAddr
 
 	;~ lda #>(screenAddr + 64)
 	;~ sta ppuAddr
@@ -530,6 +530,10 @@
 
 .gameOver
 
+;-------------------------------------------------------------------------------------------------------------------------------
+; setup game over screen
+;-------------------------------------------------------------------------------------------------------------------------------
+
 	jsr waitNmi				; wait vblank and disable rendering
 
 	lda demoMode				; if game was a demo then just jump to game intro (dont show game over screen or check high score)
@@ -540,9 +544,22 @@
 
 	jsr initMiddle				; initialize and draw empty playfield with timer, initialize all sprites as blanked and erased
 
+	lda #>(attributeAddr + 64)		; set attribute address
+	sta ppuAddr
+	lda #<(attributeAddr + 64)
+	sta ppuAddr
+
+	lda #%11111111				; set color to red
+	sta ppuData
+
+
 	jsr drawString				; draw game over message
 	bw screenAddr + 7 + 15 * chrRow
 	equs "GAME OVER#"
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; display screen and wait for timer timeout
+;-------------------------------------------------------------------------------------------------------------------------------
 
 .gameOverLoop					; repeat
 
@@ -556,6 +573,8 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; check if highscore needs to be entered
 ;-------------------------------------------------------------------------------------------------------------------------------
+
+; todo check for highscore / name entry needed
 
 ;	jsr checkHighScore			; check if highScore was beaten (handles score position and the high score entry)
 
@@ -1566,15 +1585,15 @@
 	lda #2					; draw two random flowers at screen row 2
 	jsr drawFlowers
 
-	jsr drawString				; draw "instructions" in red
-	bw screenAddr + 8 + 5 * chrColumn + 4 * chrRow
-	equs colorRed, "INSTRUCTIONS#"
+	;~ jsr drawString				; draw "instructions" in red
+	;~ bw screenAddr + 8 + 5 * chrColumn + 4 * chrRow
+	;~ equs colorRed, "INSTRUCTIONS#"
 
 						; position ready for the 3 blue hearts objects
 
-	lda #lo(screenAddr + 8 + 2 * chrColumn + 7 * chrRow)
+	;~ lda #lo(screenAddr + 8 + 2 * chrColumn + 7 * chrRow)
 ;~ sta drawMapTileAddr
-	lda #hi(screenAddr + 8 + 2 * chrColumn + 7 * chrRow)
+	;~ lda #hi(screenAddr + 8 + 2 * chrColumn + 7 * chrRow)
 ;~ sta drawMapTileAddr + 1
 
 	ldx #3					; draw 3 blue hearts
@@ -1584,21 +1603,21 @@
 	lda #mapTileBlueHeart			; draw blue heart
 ;	jsr drawMapTile
 
-	lda #column				; advance 1 column
+	;~ lda #column				; advance 1 column
 ;	jsr drawMapTileAddrAdvance
 
 	dex
 	bne instructionsHeartsLoop
 
-	jsr drawString				; draw "multiply score" in green
-	bw screenAddr + 16 + 6 * chrColumn + 7 * chrRow
-	equs colorGreen, "MULTIPLY SCORE#"
+	;~ jsr drawString				; draw "multiply score" in green
+	;~ bw screenAddr + 16 + 6 * chrColumn + 7 * chrRow
+	;~ equs colorGreen, "MULTIPLY SCORE#"
 
 						; position ready for drawing special and extra letter object tiles
 
-	lda #lo(screenAddr + 8 + 3 * chrColumn + 10 * chrRow)
+	;~ lda #lo(screenAddr + 8 + 3 * chrColumn + 10 * chrRow)
 ;~ sta drawMapTileAddr
-	lda #hi(screenAddr + 8 + 3 * chrColumn + 10 * chrRow)
+	;~ lda #hi(screenAddr + 8 + 3 * chrColumn + 10 * chrRow)
 ;~ sta drawMapTileAddr + 1
 
 	ldx #0					; set index to special/extra object tile table
@@ -1613,7 +1632,7 @@
 
 .instructionsLettersAddrAdjust
 
-	lda #column				; advance 1 column
+	;~ lda #column				; advance 1 column
 ;	jsr drawMapTileAddrAdvance
 
 	inx					; move to next entry in table
@@ -1621,28 +1640,28 @@
 	cpx #instructionsLettersEnd - instructionsLetters
 	bne instructionsLettersLoop		; until done
 
-	jsr drawString				; draw "collect for bonus" in green
-	bw screenAddr + 3 * chrColumn + 11 * chrRow
-	equs colorGreen, "COLLECT FOR BONUS#"
+	;~ jsr drawString				; draw "collect for bonus" in green
+	;~ bw screenAddr + 3 * chrColumn + 11 * chrRow
+	;~ equs colorGreen, "COLLECT FOR BONUS#"
 
-	jsr drawString				; draw "garden prizes" in green
-	bw screenAddr + 5 * chrColumn + 12 * chrRow
-	equs "GARDEN PRIZES#"
+	;~ jsr drawString				; draw "garden prizes" in green
+	;~ bw screenAddr + 5 * chrColumn + 12 * chrRow
+	;~ equs "GARDEN PRIZES#"
 
-	jsr drawString				; draw "return pauses" in magenta
-	bw screenAddr + 5 * chrColumn + 15 * chrRow
-	equs colorMagenta, "RETURN PAUSES#"
+	;~ jsr drawString				; draw "return pauses" in magenta
+	;~ bw screenAddr + 5 * chrColumn + 15 * chrRow
+	;~ equs colorMagenta, "RETURN PAUSES#"
 
-	jsr drawString				; draw "move to unpause" in yellow
-	bw screenAddr + 4 * chrColumn + 16 * chrRow
-	equs colorYellow, "MOVE TO UNPAUSE#"
+	;~ jsr drawString				; draw "move to unpause" in yellow
+	;~ bw screenAddr + 4 * chrColumn + 16 * chrRow
+	;~ equs colorYellow, "MOVE TO UNPAUSE#"
 
-	jsr drawString				; draw "hold esc to quit!" in red
-	bw screenAddr + 3 * chrColumn + 17 * chrRow
-	equs colorRed, "HOLD ESC TO QUIT!#"
+	;~ jsr drawString				; draw "hold esc to quit!" in red
+	;~ bw screenAddr + 3 * chrColumn + 17 * chrRow
+	;~ equs colorRed, "HOLD ESC TO QUIT!#"
 
-	jsr drawString				; draw "> START GAME <" in flashing red/magenta, skull color, flashing red/magenta
-	bw screenAddr + 8 + 4 * chrColumn + 20 * chrRow
+	;~ jsr drawString				; draw "> START GAME <" in flashing red/magenta, skull color, flashing red/magenta
+	;~ bw screenAddr + 8 + 4 * chrColumn + 20 * chrRow
 ;	equs colorSpecial0, chrRight, colorSkull, " START GAME ", colorSpecial0, chrLeft, end
 
 	lda #sfxObject				; play object sound effect
@@ -1787,13 +1806,6 @@
 	lda ladybugDeathEnable			; if ladybug death animation enabled
 	beq ladybugDeathAnimationReturnFalse
 
-; test code skip broken death animation
-
-;	jmp testDeathExit
-
-; test code end
-
-
 	lda pauseLadybug			; if ladybug pause timer >= flash time
 	cmp #256 - ladybugDeathFlashTime
 	bcc ladybugDeathAnimationDrawAngel
@@ -1846,7 +1858,7 @@
 	lda pauseLadybug			; if its time to erase sprites (1 frame before starting the floating angel animation)
 	cmp #256 - ladybugDeathFlashTime - 1
 	bne ladybugDeathAnimationDrawAngelMove
-	
+
 	ldy #spritesTotal - 1			; erase all enemy sprites
 
 .ladybugDeathAnimationDrawAngelEraseSprites
@@ -2724,12 +2736,12 @@
 
 .mainMenuDrawLogoY				; repeat
 
-	clc					; calculate screen address for row
-	lda #lo(4 * chrColumn)
-	adc screenRowLo + 2, y
+	;~ clc					; calculate screen address for row
+	;~ lda #lo(4 * chrColumn)
+	;~ adc screenRowLo + 2, y
 ;~ sta drawMapTileAddr
-	lda #hi(4 * chrColumn)
-	adc screenRowHi + 2, y
+	;~ lda #hi(4 * chrColumn)
+	;~ adc screenRowHi + 2, y
 ;~ sta drawMapTileAddr + 1
 
 	ldx #0					; initialize column counter
@@ -3084,9 +3096,9 @@
 	lda #&ff				; else pause game
 	sta pauseGame
 
-	jsr drawString				; and replace high score name with "  PAUSED  "
-	equw screenAddr + 16 + 5 * chrColumn + 25 * chrRow
-	equs colorMultiplier0, "  PAUSED", chrHeart, " #"
+	;~ jsr drawString				; and replace high score name with "  PAUSED  "
+	;~ equw screenAddr + 16 + 5 * chrColumn + 25 * chrRow
+	;~ equs colorMultiplier0, "  PAUSED", chrHeart, " #"
 
 .checkPauseGameReturnTrue
 
@@ -3151,32 +3163,32 @@
 	ldy #3					; draw congratulations on row 3
 	jsr drawCongratulations
 
-	jsr drawString
-	equw screenAddr + 6 * chrRow + 5 * chrColumn
-	equs colorMagenta, "REGISTER YOUR#"
+	;~ jsr drawString
+	;~ equw screenAddr + 6 * chrRow + 5 * chrColumn
+	;~ equs colorMagenta, "REGISTER YOUR#"
 
-	jsr drawString
-	equw screenAddr + 8 * chrRow + 4 * chrColumn
-	equs colorYellow, "HIGH SCORE NAME#"
+	;~ jsr drawString
+	;~ equw screenAddr + 8 * chrRow + 4 * chrColumn
+	;~ equs colorYellow, "HIGH SCORE NAME#"
 
-	jsr drawString
-	equw screenAddr + 8 + 11 * chrRow + 6 * chrColumn
-	equs colorBlue, "----------#"
+	;~ jsr drawString
+	;~ equw screenAddr + 8 + 11 * chrRow + 6 * chrColumn
+	;~ equs colorBlue, "----------#"
 
-	jsr drawString
-	equw screenAddr + 14 * chrRow + 4 * chrColumn
-	equs colorGreen, "A B C D E F G H#"
+	;~ jsr drawString
+	;~ equw screenAddr + 14 * chrRow + 4 * chrColumn
+	;~ equs colorGreen, "A B C D E F G H#"
 
-	jsr drawString
-	equw screenAddr + 16 * chrRow + 4 * chrColumn
-	equs "I J K L M N O P#"
+	;~ jsr drawString
+	;~ equw screenAddr + 16 * chrRow + 4 * chrColumn
+	;~ equs "I J K L M N O P#"
 
-	jsr drawString
-	equw screenAddr + 18 * chrRow + 4 * chrColumn
-	equs "Q R S T U V W X#"
+	;~ jsr drawString
+	;~ equw screenAddr + 18 * chrRow + 4 * chrColumn
+	;~ equs "Q R S T U V W X#"
 
-	jsr drawString
-	equw screenAddr + 20 * chrRow + 4 * chrColumn
+	;~ jsr drawString
+	;~ equw screenAddr + 20 * chrRow + 4 * chrColumn
 ;	equs "Y Z ", chrHeart, " ! .   ", colorRed, chrLeft, " ", colorSkull, chrDown, end
 
 	ldy #0					; store score into high score table
@@ -3447,14 +3459,14 @@
 
 	clc					; print blue '-'
 	;~ lda screenColumnLo, y
-	adc #lo(screenAddr + 8 + 11 * chrRow + 6 * chrColumn)
+	;~ adc #lo(screenAddr + 8 + 11 * chrRow + 6 * chrColumn)
 ;	sta drawChrAddr
 	;~ lda screenColumnHi, y
-	adc #Hi(screenAddr + 8 + 11 * chrRow + 6 * chrColumn)
+	;~ adc #Hi(screenAddr + 8 + 11 * chrRow + 6 * chrColumn)
 ;	sta drawChrAddr + 1
-	lda #pixelsBlue
+	;~ lda #pixelsBlue
 ;	sta drawChrColor
-	lda #'-'
+	;~ lda #'-'
 ;	jsr drawChr
 
 	lda #sfxObject				; play sound
@@ -3477,15 +3489,15 @@
 
 	clc					; calculate screen position from text cursor position
 	;~ lda screenColumnLo, y
-	adc #lo(screenAddr + 8 + 11 * chrRow + 6 * chrColumn)
+	;~ adc #lo(screenAddr + 8 + 11 * chrRow + 6 * chrColumn)
 ;	sta drawChrAddr
 	;~ lda screenColumnHi, y
-	adc #Hi(screenAddr + 8 + 11 * chrRow + 6 * chrColumn)
+	;~ adc #Hi(screenAddr + 8 + 11 * chrRow + 6 * chrColumn)
 ;	sta drawChrAddr + 1
 
-	lda #pixelsWhite			; draw character in white
+	;~ lda #pixelsWhite			; draw character in white
 ;	sta drawChrColor
-	lda (highScorePtr), y
+	;~ lda (highScorePtr), y
 ;	jsr drawChr
 
 	inc nameRegCursorText			; move text cursor forward 1
@@ -3512,10 +3524,21 @@
 
 	clc
 ;~ lda drawMapTileAddr
-	adc #lo(chrRow - 3 * chrColumn)
+	;~ adc #lo(chrRow - 3 * chrColumn)
 ;~ sta drawMapTileAddr
 ;~ lda drawMapTileAddr + 1
-	adc #hi(chrRow - 3 * chrColumn)
+	;~ adc #hi(chrRow - 3 * chrColumn)
+;~ sta drawMapTileAddr + 1
+
+	;~ lda #extraTileBlank
+;	jsr drawExtraTile
+
+	clc
+;~ lda drawMapTileAddr
+	;~ adc #lo(chrColumn)
+;~ sta drawMapTileAddr
+;~ lda drawMapTileAddr + 1
+	;~ adc #hi(chrColumn)
 ;~ sta drawMapTileAddr + 1
 
 	lda #extraTileBlank
@@ -3523,21 +3546,10 @@
 
 	clc
 ;~ lda drawMapTileAddr
-	adc #lo(chrColumn)
+	;~ adc #lo(chrRow - 3 * chrColumn)
 ;~ sta drawMapTileAddr
 ;~ lda drawMapTileAddr + 1
-	adc #hi(chrColumn)
-;~ sta drawMapTileAddr + 1
-
-	lda #extraTileBlank
-;	jsr drawExtraTile
-
-	clc
-;~ lda drawMapTileAddr
-	adc #lo(chrRow - 3 * chrColumn)
-;~ sta drawMapTileAddr
-;~ lda drawMapTileAddr + 1
-	adc #hi(chrRow - 3 * chrColumn)
+	;~ adc #hi(chrRow - 3 * chrColumn)
 ;~ sta drawMapTileAddr + 1
 
 	lda #extraTileBlank
@@ -3564,10 +3576,10 @@
 
 	clc
 ;~ lda drawMapTileAddr
-	adc #lo(chrRow - 3 * chrColumn)
+	;~ adc #lo(chrRow - 3 * chrColumn)
 ;~ sta drawMapTileAddr
 ;~ lda drawMapTileAddr + 1
-	adc #hi(chrRow - 3 * chrColumn)
+	;~ adc #hi(chrRow - 3 * chrColumn)
 ;~ sta drawMapTileAddr + 1
 
 	lda #registrationVL
@@ -3575,10 +3587,10 @@
 
 	clc
 ;~ lda drawMapTileAddr
-	adc #lo(chrColumn)
+	;~ adc #lo(chrColumn)
 ;~ sta drawMapTileAddr
 ;~ lda drawMapTileAddr + 1
-	adc #hi(chrColumn)
+	;~ adc #hi(chrColumn)
 ;~ sta drawMapTileAddr + 1
 
 	lda #registrationVR
@@ -3586,10 +3598,10 @@
 
 	clc
 ;~ lda drawMapTileAddr
-	adc #lo(chrRow - 3 * chrColumn)
+	;~ adc #lo(chrRow - 3 * chrColumn)
 ;~ sta drawMapTileAddr
 ;~ lda drawMapTileAddr + 1
-	adc #hi(chrRow - 3 * chrColumn)
+	;~ adc #hi(chrRow - 3 * chrColumn)
 ;~ sta drawMapTileAddr + 1
 
 	lda #registrationBL
@@ -3771,20 +3783,17 @@
 
 	jsr addScoreSpecial			; add the special bonus score
 
-	sed					; bcd mode
-
 	clc					; add the shield bonus to shield
-	lda #bonusSpecialShield and 15
+	lda #bonusSpecialShield
 	adc shield
 
-	bcc checkBonusSpecialShieldUpdate	; if shield >= 99
-	lda #&99				; then shield = 99
+	cmp #100				; if shield >= 100
+	bcc checkBonusSpecialShieldUpdate
+	lda #99					; then shield = 99
 
 .checkBonusSpecialShieldUpdate
 
 	sta shield				; update shield value
-
-	cld					; binary mode
 
 	lda #bonusBitsSpecial			; clear the special letters
 	ora bonusBits + 1
@@ -3812,20 +3821,16 @@
 
 	jsr drawBonusScreen			; draw the extra bonus screen
 
-	sed					; bcd mode
-
 	clc					; add bonus lives
-	lda #bonusExtraLives and 15
+	lda #bonusExtraLives
 	adc lives
-
-	bcc checkBonusExtraLives		; if lives >= 99
-	lda #&99				; then lives = 99
+	cmp #100				; if lives >= 100
+	bcc checkBonusExtraLives
+	lda #99					; then lives = 99
 
 .checkBonusExtraLives
 
-	sta lives
-
-	cld					; binary mode
+	sta lives				; update lives value
 
 	lda #bonusBitsExtra			; clear the extra letters
 	ora bonusBits + 0
@@ -4745,7 +4750,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 	lda #0					; then disable the diamond bonus
 	sta bonusDiamondEnable
 
-	jsr drawLowerBonusItem			; and remove it from the lower playfield
+	lda #0					; enable draw of lower bonus item vegetable or diamond
+	sta vblankLowerBonusItem
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; display the object score at the object location
@@ -4946,7 +4952,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 	sta bonusDiamondEnable			; remove the possibility of getting a diamond bonus
 
-	jsr drawLowerBonusItem			; remove diamond from lower playfield
+	lda #0					; enable draw of lower bonus item vegetable or diamond
+	sta vblankLowerBonusItem
 
 	lda #&ff				; enable death animation
 	sta ladybugDeathEnable

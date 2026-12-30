@@ -535,15 +535,16 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	jsr drawLowerInfoShields		; draw the current shields
 
-	jsr drawLowerBonusItem			; draw a fruit or diamond
+	lda #0					; enable draw of lower bonus item vegetable or diamond
+	sta vblankLowerBonusItem
 
 	jsr drawString				; position just to the right of the bonus item
 	bw screenAddr + 6 + 27 * chrRow
 	equb end
 
-	lda centerScoreDraw			; draw 2 digit center score value + 00
+	lda centerScoreDraw			; draw first 2 digits center score value
 	jsr drawDec
-	lda #0
+	lda #0					; draw the last 2 '00' digits
 	jsr drawDec
 
 	jsr drawString				; position for the level
@@ -616,6 +617,9 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawLowerBonusItem
 
+	lda vblankLowerBonusItem
+	bmi drawLowerBonusItemExit
+
 	lda #<(24 * 8 + yscroll + 8 - 1)	; y position a bonus item
 	sta oamSprites + &f0
 	sta oamSprites + &f4
@@ -641,6 +645,11 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	sta oamSprites + &f3
 	lda #<(40 - xscroll)
 	sta oamSprites + &f7
+
+	lda #&ff				; drawn so clear the flag
+	sta vblankLowerBonusItem
+
+.drawLowerBonusItemExit
 
 	rts
 
@@ -1850,22 +1859,22 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawBonusGraphicsList				; screen positions for 16 flowers
 
-	equw screenAddr +  5 * chrRow +  1 * chrColumn
-	equw screenAddr +  4 * chrRow +  3 * chrColumn
-	equw screenAddr +  3 * chrRow +  7 * chrColumn
-	equw screenAddr +  3 * chrRow +  9 * chrColumn
-	equw screenAddr +  3 * chrRow + 12 * chrColumn
-	equw screenAddr +  3 * chrRow + 14 * chrColumn
-	equw screenAddr +  4 * chrRow + 18 * chrColumn
-	equw screenAddr +  5 * chrRow + 20 * chrColumn
-	equw screenAddr + 10 * chrRow +  1 * chrColumn
-	equw screenAddr + 11 * chrRow +  3 * chrColumn
-	equw screenAddr + 12 * chrRow +  7 * chrColumn
-	equw screenAddr + 12 * chrRow +  9 * chrColumn
-	equw screenAddr + 12 * chrRow + 12 * chrColumn
-	equw screenAddr + 12 * chrRow + 14 * chrColumn
-	equw screenAddr + 11 * chrRow + 18 * chrColumn
-	equw screenAddr + 10 * chrRow + 20 * chrColumn
+	;~ equw screenAddr +  5 * chrRow +  1 * chrColumn
+	;~ equw screenAddr +  4 * chrRow +  3 * chrColumn
+	;~ equw screenAddr +  3 * chrRow +  7 * chrColumn
+	;~ equw screenAddr +  3 * chrRow +  9 * chrColumn
+	;~ equw screenAddr +  3 * chrRow + 12 * chrColumn
+	;~ equw screenAddr +  3 * chrRow + 14 * chrColumn
+	;~ equw screenAddr +  4 * chrRow + 18 * chrColumn
+	;~ equw screenAddr +  5 * chrRow + 20 * chrColumn
+	;~ equw screenAddr + 10 * chrRow +  1 * chrColumn
+	;~ equw screenAddr + 11 * chrRow +  3 * chrColumn
+	;~ equw screenAddr + 12 * chrRow +  7 * chrColumn
+	;~ equw screenAddr + 12 * chrRow +  9 * chrColumn
+	;~ equw screenAddr + 12 * chrRow + 12 * chrColumn
+	;~ equw screenAddr + 12 * chrRow + 14 * chrColumn
+	;~ equw screenAddr + 11 * chrRow + 18 * chrColumn
+	;~ equw screenAddr + 10 * chrRow + 20 * chrColumn
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; draw 3 skulls if its a special bonus screen
@@ -2408,10 +2417,10 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	clc					; tile offset 1,0
 ;~ lda drawMapTileAddr
-	adc #lo(chrColumn)
+	;~ adc #lo(chrColumn)
 ;~ sta drawMapTileAddr
 ;~ lda drawMapTileAddr + 1
-	adc #hi(chrColumn)
+	;~ adc #hi(chrColumn)
 ;~ sta drawMapTileAddr + 1
 
 ;todo	lda #mapTileTurnstileU			; draw up tile
@@ -2419,10 +2428,10 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	clc					; tile offset 0,1
 ;~ lda drawMapTileAddr
-	adc #lo(chrRow - 2 * chrColumn)
+	;~ adc #lo(chrRow - 2 * chrColumn)
 ;~ sta drawMapTileAddr
 ;~ lda drawMapTileAddr + 1
-	adc #hi(chrRow - 2 * chrColumn)
+	;~ adc #hi(chrRow - 2 * chrColumn)
 ;~ sta drawMapTileAddr + 1
 
 	lda #mapTileBlank			; draw blank tile
@@ -2436,10 +2445,10 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	clc					; tile offset 1,2
 ;~ lda drawMapTileAddr
-	adc #lo(chrRow - 2 * chrColumn)
+	;~ adc #lo(chrRow - 2 * chrColumn)
 ;~ sta drawMapTileAddr
 ;~ lda drawMapTileAddr + 1
-	adc #hi(chrRow - 2 * chrColumn)
+	;~ adc #hi(chrRow - 2 * chrColumn)
 ;~ sta drawMapTileAddr + 1
 
 ;todo	lda #mapTileTurnstileD			; draw down tile
@@ -2451,10 +2460,10 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	clc					; tile offset 1,0
 ;~ lda drawMapTileAddr
-	adc #lo(chrColumn)
+	;~ adc #lo(chrColumn)
 ;~ sta drawMapTileAddr
 ;~ lda drawMapTileAddr + 1
-	adc #hi(chrColumn)
+	;~ adc #hi(chrColumn)
 ;~ sta drawMapTileAddr + 1
 
 	lda #mapTileBlank			; draw blank
@@ -2462,10 +2471,10 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	clc					; tile offset 0,1
 ;~ lda drawMapTileAddr
-	adc #lo(chrRow - 2 * chrColumn)
+	;~ adc #lo(chrRow - 2 * chrColumn)
 ;~ sta drawMapTileAddr
 ;~ lda drawMapTileAddr + 1
-	adc #hi(chrRow - 2 * chrColumn)
+	;~ adc #hi(chrRow - 2 * chrColumn)
 ;~ sta drawMapTileAddr + 1
 
 ;todo	lda #mapTileTurnstileL			; draw left tile
@@ -2479,10 +2488,10 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	clc					; tile offset 1,2
 ;~ lda drawMapTileAddr
-	adc #lo(chrRow - 2 * chrColumn)
+	;~ adc #lo(chrRow - 2 * chrColumn)
 ;~ sta drawMapTileAddr
 ;~ lda drawMapTileAddr + 1
-	adc #hi(chrRow - 2 * chrColumn)
+	;~ adc #hi(chrRow - 2 * chrColumn)
 ;~ sta drawMapTileAddr + 1
 
 	lda #mapTileBlank			; draw blank tile

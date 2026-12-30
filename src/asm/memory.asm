@@ -23,6 +23,7 @@
 .vblankObjectPalette	equb &ff		; object palette update flag
 .vblankObjectAddr	equb &ff, &ff		; object screen address
 .vblankUpperInfo	equb &ff		; upper info update flag
+.vblankLowerBonusItem	equb &ff		; lower info bonus item
 .vblankDrawScore	equb &ff		; play score flag
 .level			equb 1			; game level initialize here for main menu first run
 .centerScore		equb 0, 1		; center score 100 * 10

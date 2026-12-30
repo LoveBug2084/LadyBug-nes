@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LadyBug Maze Viewer</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+body {
+    background: #222;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+h2 {
+    font-size: 20px;
+    margin: 4px 0 8px;
+    flex: 0 0 auto;
+}
+
+#fileInput {
+    max-width: 100%;
+    flex: 0 0 auto;
+}
+
+#info {
+    margin: 8px 0;
+    color: #ccc;
+    flex: 0 0 auto;
+}
+
+canvas {
+    display: block;
+    margin: 0 auto;
+    border: 1px solid white;
+    image-rendering: pixelated;
+    width: min(calc(100vw - 16px), calc(100vh - 115px));
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100vh - 115px);
+    flex: 0 1 auto;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    margin: 10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>LadyBug Maze Viewer</h2>
+
+<input type="file" id="fileInput" accept=".bin">
+
+<div id="info">Select a 441-byte map file.</div>
+
+<canvas id="maze" width="630" height="630"></canvas>
+
+<script>
+
+const SIZE = 21;
+const CELL = 30;
+
+// Diameter of the blue circle (value 1) as a fraction of the cell size.
+// 0.25 = the circle's diameter is 25% of the cell width.
+const CIRCLE_SIZE = 0.25;
+
+// Diameter of the green circle (values 220 / 221) as a fraction of the
+// cell size. 0.40 = the circle's diameter is 40% of the cell width.
+const GREEN_CIRCLE_SIZE = 0.40;
+
+const canvas = document.getElementById("maze");
+const ctx = canvas.getContext("2d");
+
+const fileInput = document.getElementById("fileInput");
+const info = document.getElementById("info");
+
+// Holds the currently loaded 441-byte map so the mousemove handler can
+// read the byte under the cursor. Null until a valid file is loaded.
+let currentData = null;
+
+function getColour(value) {
+
+    if (value === 0) return "#000000";
+    if (value === 1) return "#000000"; // black cell; blue circle drawn on top
+
+    // 220 and 221 are displayed as magenta instead of green.
+    if (value === 220 || value === 221) return "#FF00FF";
+
+    if (value >= 192) return "#00CC00";
+    if (value >= 128) return "#FF00FF";
+
+    return "#777777"; // Temporary colour for 2–127
+}
+
+function displayMaze(data) {
+
+    if (data.length !== SIZE * SIZE) {
+        currentData = null;
+        info.textContent =
+            "ERROR: File must contain exactly 441 bytes. Found " +
+            data.length + " bytes.";
+        return;
+    }
+
+    currentData = data;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let row = 0; row < SIZE; row++) {
+
+        for (let col = 0; col < SIZE; col++) {
+
+            const offset = row * SIZE + col;
+            const value = data[offset];
+
+            ctx.fillStyle = getColour(value);
+
+            ctx.fillRect(
+                col * CELL,
+                row * CELL,
+                CELL,
+                CELL
+            );
+
+            ctx.strokeStyle = "#444";
+            ctx.lineWidth = 1;
+
+            ctx.strokeRect(
+                col * CELL,
+                row * CELL,
+                CELL,
+                CELL
+            );
+
+            // Value 1: draw a small filled blue circle in the centre
+            // of the otherwise black cell.
+            if (value === 1) {
+
+                const centreX = col * CELL + CELL / 2;
+                const centreY = row * CELL + CELL / 2;
+                const radius = (CELL * CIRCLE_SIZE) / 2;
+
+                ctx.beginPath();
+                ctx.arc(centreX, centreY, radius, 0, Math.PI * 2);
+                ctx.fillStyle = "#0080FF";
+                ctx.fill();
+            }
+
+            // Values 220 / 221: draw a filled green circle in the centre
+            // of the magenta cell (40% of the cell width). Uses the same
+            // green as the walls.
+            if (value === 220 || value === 221) {
+
+                const centreX = col * CELL + CELL / 2;
+                const centreY = row * CELL + CELL / 2;
+                const radius = (CELL * GREEN_CIRCLE_SIZE) / 2;
+
+                ctx.beginPath();
+                ctx.arc(centreX, centreY, radius, 0, Math.PI * 2);
+                ctx.fillStyle = "#00CC00";
+                ctx.fill();
+            }
+        }
+    }
+
+    info.textContent = "Map successfully loaded (441 bytes).";
+}
+
+fileInput.addEventListener("change", function(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+
+        const data = new Uint8Array(e.target.result);
+
+        displayMaze(data);
+    };
+
+    reader.readAsArrayBuffer(file);
+
+});
+
+// Display cell information when moving the mouse.
+
+canvas.addEventListener("mousemove", function(event) {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const col = Math.floor(
+        (event.clientX - rect.left) / rect.width * SIZE
+    );
+
+    const row = Math.floor(
+        (event.clientY - rect.top) / rect.height * SIZE
+    );
+
+    if (row < 0 || row >= SIZE ||
+        col < 0 || col >= SIZE) return;
+
+    const offset = row * SIZE + col;
+
+    // Show the raw byte and the byte masked with 0x3F, each as a
+    // 2-digit uppercase hex value.
+    let hexText = "--";
+    let maskedHexText = "--";
+
+    if (currentData !== null) {
+
+        const value = currentData[offset];
+
+        hexText = value
+            .toString(16)
+            .toUpperCase()
+            .padStart(2, "0");
+
+        maskedHexText = (value & 0x3F)
+            .toString(16)
+            .toUpperCase()
+            .padStart(2, "0");
+    }
+
+    info.textContent =
+        "Offset: " + offset +
+        " | Row: " + row +
+        " | Column: " + col +
+        " | Hex: " + hexText +
+        " | Masked: " + maskedHexText;
+
+});
+
+</script>
+
+</body>
+</html>

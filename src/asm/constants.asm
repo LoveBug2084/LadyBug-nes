@@ -195,8 +195,11 @@
 
 	mapTileTurnstileCV	= 28		; turnstile center vertical
 	mapTileTurnstileCH	= 29		; turnstile center horizontal
-	mapTileTurnstileV	= 30		; turnstile vertical
-	mapTileTurnstileH	= 31		; turnstile horizontal
+	mapTileTurnstileD	= 30		; turnstile down
+	mapTileTurnstileU	= 31		; turnstile up
+	mapTileTurnstileR	= 32		; turnstile right
+	mapTileTurnstileL	= 33		; turnstile left
+
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; main text and special characters
@@ -204,13 +207,13 @@
 
 	chrSpace		= 0		; space
 
-	chr0			= 32		; digits
-	chrA			= 42		; letters
+	chr0			= 34		; digits
+	chrA			= 44		; letters
 
-	chrCopyright		= &44		; copyright
-	chrPoint		= &45		; .
-	chrPling		= &46		; !
-	chrHeart		= &47		; heart
+	chrCopyright		= &46		; copyright
+	chrPoint		= &47		; .
+	chrPling		= &48		; !
+	chrHeart		= &49		; heart
 
 	end			= &ff		; string terminator
 
@@ -324,6 +327,8 @@
 ; heart and letters with fixed color (used on level intro screen)
 ;-------------------------------------------------------------------------------------------------------------------------------
 
+; todo - old code need to thinkl about this later
+
 	mapTileBlueHeart= objectTileIndex + 12	; blue heart
 	mapTileYellowE	= objectTileIndex + 13	; yellow E
 	mapTileYellowX	= objectTileIndex + 14	; yellow X
@@ -340,6 +345,8 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; extra tiles codes
 ;-------------------------------------------------------------------------------------------------------------------------------
+
+; todo - old code need to thinkl about this later
 
 	extraTileDigits		= 0		; digits 0-9 use for score and highscore in lower info panel
 	extraTileBlank		= 10		; blank tile (used for leading zero blanking and ladybug logo)
@@ -376,6 +383,8 @@
 ; name registration cursor box tile codes
 ;-------------------------------------------------------------------------------------------------------------------------------
 
+; todo - old code need to thinkl about this later
+
 	registrationTL		= 90		; top left
 	registrationTR		= 91		; top right
 	registrationBL		= 92		; bottom left
@@ -390,6 +399,8 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; sprite base codes
 ;-------------------------------------------------------------------------------------------------------------------------------
+
+; todo - old code need to thinkl about this later
 
 	spriteVegetables	= 0		; vegetables 0-17
 	spriteDiamond		= 18		; diamond 18
@@ -410,56 +421,6 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; tile/sprite sizes and bytes
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	mapTileWidth		= 6
-	mapTileHeight		= 8
-	mapTileBytes		= mapTileHeight * mapTileWidth / 2
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	diamondTileWidth	= 8
-	diamondTileHeight	= 6
-	diamondTileBytes	= diamondTileHeight * diamondTileWidth / 2
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	spriteTileWidth		= 10
-	spriteTileHeight	= 14
-	spriteTileBytes		= spriteTileHeight * spriteTileWidth / 2
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	objectTileWidth		= 8
-	objectTileHeight	= 8
-	objectTileBytes		= objectTileHeight * objectTileWidth / 2
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	sprite10x10Width	= 10
-	sprite10x10Height	= 10
-	sprite10x10Bytes	= sprite10x10Height * sprite10x10Width / 2
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-	miniFontWidth		= 4
-	miniFontHeight		= 8
-	miniFontBytes		= miniFontHeight * miniFontWidth / 2
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
 ; image base (index) for ladybug, enemies, angel, fruit
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -472,13 +433,8 @@
 ; screen constants
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	screenWidth		= 69		; screen is 69 bytes wide (138 pixels)
-	screenHeight		= 26		; screen is 26 rows of 8 lines high (208 raster lines)
-
 	screenAddr		= &2000		; screen name table address
-
-						; screen attribute table address
-	attributeAddr		= screenAddr + &3c0
+	attributeAddr		= &23c0		; screen attribute table address
 	paletteAddr		= &3f00		; palette address
 
 	spriteMin		= 8 * 1		; sprite minimum xy value to keep floating angel within playfield
@@ -490,8 +446,8 @@
 ; screen character sizes
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	column			= 8		; 8 bytes to next column
-	chrColumn		= 3 * column	; 24 bytes to next chr column
+;	column			= 8		; 8 bytes to next column
+;	chrColumn		= 3 * column	; 24 bytes to next chr column
 	chrRow			= 32		; 32 bytes to next chr row
 
 
