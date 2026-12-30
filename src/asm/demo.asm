@@ -25,31 +25,85 @@
 
 	equb 2, 94, 46, 50			; tileMap 2 tile offset from top left corner of 5x5 square for up, down, left, right
 
+;~ .demoDirAvoidX
+
+	;~ equb 0, 0, -demoCollisionRange, demoCollisionRange
+
+;~ .demoDirAvoidY
+
+	;~ equb -demoCollisionRange, demoCollisionRange, 0, 0
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .demo
 
 	lda demoMode				; if demo mode is enabled
-	bne demoCheckEnemy
+	;~ bne demoAvoidEnemy
+	bne demoCheckGrid
 
 	rts
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.demoCheckEnemy
+;~ .demoAvoidEnemy
 
-	inc demoEnemyIndex			; select next enemy
-	lda demoEnemyIndex
-	and #3
-	tax
+	;~ lda #&ff				; set avoid direction as invalid
+	;~ sta demoDirAvoid
 
-	lda spritesDir + 1, x			; if the enemy is blanked or not moving then skip it
-	and #spriteBlanking + moveStop
-	bne demoCheckGrid
+	;~ inc demoEnemyIndex			; select next enemy
+	;~ lda demoEnemyIndex
+	;~ and #3
+	;~ tax
 
+	;~ lda spritesDir + 1, x			; if the enemy is blanked or not moving then skip it
+	;~ and #spriteBlanking + moveStop
+	;~ bne demoCheckGrid
 
+	;~ ldy demoDir				; get current demo direction
 
+	;~ lda demoDirAvoidX, y
+	;~ clc
+	;~ adc spritesX + 0, x			; calculate abs(ladybugX + demoDirAvoidX(y) - enemyX)
+	;~ sec
+	;~ sbc spritesX + 1
+	;~ bcs demoAvoidEnemyX
+	;~ eor #&ff
+	;~ adc #1					; (carry is clear here so no need for clc)
 
+;~ .demoAvoidEnemyX
+
+	;~ sta moveSpritesDistanceX		; save x distance
+
+	;~ lda demoDirAvoidY, y
+	;~ clc
+	;~ adc spritesY + 0, x			; calculate abs(ladybugY + demoDirAvoidY(y) - enemyY)
+	;~ sec
+	;~ sbc spritesY + 1
+	;~ bcs demoAvoidEnemyY
+	;~ eor #&ff
+	;~ adc #1					; (carry is clear here so no need for clc)
+
+;~ .demoAvoidEnemyY
+
+	;~ sta moveSpritesDistanceY		; save Y distance
+
+	;~ clc
+	;~ adc moveSpritesDistanceX		; add X and Y distance
+	;~ cmp #demoCollisionRange			; if combined distance is less than demoCollisionRange
+	;~ bcs demoCheckGrid
+
+	;~ lda demoDir				; save current direction to avoid
+	;~ sta demoDirAvoid
+
+	;~ sec					; set demoMapAddr to tileMapAddr - 24 to be able to search a 5x5 square for tiles
+	;~ lda tileMapAddr + 0
+	;~ sbc #24
+	;~ sta demoMapAddr + 0
+	;~ lda tileMapAddr + 1
+	;~ sbc #0
+	;~ sta demoMapAddr + 1
+
+	;~ jmp demoRandomDirSkull			; and go choose a random direction
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
@@ -59,8 +113,8 @@
 	ora ladybugUpdateGridY
 	bne demoSetDir
 
-	sec					; ladybug is on grid so
-	lda tileMapAddr + 0			; set demoMapAddr to tileMapAddr - 24 to be able to search a 5x5 square for tiles
+	sec					; set demoMapAddr to tileMapAddr - 24 to be able to search a 5x5 square for tiles
+	lda tileMapAddr + 0
 	sbc #24
 	sta demoMapAddr + 0
 	lda tileMapAddr + 1
@@ -162,7 +216,7 @@
 	lda spritesY + 0
 	cmp #centerBoxY
 	bne demoRandomDirLoop
-	
+
 	ldx #moveUp
 	stx demoDir
 	beq demoCheckSkull			; beq used as branch always
@@ -188,11 +242,16 @@
 	jsr random				; pick a random direction
 	and #%11
 
+	;~ cmp demoDirAvoid			; if its the direction to avoid
+	;~ beq demoRandomDirSkullAll		; then pick a random direction including the 180
+
 	eor #1					; if its not 180 from the current direction
 	cmp demoDir
 	bne demoRandomDirSkullCheck		; then check its not a solid wall and use it
 
-	jsr random				; otherwise pick another random direction including the 180
+.demoRandomDirSkullAll
+
+	jsr random				; otherwise pick another random all directions including the 180
 	and #%11
 
 .demoRandomDirSkullCheck
@@ -225,7 +284,7 @@
 	lda (demoMapAddr), y			; check for skull tile and return with result
 	cmp #mapTileSkull
 
-	rts					
+	rts
 
 
 
@@ -259,7 +318,7 @@
 .demoCheckTileEdibleTrue			; its neither a blank or a skull so it must be a dot/heart/letter so exit with true
 
 	sec
-	rts					
+	rts
 
 .demoCheckTileEdibleFalse
 

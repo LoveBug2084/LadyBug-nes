@@ -62,8 +62,8 @@
 .highScore		skip 3			; highest score last digit always 0 and not stored
 .lives			skip 1			; number of lives
 
-.demoDir		equb 0			; contains chosen direction 0-3
-
+.demoDir		skip 1			; contains chosen direction 0-3
+;~ .demoDirAvoid		skip 1			; contains &ff or direction to avoid 0-3
 .vsyncCounter		skip 1			; 50Hz vsync counter (increments every vsync)
 .pauseCounter		skip 1			; 25Hz pause counter (decrements every 2 vsyncs)
 .idleCounter		skip 1			; 6.25Hz idle counter (decrements every 8 vsyncs)

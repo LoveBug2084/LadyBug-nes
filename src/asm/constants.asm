@@ -50,7 +50,8 @@
 
 	spritesAnimationTime	= frame * 0.16	; 0.16 seconds time betweeen sprite animation frames
 
-	demoCollionAvoid	= 16		; during demo if the distance between ladybug and an enemy is this close then change direction to avoid
+;	demoCollisionRange	= 16		; during demo if the distance between ladybug and an enemy is this close then change direction to avoid
+;	demoCollisionRange	= 24		; during demo if the distance between ladybug and an enemy is this close then change direction to avoid
 	aiCollisionRange	= 6		; if enemy is this close to ladybug then this is a collision and ladybug must die
 	aiRandomRange		= 12		; if enemy is this close to ladybug then choose a random direction instead of the target direction
 						; this prevents an enemy sticking to ladybugs tail like a magnet
