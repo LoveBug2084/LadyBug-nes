@@ -82,9 +82,9 @@
 
 	bonusTime		= pause * 7.00	; 7.00 seconds special/extra/diamond bonus screen time
 
-	objectModeBlueTime	= pause * 5.83	; 7.00 second blue objects
-	objectModeRedTime	= pause * 0.50	; 0.60 second red objects
-	objectModeYellowTime	= pause * 2.08	; 2.50 second yellow objects
+	objectModeBlueTime	= pause * 7.00	; 7.00 second blue objects
+	objectModeRedTime	= pause * 0.60	; 0.60 second red objects
+	objectModeYellowTime	= pause * 2.50	; 2.50 second yellow objects
 
 	objectModeBlue		= 0		; object modes
 	objectModeRed		= 1

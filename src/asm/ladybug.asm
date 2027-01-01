@@ -233,8 +233,8 @@
 
 ; test code - enable demo mode for testing
 
-	;~ lda #&ff
-	;~ sta demoMode
+	lda #&ff
+	sta demoMode
 
 ; test code end
 
@@ -359,7 +359,7 @@
 	bcs gameLevelContinue			; continue current level if ladbug death animation has just completed
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; if game is paused (return was pressed) then skip enemy timer, enemy release, enemy/ladybug pause timers
+; if game is paused (start was pressed) then skip enemy timer, enemy release, enemy/ladybug pause timers
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .gameLoopCheckPause
@@ -375,6 +375,8 @@
 
 	jsr objectTimerUpdate			; update object timer, object mode and palette
 
+	jsr enemyTimerUpdate			; update the enemy timer
+
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .gameLoopContinue
@@ -383,37 +385,21 @@
 
 	jsr drawBonusItemCenter			; draw the vegetable/diamond in the center bug box (if enabled)
 
-	jsr enemyTimerUpdate			; update the enemy timer
-
 	jsr animationFrameUpdate		; update the sprite animation frame number
 
 	ldx spritesImgFrame			; send the animation frame number to the chr bank select
 	jsr selectBank
-
-;	jsr spritesUpdate			; copy sprite data to oam memory
-
-;~ jsr bonusColorUpdate			; update the bonus letters and object points palette colors
-
-;~ jsr checkPauseGame			; if game is paused then skip sprite movement and timer stuff
-;~ bcs gameLoopWaitIntLower
-
-;~ jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
-
-;~ jsr drawObjectScore			; draw object score (if enabled)
-
-;~ jsr drawScore				; draw a single score digit, move to next score digit ready for next time around
-
-;~ jsr joystick				; read keyboard input and joystick (if enabled)
-
-;~ jsr checkEsc				; if we need to quit the game (esc held)
-;~ bcc gameLoopCheckPause
-;~ jmp gameIntroScreen			; then jump back to the game intro screen
 
 	jsr readJoypad				; get joypad input
 
 	jsr enemyRelease			; release an enemy (if enabled)
 
 	jsr pauseTimersUpdate			; update ladybug and enemy pause timers (also handles erasure of object score and bonus item score)
+
+	jsr checkQuit				; if we need to quit the game (select held)
+	bcc gameLoopRender
+
+	jmp gameIntroScreen			; then jump back to the game intro screen
 
 ;*******************************************************************************************************************************
 ;
@@ -1001,9 +987,8 @@
 ; todo - this could be an issue if ladybug wants to erase an object on the same frame
 
 	lda screenTileAddr + 0			; setup screen address for erase object
-	sta vblankObjectAddr + 0
-	lda screenTileAddr + 1
-	sta vblankObjectAddr + 1
+	ldy screenTileAddr + 1
+	jsr eraseObjectPush			; push screen address on stack for later object erase
 
 	lda #sfxSkull				; play skull sound
 	jsr playSound
@@ -1742,8 +1727,6 @@
 
 	jsr skullColorUpdate			; update the skull palette color
 
-	jsr bonusColorUpdate			; update the bonus letters palette colors (also used for lower diamond)
-
 	jsr drawScore				; draw score (1 digit per loop)
 
 	jsr random				; call random so that when game is started objects are randomized
@@ -2256,8 +2239,6 @@
 	jsr animationFrameUpdate		; update the animtion frame number
 
 	jsr skullColorUpdate			; update the skull palette color
-
-	jsr bonusColorUpdate			; update the bonus letters palette colors
 
 	jsr drawScore				; draw score (1 digit per loop)
 
@@ -3271,8 +3252,6 @@
 	jsr enemyTimerUpdate			; update the enemy timer and draw tile when needed
 
 	jsr skullColorUpdate			; update the skull palette color
-
-	jsr bonusColorUpdate			; update the bonus letters palette colors
 
 	jsr readJoypad				; read the joypad
 
@@ -4403,70 +4382,6 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; bonusColorUpdate				update the special/extra/multiplier color palette
-;-------------------------------------------------------------------------------------------------------------------------------
-; entry parameters	none
-;-------------------------------------------------------------------------------------------------------------------------------
-; exit			A			destroyed
-;			X			destroyed
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.bonusColorUpdate
-
-	lda vsyncCounter			; if vsyncCounter & 0x08 == 0 then use color set 0 else use color set 1
-	and #%00001000
-	bne bonusColorUpdateSet1
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; color set 0 = red/magenta, yellow/green, blue/blue
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.bonusColorUpdateSet0
-
-;	lda #palSpecial0 + palRed		; set special colors to red/magenta
-;	sta ulaPalette
-;	lda #palSpecial1 + palMagenta
-;	sta ulaPalette
-
-;	lda #palExtra0 + palYellow		; set extra colors to yellow/green
-;	sta ulaPalette
-;	lda #palExtra1 + palGreen
-;	sta ulaPalette
-
-;	lda #palMultiplier0 + palblue		; set multiplier colors to blue/blue
-;	sta ulaPalette
-;	lda #palMultiplier1 + palBlue
-;	sta ulaPalette
-
-	rts					; return
-
-;-------------------------------------------------------------------------------------------------------------------------------
-; color set 1 = magenta/red, green/yellow, blue/blue
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.bonusColorUpdateSet1
-
-;	lda #palSpecial0 + palMagenta		; set special colors to magenta/red
-;	sta ulaPalette
-;	lda #palSpecial1 + palRed
-;	sta ulaPalette
-
-;	lda #palExtra0 + palGreen		; set extra colors to green/yellow
-;	sta ulaPalette
-;	lda #palExtra1 + palYellow
-;	sta ulaPalette
-
-;	lda #palMultiplier0 + palBlue		; set multiplier colors to blue/blue
-;	sta ulaPalette
-;	lda #palMultiplier1 + palblue
-;	sta ulaPalette
-
-	rts					; return
-
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
 ; clearTileMap					fill tileMap with blank tile (23 * 23 tiles = &211 bytes)
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
@@ -4498,27 +4413,52 @@ animateLadybugInstructions	= 6		; instructions animation index
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; eraseObject					if required remove object from the screen
+; eraseObjectPush				push address of object on stack
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.eraseObjectPush
+
+	pha					; save low byte of object address
+	tya					; save high byte of object address
+	
+	ldy eraseObjectStackPtr			; get stack pointer
+	
+	sta eraseObjectStack + 1, y		; store address on stack
+	pla
+	sta eraseObjectStack + 0, y
+	
+	iny					; stack pointer += 2
+	iny
+	sty eraseObjectStackPtr
+
+	rts					; return
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; eraseObject					if there is an object address on the stack then pull it and remove it from screen
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .eraseObject
 
-	lda vblankObjectAddr + 1			; if required
-	bmi eraseObjectExit
+	ldy eraseObjectStackPtr			; if stackpoint = 0 then exit (nothing on stack)
+	beq eraseObjectExit
 
-	sta ppuAddr				; set screen address for object location
-	lda vblankObjectAddr + 0
+	dey					; stack pointer -= 2
+	dey
+	sty eraseObjectStackPtr
+
+	lda eraseObjectStack + 1, y		; set ppu address to screen address of object on stack
+	sta ppuAddr
+	lda eraseObjectStack + 0, y
 	sta ppuAddr
 
 	lda #mapTileBlank			; replace tile with blank
 	sta ppuData
 
-	lda #&ff				; clear flag
-	sta vblankObjectAddr + 1
-
 .eraseObjectExit
 
-	rts
+	rts					; return
 
 
 
@@ -4544,7 +4484,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 .checkForObject
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; check if vegetable/diamond is active and that ladybug is in the center box
+; check if vegetable/diamond is active and if ladybug is in the center box
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	lda bonusItemActive			; if bonus item is active
@@ -4647,9 +4587,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 ; todo - this could be an issue if ladybug wants to erase an object on the same frame
 
 	lda screenTileAddr + 0			; setup screen address for erase object
-	sta vblankObjectAddr + 0
-	lda screenTileAddr + 1
-	sta vblankObjectAddr + 1
+	ldy screenTileAddr + 1
+	jsr eraseObjectPush			; push screen address on stack for later object erase
 
 	dec levelEdibles			; dec edibles
 
@@ -4676,9 +4615,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 ; todo - this could be an issue if ladybug wants to erase an object on the same frame
 
 	lda screenTileAddr + 0			; setup screen address for erase object
-	sta vblankObjectAddr + 0
-	lda screenTileAddr + 1
-	sta vblankObjectAddr + 1
+	ldy screenTileAddr + 1
+	jsr eraseObjectPush			; push screen address on stack for later object erase
 
 	jmp ladybugKill				; kill ladybug and exit
 
@@ -4694,9 +4632,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 ; todo - this could be an issue if ladybug wants to erase an object on the same frame
 
 	lda screenTileAddr + 0			; setup screen address for erase object
-	sta vblankObjectAddr + 0
-	lda screenTileAddr + 1
-	sta vblankObjectAddr + 1
+	ldy screenTileAddr + 1
+	jsr eraseObjectPush			; push screen address on stack for later object erase
 
 	dec levelEdibles			; dec edibles
 
@@ -4786,9 +4723,8 @@ animateLadybugInstructions	= 6		; instructions animation index
 ; todo - this could be an issue if ladybug wants to erase an object on the same frame
 
 	lda screenTileAddr + 0			; setup screen address for erase object
-	sta vblankObjectAddr + 0
-	lda screenTileAddr + 1
-	sta vblankObjectAddr + 1
+	ldy screenTileAddr + 1
+	jsr eraseObjectPush			; push screen address on stack for later object erase
 
 	dec levelEdibles			; dec edibles
 

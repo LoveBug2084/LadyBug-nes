@@ -21,7 +21,6 @@
 .warmBoot		equw magicNumber	; flag for detecting cold or warm boot
 .vblankDrawTimer	equb &ff		; enemy timer draw flag when timer needs an update
 .vblankObjectPalette	equb &ff		; object palette update flag
-.vblankObjectAddr	equb &ff, &ff		; object screen address
 .vblankUpperInfo	equb &ff		; upper info update flag
 .vblankDrawScore	equb &ff		; play score flag
 .vblankLowerBonusItem	equb &ff		; lower info bonus item
@@ -48,6 +47,8 @@
 .score			equb 0,0,0		; player score last digit always 0 and not stored (initialize to 0 here for reset)
 
 .randomSeed		equw 0			; random number generator seed = 0 at start (cold boot)
+
+.eraseObjectStackPtr	equb 0			; pointer into the erase object screen address stack
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; end of initialized variables
@@ -268,6 +269,16 @@ soundChannels		= 6			; number of concurrent sound effects during game play
 
 .highScoreTableEnd
 	skip 0					; show this address in listing
+
+
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; eraseObjectStack				8 word storage for screen addresses of objects to be erased
+;-------------------------------------------------------------------------------------------------------------------------------
+
+.eraseObjectStack
+
+	skip 8 * 2				; space for up to 8 object addresses
 
 
 

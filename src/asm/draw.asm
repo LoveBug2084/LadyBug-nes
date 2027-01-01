@@ -2353,31 +2353,6 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	rts					; return
 
-;-------------------------------------------------------------------------------------------------------------------------------
-; pixel mask values for chr colors
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.drawTextChrColor
-
-; todo - to be removed
-
-	equb pixelsBlack			; black
-	equb pixelsRed				; red
-	equb pixelsGreen			; green
-	equb pixelsYellow			; yellow
-	equb pixelsBlue				; blue
-	equb pixelsMagenta			; magenta
-	equb pixelsCyan				; cyan
-	equb pixelsWhite			; white
-	equb pixelsMultiplier0			; multiplier0
-	equb pixelsMultiplier1			; multiplier1
-	equb pixelsSpecial0			; special0
-	equb pixelsSpecial1			; special1
-	equb pixelsExtra0			; extra0
-	equb pixelsExtra1			; extra1
-	equb pixelsSkull			; skull
-	equb pixelsObject			; object
-
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
