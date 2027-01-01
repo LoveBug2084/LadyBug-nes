@@ -4006,6 +4006,12 @@
 
 .enemySpawnType
 
+	jsr random				; choose a random sprite palette (palettes are identical levels 1-8 and differing >= 9)
+	and #1
+	clc
+	adc #1
+	sta spritesAttr, x
+
 	lda level				; if level >= 9
 	cmp #9
 	bcc enemySpawnLevelImage
@@ -4039,13 +4045,6 @@
 	bne enemySpawnCheckImage
 
 	ldx enemySpawnSaveX			; get enemy number
-
-	jsr random				; choose a random sprite palette
-	and #1
-	clc
-	adc #1
-	sta spritesAttr, x
-
 	bne enemySpawnImage			; and setup enemy image and position (bne used as branch always as enemy number > 0)
 
 ;-------------------------------------------------------------------------------------------------------------------------------

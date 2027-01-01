@@ -2900,30 +2900,30 @@ End macro bw
      D064   CA         DEX
      D065   D0 F7      BNE &D05E
 .enemySpawnType
-     D067   A5 07      LDA &07
-     D069   C9 09      CMP #&09
-     D06B   90 27      BCC &D094
-     D06D   A9 FF      LDA #&FF
-     D06F   95 75      STA &75,X
-     D071   86 52      STX &52
+     D067   20 AA C4   JSR &C4AA
+     D06A   29 01      AND #&01
+     D06C   18         CLC
+     D06D   69 01      ADC #&01
+     D06F   95 7A      STA &7A,X
+     D071   A5 07      LDA &07
+     D073   C9 09      CMP #&09
+     D075   90 1D      BCC &D094
+     D077   A9 FF      LDA #&FF
+     D079   95 75      STA &75,X
+     D07B   86 52      STX &52
 .enemySpawnRandom
-     D073   20 AA C4   JSR &C4AA
-     D076   29 07      AND #&07
-     D078   A8         TAY
-     D079   C8         INY
-     D07A   B9 77 D7   LDA &D777,Y
-     D07D   A2 04      LDX #&04
+     D07D   20 AA C4   JSR &C4AA
+     D080   29 07      AND #&07
+     D082   A8         TAY
+     D083   C8         INY
+     D084   B9 77 D7   LDA &D777,Y
+     D087   A2 04      LDX #&04
 .enemySpawnCheckImage
-     D07F   D5 75      CMP &75,X
-     D081   F0 F0      BEQ &D073
-     D083   CA         DEX
-     D084   D0 F9      BNE &D07F
-     D086   A6 52      LDX &52
-     D088   20 AA C4   JSR &C4AA
-     D08B   29 01      AND #&01
-     D08D   18         CLC
-     D08E   69 01      ADC #&01
-     D090   95 7A      STA &7A,X
+     D089   D5 75      CMP &75,X
+     D08B   F0 F0      BEQ &D07D
+     D08D   CA         DEX
+     D08E   D0 F9      BNE &D089
+     D090   A6 52      LDX &52
      D092   D0 04      BNE &D098
 .enemySpawnLevelImage
      D094   A8         TAY

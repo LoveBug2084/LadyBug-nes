@@ -305,8 +305,8 @@ $D04F#enemySpawn#
 $D051#enemySpawnCheckEmpty#
 $D05E#enemySpawnCheckAvailable#
 $D067#enemySpawnType#
-$D073#enemySpawnRandom#
-$D07F#enemySpawnCheckImage#
+$D07D#enemySpawnRandom#
+$D089#enemySpawnCheckImage#
 $D094#enemySpawnLevelImage#
 $D098#enemySpawnImage#
 $D0AA#enemySpawnExit#
