@@ -415,21 +415,21 @@
 
 	jsr drawLowerBonusItem			; update the lower item diamond or vegetable (if required)
 
-	jsr eraseObject				; remove object from screen
+	jsr eraseObject				; if theres an object address on the stack then pop it and remove object from screen
 
 	jsr objectPalette			; update the object palette color
 
 	jsr skullColorUpdate			; update the skull palette color
 
-	jsr drawTimerTile			; change enemy timer tile color
+	jsr drawTimerTile			; change enemy timer tile color (if required)
 
-	jsr drawScore				; update player score
+	jsr drawScore				; update player score (if required)
 
 	jsr drawTurnstile			; draw updated turnstile (if required)
 
-	jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
+	jsr drawCenterScore			; draw the vegetable bonus score in center (if required)
 
-	jsr drawObjectScore			; draw object score (if enabled)
+	jsr drawObjectScore			; draw object score (if required)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; enable rendering and loop back to game logic
@@ -4039,6 +4039,13 @@
 	bne enemySpawnCheckImage
 
 	ldx enemySpawnSaveX			; get enemy number
+
+	jsr random				; choose a random sprite palette
+	and #1
+	clc
+	adc #1
+	sta spritesAttr, x
+
 	bne enemySpawnImage			; and setup enemy image and position (bne used as branch always as enemy number > 0)
 
 ;-------------------------------------------------------------------------------------------------------------------------------

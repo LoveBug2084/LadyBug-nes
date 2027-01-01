@@ -26,9 +26,9 @@
 	equb &3f, &16, &39, &21			; background 3	black, red, light-yellow, cyan-blue (upper an and lower info panels)
 
 	equb &3f, &16, &2a, &39			; sprite 0 ladybug black,red,green,light-yellow
-	equb &3f, &13, &2a, &28			; sprite 1 enemy
-	equb &3f, &00, &10, &20			; sprite 2 center and lower info panel bonus fruit/diamond
-	equb &3f, &30, &30, &30			; sprite 3 object points
+	equb &3f, &00, &10, &20			; sprite 1 enemy (defined elsewhere per level)
+	equb &3f, &00, &10, &20			; sprite 2 enemy (defined elsewhere per level)
+	equb &3f, &00, &10, &20			; sprite 3 center and lower info panel bonus fruit/diamond
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 

@@ -137,14 +137,8 @@ endmacro
 	adc #2
 	sta oamSprites + 5, x
 
-	lda #1					; set palette 0 for ladybug, palette 1 for sprites
-	cpy #0
-	bne spritesUpdateForwardPalette
-	lda #0
-
-.spritesUpdateForwardPalette
-
-	sta oamSprites + 2, x			; set palette
+	lda spritesAttr, y			; get sprite palette
+	sta oamSprites + 2, x
 	sta oamSprites + 6, x
 
 	lda spritesX, y				; copy sprite x to oam
@@ -207,14 +201,8 @@ endmacro
 	adc #2
 	sta oamSprites + 5, x
 
-	lda #1					; set palette 0 for ladybug, palette 1 for sprites
-	cpy #0
-	bne spritesUpdateReversePalette
-	lda #0
-
-.spritesUpdateReversePalette
-
-	sta oamSprites + 2, x			; set palette
+	lda spritesAttr, y			; get sprite palette
+	sta oamSprites + 2, x
 	sta oamSprites + 6, x
 
 	lda spritesX, y				; copy sprite x to oam
@@ -616,7 +604,7 @@ mpt = mazePaletteTotal
 
 .levelPalette
 
-	lda #>(paletteAddr + 1)			; set PPU address to background palette 0:1
+	lda #>(paletteAddr + 1)			; set PPU address to start with background palette 0:1
 	sta ppuAddr
 	lda #<(paletteAddr + 1)
 	sta ppuAddr
@@ -659,9 +647,9 @@ mpt = mazePaletteTotal
 ; set palette for the bonus item
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-	lda #>(paletteAddr + 25)		; set PPU address to sprite palette 2:1
+	lda #>(paletteAddr + 29)		; set PPU address to sprite palette 3:1
 	sta ppuAddr
-	lda #<(paletteAddr + 25)
+	lda #<(paletteAddr + 29)
 	sta ppuAddr
 
 	lda bonusItemPaletteTable + 0, x	; set the fruit palette
@@ -679,35 +667,58 @@ mpt = mazePaletteTotal
 
 	jsr random				; pick a random number 0-7
 	and #7
-	sta levelPaletteSaveA			; save it
+	sta levelPalette0			; save it
 	
+.enemyPalette1
+
+	jsr random				; pick a random number 0-7
+	and #7
+
+	cmp levelPalette0			; if its the same as the first then pick another
+	beq enemyPalette1
+
+	sta levelPalette1			; save it
+
 	ldx level				; if level > 8
 	cpx #9
-	bcs enemySetPalette			; then use a random enemy palette
+	bcs enemyPaletteSet			; then use a random enemy palette
 	
 	dex					; use level -1 for palette selection
 	txa
-	sta levelPaletteSaveA
+	sta levelPalette0
+	sta levelPalette1
 
-.enemySetPalette
-
-	asl a					; multiply by 3
-	clc
-	adc levelPaletteSaveA
-	
-	tax					; set the sprite palette index
+.enemyPaletteSet
 
 	lda #>(paletteAddr + 21)		; set PPU address to sprite palette 1:1
 	sta ppuAddr
 	lda #<(paletteAddr + 21)
 	sta ppuAddr
 
-	lda enemyPaletteTable + 0, x			; set the enemy palette
+	lda levelPalette0
+	jsr enemyPaletteWrite
+	
+	lda levelPalette1
+	sta levelPalette0
+
+	; continue down to enemyPaletteWrite
+
+.enemyPaletteWrite
+
+	asl a					; multiply by 3
+	clc
+	adc levelPalette0
+	
+	tax					; set the sprite palette index
+
+	lda enemyPaletteTable + 0, x		; set the enemy palette
 	sta ppuData
 	lda enemyPaletteTable + 1, x
 	sta ppuData
 	lda enemyPaletteTable + 2, x
 	sta ppuData
+
+	lda ppuData				; skip background
 
 .levelPaletteExit
 

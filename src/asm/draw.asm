@@ -149,23 +149,6 @@
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; .drawMapTileSpace				draw map tile and advance screen address 8 bytes creating a 2 pixel extra space
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.drawMapTileSpace
-
-; todo
-
-	rts
-
-;~ jsr drawMapTile				; draw the tile
-
-;~ lda #chrColumn				; leave space
-;~ jmp drawMapTileAddrAdvance
-
-
-
-;-------------------------------------------------------------------------------------------------------------------------------
 ; drawDec					draw A (binary base 100) as 2 digit decimal with leading zero blanking
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	A			value to display
@@ -643,7 +626,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	adc #2
 	sta oamSprites + &f5
 
-	lda #2					; attributes
+	lda #3					; attributes (sprite palette 3)
 	sta oamSprites + &f2
 	sta oamSprites + &f6
 
@@ -903,7 +886,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	adc #2
 	sta oamSprites + &ed
 
-	lda #2					; set attributes
+	lda #3					; set attributes (sprite palette 3
 	sta oamSprites + &ea
 	sta oamSprites + &ee
 
