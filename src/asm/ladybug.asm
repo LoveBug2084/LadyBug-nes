@@ -358,12 +358,6 @@
 	jsr ladybugDeathAnimation		; draw ladybug death movement animation (if enabled)
 	bcs gameLevelContinue			; continue current level if ladbug death animation has just completed
 
-	;~ jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
-
-	;~ jsr drawObjectScore			; draw object score (if enabled)
-
-	;~ jsr drawTurnstile			; (if enabled) draw new turnstile position and move ladybug forward 2 extra steps (faster escape from enemies)
-
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; if game is paused (return was pressed) then skip enemy timer, enemy release, enemy/ladybug pause timers
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -447,13 +441,19 @@
 
 	jsr drawTurnstile			; draw updated turnstile (if required)
 
+	jsr drawCenterScore			; draw the vegetable bonus score in center (if enabled)
+
+	jsr drawObjectScore			; draw object score (if enabled)
+
 ;-------------------------------------------------------------------------------------------------------------------------------
-; enable rendering and back to main loop
+; enable rendering and loop back to game logic
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	jsr enableRendering			; prevent palette corruption, setup ppu ctrl with nmi enabled, set xy scroll, enable rendering
 
 	jmp gameLoop
+
+
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; checkQuit					if quit (select+start) not pressed then reset quit counter and return false
@@ -5401,7 +5401,7 @@ animateLadybugInstructions	= 6		; instructions animation index
 	ldy #47
 	sta (tileMapAddr), y
 
-	lda #1					; set turnstile direction to horizontal for drawTurnstile
+	lda #&ff				; set turnstile direction to horizontal for drawTurnstile
 	sta drawTurnstileDir
 
 ;-------------------------------------------------------------------------------------------------------------------------------

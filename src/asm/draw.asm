@@ -2403,72 +2403,64 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawTurnstileCheckDir
 
-	lda #&ff				; mark as done after this draw is complete
-	sta drawTurnstileAddr + 1
-
 	ldx #0					; advance ladybug forward an extra 2 steps
 	jsr moveSpritesStep
 	jsr moveSpritesStep
 
-	rts
-
 	lda drawTurnstileDir			; check direction and draw vertical or horizontal
-	bne drawTurnstileHorizontal
+	bmi drawTurnstileHorizontal
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .drawTurnstileVertical
 
-	clc					; offset 1
-	lda #1
-	adc drawTurnstileAddr
+	sec
+	lda drawTurnstileAddr
+	sbc #chrRow
 	sta drawTurnstileAddr
-	lda #0
-	adc drawTurnstileAddr + 1
+	lda drawTurnstileAddr + 1
+	sbc #0
 	sta drawTurnstileAddr + 1
-
-	sta ppuAddr				; set ppu screen address
+	sta ppuAddr
 	lda drawTurnstileAddr
 	sta ppuAddr
+	lda #mapTileTurnstileU
+	sta ppuData	
 
-	lda #mapTileTurnstileU			; draw up tile
-	sta ppuData
-
-	clc					; offset chrRow -1
-	lda #chrRow - 1
-	adc drawTurnstileAddr
+	clc
+	lda drawTurnstileAddr
+	adc #chrRow - 1
 	sta drawTurnstileAddr
-	lda #0
-	adc drawTurnstileAddr + 1
+	lda drawTurnstileAddr + 1
+	adc #0
 	sta drawTurnstileAddr + 1
-
-	sta ppuAddr				; set ppu screen address
+	sta ppuAddr
 	lda drawTurnstileAddr
 	sta ppuAddr
+	lda #mapTileBlank
+	sta ppuData	
+	lda #mapTileTurnstileCV
+	sta ppuData	
+	lda #mapTileBlank
+	sta ppuData	
 
-	lda #mapTileBlank			; draw blank tile
-	sta ppuData
-
-	lda #mapTileTurnstileCV			; draw center vertical tile
-	sta ppuData
-
-	lda #mapTileBlank			; draw blank tile
-	sta ppuData
-
-	clc					; offset chrRow + 1
-	lda #chrRow + 1
-	adc drawTurnstileAddr
+	clc
+	lda drawTurnstileAddr
+	adc #chrRow + 1
 	sta drawTurnstileAddr
-	lda #0
-	adc drawTurnstileAddr + 1
+	lda drawTurnstileAddr + 1
+	adc #0
 	sta drawTurnstileAddr + 1
-
-	sta ppuAddr				; set ppu screen address
+	sta ppuAddr
 	lda drawTurnstileAddr
 	sta ppuAddr
-
-	lda #mapTileTurnstileD			; draw down tile
+	lda #mapTileTurnstileD
 	sta ppuData
+
+.drawTurnstileExit
+
+	lda #&ff				; mark as done
+	sta drawTurnstileAddr + 1
 
 	rts
 
@@ -2476,48 +2468,50 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 .drawTurnstileHorizontal
 
-	rts
+	sec
+	lda drawTurnstileAddr
+	sbc #chrRow
+	sta drawTurnstileAddr
+	lda drawTurnstileAddr + 1
+	sbc #0
+	sta drawTurnstileAddr + 1
+	sta ppuAddr
+	lda drawTurnstileAddr
+	sta ppuAddr
+	lda #mapTileBlank
+	sta ppuData	
 
-	clc					; tile offset 1,0
-;~ lda drawMapTileAddr
-	;~ adc #lo(chrColumn)
-;~ sta drawMapTileAddr
-;~ lda drawMapTileAddr + 1
-	;~ adc #hi(chrColumn)
-;~ sta drawMapTileAddr + 1
+	clc
+	lda drawTurnstileAddr
+	adc #chrRow - 1
+	sta drawTurnstileAddr
+	lda drawTurnstileAddr + 1
+	adc #0
+	sta drawTurnstileAddr + 1
+	sta ppuAddr
+	lda drawTurnstileAddr
+	sta ppuAddr
+	lda #mapTileTurnstileL
+	sta ppuData	
+	lda #mapTileTurnstileCH
+	sta ppuData	
+	lda #mapTileTurnstileR
+	sta ppuData	
 
-	lda #mapTileBlank			; draw blank
-;	jsr drawMapTile
+	clc
+	lda drawTurnstileAddr
+	adc #chrRow + 1
+	sta drawTurnstileAddr
+	lda drawTurnstileAddr + 1
+	adc #0
+	sta drawTurnstileAddr + 1
+	sta ppuAddr
+	lda drawTurnstileAddr
+	sta ppuAddr
+	lda #mapTileBlank
+	sta ppuData
 
-	clc					; tile offset 0,1
-;~ lda drawMapTileAddr
-	;~ adc #lo(chrRow - 2 * chrColumn)
-;~ sta drawMapTileAddr
-;~ lda drawMapTileAddr + 1
-	;~ adc #hi(chrRow - 2 * chrColumn)
-;~ sta drawMapTileAddr + 1
-
-;todo	lda #mapTileTurnstileL			; draw left tile
-;	jsr drawMapTile
-
-	lda #mapTileTurnstileCH			; draw center horizontal tile
-;	jsr drawMapTile
-
-;todo	lda #mapTileTurnstileR			; draw right tile
-;	jsr drawMapTile
-
-	clc					; tile offset 1,2
-;~ lda drawMapTileAddr
-	;~ adc #lo(chrRow - 2 * chrColumn)
-;~ sta drawMapTileAddr
-;~ lda drawMapTileAddr + 1
-	;~ adc #hi(chrRow - 2 * chrColumn)
-;~ sta drawMapTileAddr + 1
-
-	lda #mapTileBlank			; draw blank tile
-;	jmp drawMapTile				; and exit
-	rts
-
+	jmp drawTurnstileExit
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 

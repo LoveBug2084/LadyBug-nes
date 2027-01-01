@@ -49,6 +49,7 @@ hashCompile() {
 hashCompile c/sheetprocess.c tools/sheetprocess
 hashCompile c/pngsprite.c tools/pngsprite
 hashCompile c/pngbackground.c tools/pngbackground
+hashCompile c/convertlabels.c tools/convertlabels
 echo
 
 #--------------------------------
@@ -70,7 +71,9 @@ echo
 echo "Building project code"
 echo
 
-beebasm -S projectName="$(<project/name).nes" -v -i asm/build.asm -dd -labels output/projectLabels >output/projectListing
+projectName="$(<project/name)"
+beebasm -S projectName="${projectName}.nes" -v -i asm/build.asm -dd -labels output/projectLabels >output/projectListing
+tools/convertlabels output/projectLabels "./${projectName}.nes"
 echo
 
 #--------------------
