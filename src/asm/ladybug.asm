@@ -233,8 +233,8 @@
 
 ; test code - enable demo mode for testing
 
-	lda #&ff
-	sta demoMode
+	;~ lda #&ff
+	;~ sta demoMode
 
 ; test code end
 

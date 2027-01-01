@@ -113,6 +113,9 @@
 	lowerDiamondX		= 20		; sprite coordinates for diamond available indicator
 	lowerDiamondY		= 198
 
+						; screen position for center score
+	centerScoreAddr		= screenAddr + 10 + 15 * chrRow
+
 	centerScoreX		= 10		; tile coordinates for vegetable score
 	centerScoreY		= 12
 

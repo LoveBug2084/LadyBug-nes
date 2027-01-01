@@ -92,12 +92,22 @@
 
 ; todo
 
+	lda centerScoreActive			; if centerScoreActive != 0 (active)
+	beq drawCenterScoreExit
+
+	lda #>centerScoreAddr			; set draw position for the center score
+	sta ppuAddr
+	lda #<centerScoreAddr
+	sta ppuAddr
+
+	lda #chrTest				; test code
+	sta ppuData
+	sta ppuData
+	sta ppuData
+
+.drawCenterScoreExit
+
 	rts
-
-;~ lda centerScoreActive		; if centerScoreActive != 0 (active)
-;~ beq drawCenterScoreExit
-
-						;~ ; set draw position to the center box
 
 ;~ lda #lo(screenAddr + centerScoreX * chrColumn + centerScoreY * chrRow)
 ;~ sta drawChrMiniAddr
@@ -216,7 +226,7 @@
 ;	ora #chr0				; holy crap did this one instruction give me trouble after I shifted the tiles forward by 2 !
 						; originally chr0 was &20 but after I added 2 extra maze tiles it became &22
 						; I could not work out why the player lives showed the wrong value
-						; but the vegetable points, level, high score showed the correct values 
+						; but the vegetable points, level, high score showed the correct values
 
 	clc					; <- the correct way to do it !
 	adc #chr0
@@ -365,7 +375,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	lda vblankUpperInfo			; if required redraw the upper info
 	bmi drawUpperInfoExit
-	
+
 	lda bonusBits + 0			; copy bonus bits (shifting everything left one bit to drop the unused bit 15)
 	asl a
 	sta bonusBitsCopy + 0
@@ -410,22 +420,22 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	cpy scoreMultiplier			; if y = current multiplier
 	bne drawUpperInfoMultiplierCyan
-	
+
 	lda #mapTileMHx				; then display highlighted multiplier
 	sta ppuData
-	
+
 	tya
 	clc
 	adc #mapTileMHx
 	sta ppuData
-	
+
 	bne drawUpperInfoMultiplierNext		; bne used as branch always
 
 .drawUpperInfoMultiplierCyan
 
 	lda #mapTileMCx				; else draw cyan multiplier
 	sta ppuData
-	
+
 	tya
 	clc
 	adc #mapTileMCx
@@ -455,7 +465,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	lda #0					; force a redraw of upper info
 	sta vblankUpperInfo
-	
+
 	beq drawUpperInfo
 
 
@@ -620,7 +630,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	asl a					; multiply by 4
 	asl a
-	
+
 	sta oamSprites + &f1			; set both sprite images
 
 	adc #2
@@ -862,7 +872,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	lda #255				; then hide the sprite
 	sta oamSprites + &e8
 	sta oamSprites + &ec
-	
+
 	rts					; return
 
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -872,7 +882,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	lda #<(centerBoxY + yscroll + 12 - 1)	; display the center bonus item
 	sta oamSprites + &e8			; set y position to center box
 	sta oamSprites + &ec
-	
+
 	lda centerImage				; get the fruit image
 
 	clc
@@ -880,7 +890,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 	asl a					; multiply by 4
 	asl a
-	
+
 	sta oamSprites + &e9			; set the sprite image
 	clc
 	adc #2
@@ -2383,7 +2393,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	lda drawTurnstileAddr
 	sta ppuAddr
 	lda #mapTileTurnstileU
-	sta ppuData	
+	sta ppuData
 
 	clc
 	lda drawTurnstileAddr
@@ -2396,11 +2406,11 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	lda drawTurnstileAddr
 	sta ppuAddr
 	lda #mapTileBlank
-	sta ppuData	
+	sta ppuData
 	lda #mapTileTurnstileCV
-	sta ppuData	
+	sta ppuData
 	lda #mapTileBlank
-	sta ppuData	
+	sta ppuData
 
 	clc
 	lda drawTurnstileAddr
@@ -2437,7 +2447,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	lda drawTurnstileAddr
 	sta ppuAddr
 	lda #mapTileBlank
-	sta ppuData	
+	sta ppuData
 
 	clc
 	lda drawTurnstileAddr
@@ -2450,11 +2460,11 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	lda drawTurnstileAddr
 	sta ppuAddr
 	lda #mapTileTurnstileL
-	sta ppuData	
+	sta ppuData
 	lda #mapTileTurnstileCH
-	sta ppuData	
+	sta ppuData
 	lda #mapTileTurnstileR
-	sta ppuData	
+	sta ppuData
 
 	clc
 	lda drawTurnstileAddr
