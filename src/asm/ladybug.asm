@@ -233,8 +233,8 @@
 
 ; test code - enable demo mode for testing
 
-	;~ lda #&ff
-	;~ sta demoMode
+	lda #&ff
+	sta demoMode
 
 ; test code end
 
@@ -410,6 +410,8 @@
 .gameLoopRender
 
 	jsr waitNmi				; wait vblank and disable rendering
+
+	jsr drawLowerMessage			; draw lower message (pause, game over, high score name) if required
 
 	jsr drawUpperInfo			; update upper info (if required)
 
@@ -2061,7 +2063,7 @@
 	lda #0					; disable demo mode
 	sta demoMode
 
-	jsr drawHighScoreName			; redraw the high score name
+;	sta drawLowerMessageName		; redraw the high score name
 
 	jsr mainMenuDraw			; draw the main menu screen (and reset idle time)
 
@@ -3047,7 +3049,7 @@
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; we got here so game isnt paused and no entry or death movement animation is active
-; so check if start is pressed and if so pause game and display paused message
+; so check if start is pressed and if so pause game and enable the paused message
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 	lda playerInput				; if start not pressed
@@ -3064,9 +3066,8 @@
 	lda #&ff				; else pause game
 	sta pauseGame
 
-	;~ jsr drawString				; and replace high score name with "  PAUSED  "
-	;~ equw screenAddr + 16 + 5 * chrColumn + 25 * chrRow
-	;~ equs colorMultiplier0, "  PAUSED", chrHeart, " #"
+	lda #0					; enable draw paused
+	sta vblankLowerMessage
 
 .checkPauseGameReturnTrue
 
@@ -3090,7 +3091,7 @@
 	lda #0					; disable game pause
 	sta pauseGame
 
-	jsr drawDemoModeOrName			; redraw the demo mode or high score name text to replace the paused text
+	sta vblankLowerMessage			; redraw highscore name
 
 	clc					; return false
 	rts

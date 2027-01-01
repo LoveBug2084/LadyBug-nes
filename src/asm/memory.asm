@@ -19,11 +19,12 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .warmBoot		equw magicNumber	; flag for detecting cold or warm boot
-.vblankDrawTimer	equb &ff		; enemy timer draw flag when timer needs an update
-.vblankObjectPalette	equb &ff		; object palette update flag
-.vblankUpperInfo	equb &ff		; upper info update flag
-.vblankDrawScore	equb &ff		; play score flag
-.vblankLowerBonusItem	equb &ff		; lower info bonus item
+.vblankDrawTimer	equb &ff		; enemy timer index = update timer tile, &ff = done
+.vblankObjectPalette	equb &ff		; object palette index = update object palette, &ff = done
+.vblankUpperInfo	equb &ff		; 0 = update upper info, &ff = done
+.vblankDrawScore	equb &ff		; 0 = update player score, &ff = done
+.vblankLowerBonusItem	equb &ff		; 0 = update lower bonus item, &ff = done
+.vblankLowerMessage	equb &ff		; 0 = update lower message (pause, game over, high score name), &ff = done
 .level			equb 1			; game level initialize here for main menu first run
 .centerScore		equb 0, 1		; center score 100 * 10
 .centerScoreDraw	equb 10			; center score (draw) 10xx

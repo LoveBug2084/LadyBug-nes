@@ -555,6 +555,10 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	lda level				; draw 2 digits level number
 	jsr drawDec
 
+	lda #0					; draw high score name
+	sta vblankLowerMessage
+	jsr drawLowerMessage
+
 	jsr drawScore				; enable leading zero blanking and draw score
 
 	jsr drawHighScore			; enable leading zero blanking and draw high score
@@ -567,7 +571,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 
 
 ;-------------------------------------------------------------------------------------------------------------------------------
-; drawDemoModeOrName				draw demo mode or high score name
+; drawLowerMessage				draw game over, highscore name or paused
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; entry parameters	none
 ;-------------------------------------------------------------------------------------------------------------------------------
@@ -576,18 +580,40 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 ;			Y			preserved
 ;-------------------------------------------------------------------------------------------------------------------------------
 
-.drawDemoModeOrName
+.drawLowerMessage
+
+	lda vblankLowerMessage			; if we need to update
+	bmi drawLowerMessageExit
+
+	lda pauseGame				; if game paused then draw paused
+	beq drawLowerMessageChoose
+
+	jsr drawString				; and replace high score name with the paused
+	bw screenAddr + 6 + 28 * chrRow
+	equs "  PAUSEDh #"
+
+	lda #&ff				; update done
+	sta vblankLowerMessage
+
+.drawLowerMessageExit
+
+	rts					; return
+
+.drawLowerMessageChoose
 
 	lda demoMode				; if demo mode then draw " GAME OVER"
-	beq drawHighScoreName
+	beq drawLowerMessageName
 
 	jsr drawString
 	bw screenAddr + 6 + 28 * chrRow
 	equs " GAME OVER#"
 
+	lda #&ff				; update done
+	sta vblankLowerMessage
+
 	rts
 
-.drawHighScoreName
+.drawLowerMessageName
 
 	jsr drawString				; else draw high score name
 	bw screenAddr + 6 + 28 * chrRow
@@ -597,6 +623,9 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	sta drawTextAddr + 0
 	lda #Hi(highScoreTable + 3)
 	sta drawTextAddr + 1
+
+	lda #&ff				; update done
+	sta vblankLowerMessage
 
 	jmp drawText
 
