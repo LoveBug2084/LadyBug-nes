@@ -27,7 +27,8 @@
 .vblankLowerMessage	equb &ff		; 0 = update lower message (pause, game over, high score name), &ff = done
 .level			equb 1			; game level initialize here for main menu first run
 .centerScore		equb 0, 1		; center score 100 * 10
-.centerScoreDraw	equb 10			; center score (draw) 10xx
+.lowerItemScore		equb 10			; center score (draw) 10xx
+.centerItemTiles	equb mapTileCenter1, mapTileCenter00
 .centerImage		equb centerCucumber	; center object image number for current level, initialize here for main menu first run
 .bonusBits		equw 0			; special, extra, x2 x3 x5 (1 bit each), initialize here for main menu first run all illuminated
 .drawDigitBlanking	equb 0			; leading zero blanking flag when = 0
@@ -47,9 +48,9 @@
 
 .score			equb 0,0,0		; player score last digit always 0 and not stored (initialize to 0 here for reset)
 
-.randomSeed		equw 0			; random number generator seed = 0 at start (cold boot)
-
 .eraseObjectStackPtr	equb 0			; pointer into the erase object screen address stack
+
+.randomSeed		equw 0			; random number generator seed = 0 at start (cold boot)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; end of initialized variables

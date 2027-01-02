@@ -59,47 +59,32 @@
 
 .initMemory					; copy the initial values to page zero veriables
 
+	ldx #0					; index to zero page and rom
 
-	lda warmBoot + 0			; if warmboot detected
+	ldy #zpInitializeEnd			; set total to all for cold boot
+
+	lda warmBoot + 0			; but if warmboot detected
 	cmp #<magicNumber
-	bne coldBoot
+	bne initMemoryCopy
 
 	lda warmBoot + 1
 	cmp #>magicNumber
-	bne coldBoot
+	bne initMemoryCopy
 
-	ldx #zpInitializeEnd - 3		; then initialize variables only
+	ldy #zpInitializeEnd - 2		; then copy all but the last 2 bytes (randomSeed)
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 
 .initMemoryCopy
 
-	lda initMemoryVar, x
+	lda initMemoryVar, x			; copy data from rom to zero page
 	sta pageZero, x
+	inx
 
-	dex
-	bpl initMemoryCopy
+	dey
+	bne initMemoryCopy
 
 	rts					; return
-
-;-------------------------------------------------------------------------------------------------------------------------------
-
-.coldBoot					; cold boot, initialize high score table, randomSeed and variables
-
-	ldx #initMemoryHighScoreTableEnd - initMemoryHighScoreTable - 1
-
-.coldBootLoop
-
-	lda initMemoryHighScoreTable, x
-	sta highScoreTable, x
-
-	dex
-	bpl coldBootLoop
-
-	ldx #zpInitializeEnd - 1
-	jmp initMemoryCopy
-
-
 
 ;-------------------------------------------------------------------------------------------------------------------------------
 

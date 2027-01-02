@@ -77,7 +77,7 @@
 	lda #centerCucumber			; start with a cucumber at 1000 points
 	sta centerImage
 	lda #10
-	sta centerScoreDraw
+	sta lowerItemScore
 	lda #1
 	sta centerScore + 1
 	lda #0
@@ -1334,7 +1334,7 @@
 ; levelAdvance
 ;-------------------------------------------------------------------------------------------------------------------------------
 ;						if level < 99 then level += 1
-;						if centerScoreDraw < 95 then centerScoreDraw += 5 , centerScore += 50
+;						if lowerItemScore < 95 then lowerItemScore += 5 , centerScore += 50
 ;						centerImage = centerImage + 1
 ;						if centerImage >= horseradish + 1 then centerImage = cucumber
 ;						mazeMap = mazeMap + 1
@@ -1356,12 +1356,12 @@
 
 .levelAdvanceCenterScore
 
-	lda centerScoreDraw			; if centerScoreDraw < 95
+	lda lowerItemScore			; if lowerItemScore < 95
 	cmp #95
 	bcs levelAdvanceVegetableImage
 
-	adc #5					; then centerScoreDraw += 5, centerScore += 50
-	sta centerScoreDraw
+	adc #5					; then lowerItemScore += 5, centerScore += 50
+	sta lowerItemScore
 
 	lda #50
 	adc centerScore
@@ -4094,6 +4094,9 @@
 ;-------------------------------------------------------------------------------------------------------------------------------
 ; if entry animation is disabled then spawn ladybug at regular start position
 ;-------------------------------------------------------------------------------------------------------------------------------
+
+	lda #0					; set ladybug attribute (palette 0)
+	sta spritesAttr + 0
 
 	lda spriteImgTable + 0			; set ladybug image
 	sta spritesImg + 0

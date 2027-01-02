@@ -541,7 +541,7 @@ bonusBitsExtra		= %11111000		; bit mask for extra bits on bonusBits + 0
 	bw screenAddr + 6 + 27 * chrRow
 	equb end
 
-	lda centerScoreDraw			; draw first 2 digits center score value
+	lda lowerItemScore			; draw first 2 digits center score value
 	jsr drawDec
 	lda #0					; draw the last 2 '00' digits
 	jsr drawDec

@@ -116,9 +116,6 @@
 						; screen position for center score
 	centerScoreAddr		= screenAddr + 10 + 15 * chrRow
 
-	centerScoreX		= 10		; tile coordinates for vegetable score
-	centerScoreY		= 12
-
 	centerBoxX		= 88		; sprite coordinates for center box
 	centerBoxY		= 88
 
@@ -326,6 +323,27 @@
 	mapTileBonusRYP	= objectTileIndex + 44	; bonus red yellow post
 	mapTileBonusYCP	= objectTileIndex + 45	; bonus yellow cyan post
 	mapTileBonusCP	= objectTileIndex + 46	; bonus cyan post right
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; center bonus item score graphics
+;-------------------------------------------------------------------------------------------------------------------------------
+
+	mapTileCenter1 = objectTileIndex + 47	; center bonus item 1
+	mapTileCenter2 = objectTileIndex + 48	; center bonus item 2
+	mapTileCenter3 = objectTileIndex + 49	; center bonus item 3
+	mapTileCenter4 = objectTileIndex + 50	; center bonus item 4
+	mapTileCenter5 = objectTileIndex + 51	; center bonus item 5
+	mapTileCenter6 = objectTileIndex + 52	; center bonus item 6
+	mapTileCenter7 = objectTileIndex + 53	; center bonus item 7
+	mapTileCenter8 = objectTileIndex + 54	; center bonus item 8
+	mapTileCenter9 = objectTileIndex + 55	; center bonus item 9
+	mapTileCenter00 = objectTileIndex + 56	; center bonus item 00
+	mapTileCenter50 = objectTileIndex + 57	; center bonus item 50
+	mapTileCenter0 = objectTileIndex + 58	; center bonus item 0
+
+;-------------------------------------------------------------------------------------------------------------------------------
+; attributes for objects
+;-------------------------------------------------------------------------------------------------------------------------------
 
 	heartAttr	= %00000001
 	letterAttr	= %00000001
